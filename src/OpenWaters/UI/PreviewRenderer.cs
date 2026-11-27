@@ -12,6 +12,7 @@ namespace OpenWaters
         public int Components;
         public float LandPercent;
         public Dictionary<Heightmap.Biome, int> BiomeCells;
+        public float LandVsVanilla;
     }
 
     internal static class PreviewRenderer

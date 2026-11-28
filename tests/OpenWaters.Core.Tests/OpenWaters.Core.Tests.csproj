@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -23,6 +23,9 @@
   <ItemGroup>
     <Compile Include="..\..\src\OpenWaters\Core\GridComponents.cs" Link="GridComponents.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\NoiseField.cs" Link="NoiseField.cs" />
+    <Compile Include="..\..\src\OpenWaters\Core\LandReduction.cs" Link="LandReduction.cs" />
+    <Compile Include="..\..\src\OpenWaters\Core\LocationNames.cs" Link="LocationNames.cs" />
+    <Compile Include="..\..\src\OpenWaters\Core\LocationRules.cs" Link="LocationRules.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\LandCalibrator.cs" Link="LandCalibrator.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\WorldSettings.cs" Link="WorldSettings.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\StartIslandSelector.cs" Link="StartIslandSelector.cs" />
@@ -30,6 +33,7 @@
     <Compile Include="..\..\src\OpenWaters\Core\PeerInfoPayload.cs" Link="PeerInfoPayload.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\RemoteSettingsState.cs" Link="RemoteSettingsState.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\SidecarCopier.cs" Link="SidecarCopier.cs" />
+    <Compile Include="..\..\src\OpenWaters\Core\SidecarSelection.cs" Link="SidecarSelection.cs" />
   </ItemGroup>
 
 </Project>

@@ -32,8 +32,27 @@ public class WorldSettingsCodecTests
     public void WrongVersion_IsRejected()
     {
         string text = WorldSettingsCodec.Serialize(Sample(), "seed-a")
-            .Replace("version=1", "version=2");
+            .Replace("version=2", "version=3");
         Assert.False(WorldSettingsCodec.TryParse(text, out _));
+    }
+
+    [Fact]
+    public void VersionInfo_ReadsOldFormat()
+    {
+        const string text = "version=1\ngeneratorVersion=1\nuid=old-world\n";
+
+        Assert.True(WorldSettingsCodec.TryReadVersionInfo(
+            text, out int version, out int generatorVersion, out string uid));
+        Assert.Equal(1, version);
+        Assert.Equal(1, generatorVersion);
+        Assert.Equal("old-world", uid);
+    }
+
+    [Fact]
+    public void VersionInfo_RejectsMissingVersion()
+    {
+        Assert.False(WorldSettingsCodec.TryReadVersionInfo(
+            "generatorVersion=2\nuid=world\n", out _, out _, out _));
     }
 
     [Fact]
@@ -71,20 +90,16 @@ public class WorldSettingsCodecTests
     {
         WorldSettings original = new WorldSettings(
             WorldSettings.FewIslands, 9000, 0, 2, true, "0.4.0",
-            0.31f, 0.55f, 0.12f, 0.44f, 0.30f, 0.75f,
-            0.62f, 0.81f, 0.71f, 0.22f);
+            0.31f, 0.55f, 0.44f,
+            0.62f, 0.81f, 0.22f);
         string text = WorldSettingsCodec.Serialize(original, "seed-a");
 
         Assert.True(WorldSettingsCodec.TryParse(text, out WorldSettings parsed));
         Assert.Equal(0.31f, parsed.FewLandFraction);
         Assert.Equal(0.55f, parsed.FewFrequencyScale);
-        Assert.Equal(0.12f, parsed.FewPeakProtection);
         Assert.Equal(0.44f, parsed.FewDetailDamping);
-        Assert.Equal(0.30f, parsed.FewMountainCompressionStart);
-        Assert.Equal(0.75f, parsed.FewMountainCompressionFactor);
         Assert.Equal(0.62f, parsed.MediumLandFraction);
         Assert.Equal(0.81f, parsed.MediumFrequencyScale);
-        Assert.Equal(0.71f, parsed.MediumPeakProtection);
         Assert.Equal(0.22f, parsed.MediumDetailDamping);
         Assert.Equal("0.4.0", parsed.ModVersion);
     }
@@ -102,15 +117,15 @@ public class WorldSettingsCodecTests
     {
         WorldSettings invalid = new WorldSettings(
             WorldSettings.FewIslands, 10000, 0, 0, false, "0.1.0",
-            float.NaN, 0.6f, 0.2f, 0.35f, 0.34f, 0.55f,
-            0.5f, 0.7f, 0.6f, 0.35f);
+            float.NaN, 0.6f, 0.35f,
+            0.5f, 0.7f, 0.35f);
         string text = WorldSettingsCodec.Serialize(invalid, "seed-a");
         Assert.False(WorldSettingsCodec.TryParse(text, out _));
 
         WorldSettings outOfRange = new WorldSettings(
             WorldSettings.FewIslands, 10000, 0, 0, false, "0.1.0",
-            5f, 0.6f, 0.2f, 0.35f, 0.34f, 0.55f,
-            0.5f, 0.7f, 0.6f, 0.35f);
+            5f, 0.6f, 0.35f,
+            0.5f, 0.7f, 0.35f);
         text = WorldSettingsCodec.Serialize(outOfRange, "seed-a");
         Assert.False(WorldSettingsCodec.TryParse(text, out _));
     }
@@ -119,7 +134,7 @@ public class WorldSettingsCodecTests
     public void GeneratorVersionControlsCompatibility()
     {
         string text = WorldSettingsCodec.Serialize(Sample(), "seed-a")
-            .Replace("generatorVersion=1", "generatorVersion=999");
+            .Replace("generatorVersion=2", "generatorVersion=999");
         Assert.True(WorldSettingsCodec.TryParse(text, out WorldSettings parsed));
         Assert.False(parsed.IsGeneratorCompatible);
         Assert.True(Sample().IsGeneratorCompatible);
@@ -180,5 +195,95 @@ public class WorldSettingsCodecTests
         string text = WorldSettingsCodec.Serialize(Sample(), "seed-a");
 
         Assert.False(WorldSettingsCodec.TryParseByUid(text, "uid-a", out _));
+    }
+
+    [Fact]
+    public void NoiseTuning_RoundTrips()
+    {
+        WorldSettings original = new WorldSettings(
+            WorldSettings.FewIslands, 9000, 0, 0, false,
+            noisePowerOverride: 1.85f,
+            islandMaskStrength: 0.55f,
+            islandMaskScale: 1.4f);
+        string text = WorldSettingsCodec.Serialize(original, "seed-a");
+
+        Assert.True(WorldSettingsCodec.TryParse(text, out WorldSettings parsed));
+        Assert.Equal(1.85f, parsed.NoisePowerOverride);
+        Assert.Equal(0.55f, parsed.IslandMaskStrength);
+        Assert.Equal(1.4f, parsed.IslandMaskScale);
+    }
+
+    [Fact]
+    public void MountainTuning_RoundTrips()
+    {
+        WorldSettings original = new WorldSettings(
+            WorldSettings.FewIslands, 9000, 0, 0, false,
+            fewMountainCaveAltitude: 85f,
+            fewMountainCaveDistance: 150f,
+            mediumMountainCaveAltitude: 90f,
+            mediumMountainCaveDistance: 150f);
+        string text = WorldSettingsCodec.Serialize(original, "seed-a");
+
+        Assert.True(WorldSettingsCodec.TryParse(text, out WorldSettings parsed));
+        Assert.Equal(85f, parsed.FewMountainCaveAltitude);
+        Assert.Equal(150f, parsed.FewMountainCaveDistance);
+        Assert.Equal(90f, parsed.MediumMountainCaveAltitude);
+        Assert.Equal(150f, parsed.MediumMountainCaveDistance);
+    }
+
+    [Fact]
+    public void MountainTuning_UsesConfigRanges()
+    {
+        WorldSettings settings = new WorldSettings(
+            WorldSettings.FewIslands, 9000, 0, 0, false,
+            fewMountainCaveDistance: 800f);
+        string text = WorldSettingsCodec.Serialize(settings, "seed-a");
+        Assert.True(WorldSettingsCodec.TryParse(text, out _));
+    }
+
+    [Fact]
+    public void IncompatibleSidecarMessage_ReportsBothVersions()
+    {
+        string message = WorldSettingsCodec.IncompatibleSidecarMessage(
+            "worlds/old/OpenWaters.worldSettings", 1, 1);
+
+        Assert.Equal(
+            "Sidecar 'worlds/old/OpenWaters.worldSettings' uses file version 1 and " +
+            "generator version 1; this mod requires file version 2 and generator version 2. " +
+            "Create a new world.",
+            message);
+    }
+
+    [Fact]
+    public void MissingNoiseTuning_UsesDefaults()
+    {
+        string text = WorldSettingsCodec.Serialize(Sample(), "seed-a")
+            .Replace("noisePowerOverride=0\n", string.Empty)
+            .Replace("islandMaskStrength=0.2\n", string.Empty)
+            .Replace("islandMaskScale=0.7\n", string.Empty);
+
+        Assert.True(WorldSettingsCodec.TryParse(text, out WorldSettings parsed));
+        Assert.Equal(0f, parsed.NoisePowerOverride);
+        Assert.Equal(0.20f, parsed.IslandMaskStrength);
+        Assert.Equal(0.7f, parsed.IslandMaskScale);
+    }
+
+    [Fact]
+    public void OutOfRangeNoiseTuning_IsRejected()
+    {
+        string text = WorldSettingsCodec.Serialize(Sample(), "seed-a")
+            .Replace("islandMaskStrength=0.2", "islandMaskStrength=5");
+
+        Assert.False(WorldSettingsCodec.TryParse(text, out _));
+    }
+
+    [Fact]
+    public void DefaultGeneratorVersion_IsCompatible()
+    {
+        WorldSettings settings = new WorldSettings(
+            WorldSettings.MediumIslands, 8000, 0, 0, false,
+            generatorVersion: WorldSettings.GeneratorVersion);
+
+        Assert.True(settings.IsGeneratorCompatible);
     }
 }

@@ -6,21 +6,19 @@ namespace OpenWaters
     {
         private const int Samples = 512;
         private const float EdgeSize = 500f;
-        private const float OceanThreshold = 0.02f;
+        // Valheim's visible land starts at 30 m; this is the matching normalized
+        // height (base height is roughly height in metres / 200).
+        public const float VisibleLandThreshold = 0.15f;
         private const float MountainThreshold = 0.4f;
-        private const float MaxOffset = 0.6f;
-        private const int SearchIterations = 24;
 
         private readonly float _radius;
 
         public float[] Modified { get; private set; }
-        public float[] Fade { get; private set; }
-        public float[] Peak { get; private set; }
         public int VanillaLand { get; private set; }
-        public int TargetLand { get; private set; }
-        public float Offset { get; private set; }
+        public int ReportedTargetLand { get; private set; }
         public int ActualLand { get; private set; }
         public int ActualMountains { get; private set; }
+        public float[] Heights { get; private set; }
 
         public LandCalibrator(float radius)
         {
@@ -32,8 +30,6 @@ namespace OpenWaters
             int size = Samples;
             float cellSize = 2f * _radius / size;
             Modified = new float[size * size];
-            Fade = new float[size * size];
-            Peak = new float[size * size];
             VanillaLand = 0;
 
             for (int y = 0; y < size; y++)
@@ -52,48 +48,63 @@ namespace OpenWaters
                     {
                         VanillaLand++;
                     }
-                    float value = field.BaseHeight(wx, wy, 0f);
-                    Modified[index] = value;
-                    Fade[index] = field.Fade(wx, wy);
-                    Peak[index] = field.PeakFactor(value);
+                    Modified[index] = field.BaseHeight(wx, wy);
                 }
             }
 
-            TargetLand = (int)Math.Round(VanillaLand * (double)field.LandFraction);
-            Offset = 0f;
-            if (TargetLand < VanillaLand)
-            {
-                float low = 0f;
-                float high = MaxOffset;
-                for (int i = 0; i < SearchIterations; i++)
-                {
-                    float mid = (low + high) * 0.5f;
-                    if (Count(field, mid, OceanThreshold) > TargetLand)
-                    {
-                        low = mid;
-                    }
-                    else
-                    {
-                        high = mid;
-                    }
-                }
-                Offset = (low + high) * 0.5f;
-            }
-
-            ActualLand = Count(field, Offset, OceanThreshold);
-            ActualMountains = Count(field, Offset, MountainThreshold);
+            ReportedTargetLand = (int)Math.Round(VanillaLand * (double)field.LandFraction);
+            ActualLand = Count(VisibleLandThreshold);
+            ActualMountains = Count(MountainThreshold);
         }
 
-        private int Count(NoiseField field, float offset, float threshold)
+        private int Count(float threshold)
         {
             int count = 0;
             for (int i = 0; i < Modified.Length; i++)
             {
-                if (Modified[i] < 0f)
+                if (Modified[i] >= 0f && Modified[i] > threshold)
                 {
-                    continue;
+                    count++;
                 }
-                if (field.Compress(Modified[i] - offset * Fade[i] * Peak[i]) > threshold)
+            }
+            return count;
+        }
+
+        public void CacheHeights(NoiseField field)
+        {
+            int size = Samples;
+            float cellSize = 2f * _radius / size;
+            Heights = new float[Modified == null ? 0 : Modified.Length];
+            if (Modified == null)
+            {
+                return;
+            }
+            for (int y = 0; y < size; y++)
+            {
+                float wy = -_radius + (y + 0.5f) * cellSize;
+                for (int x = 0; x < size; x++)
+                {
+                    int index = y * size + x;
+                    if (Modified[index] < 0f)
+                    {
+                        continue;
+                    }
+                    float wx = -_radius + (x + 0.5f) * cellSize;
+                    Heights[index] = field.BaseHeight(wx, wy);
+                }
+            }
+        }
+
+        public int CountAbove(float threshold)
+        {
+            if (Heights == null)
+            {
+                return 0;
+            }
+            int count = 0;
+            for (int i = 0; i < Heights.Length; i++)
+            {
+                if (Modified[i] >= 0f && Heights[i] > threshold)
                 {
                     count++;
                 }

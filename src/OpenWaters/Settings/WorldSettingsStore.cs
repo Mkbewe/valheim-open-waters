@@ -79,15 +79,24 @@ namespace OpenWaters
                 OpenWatersPlugin.PluginVersion,
                 OpenWatersSettings.FewLandFraction,
                 OpenWatersSettings.FewFrequencyScale,
-                OpenWatersSettings.FewPeakProtection,
                 OpenWatersSettings.FewDetailDamping,
-                OpenWatersSettings.FewMountainCompressionStart,
-                OpenWatersSettings.FewMountainCompressionFactor,
                 OpenWatersSettings.MediumLandFraction,
                 OpenWatersSettings.MediumFrequencyScale,
-                OpenWatersSettings.MediumPeakProtection,
                 OpenWatersSettings.MediumDetailDamping,
-                uid: uid);
+                uid: uid,
+                noisePowerOverride: OpenWatersSettings.NoisePowerOverride,
+                islandMaskStrength: OpenWatersSettings.IslandMaskStrength,
+                islandMaskScale: OpenWatersSettings.IslandMaskScale,
+                fewDragonqueenAltitude: OpenWatersSettings.FewDragonqueenAltitude,
+                fewMountainCaveAltitude: OpenWatersSettings.FewMountainCaveAltitude,
+                fewHildirCaveAltitude: OpenWatersSettings.FewHildirCaveAltitude,
+                fewMountainRunestoneAltitude: OpenWatersSettings.FewMountainRunestoneAltitude,
+                mediumDragonqueenAltitude: OpenWatersSettings.MediumDragonqueenAltitude,
+                mediumMountainCaveAltitude: OpenWatersSettings.MediumMountainCaveAltitude,
+                mediumHildirCaveAltitude: OpenWatersSettings.MediumHildirCaveAltitude,
+                mediumMountainRunestoneAltitude: OpenWatersSettings.MediumMountainRunestoneAltitude,
+                fewMountainCaveDistance: OpenWatersSettings.FewMountainCaveDistance,
+                mediumMountainCaveDistance: OpenWatersSettings.MediumMountainCaveDistance);
         }
 
         public static bool TryWriteForNewWorld(
@@ -336,24 +345,32 @@ namespace OpenWaters
                 return Vanilla(remote, prefix + "No sidecar found.");
             }
 
-            FileHelpers.FileSource primary = NormalizeSource(world.m_fileSource);
-            if (foundSource != primary)
-            {
-                TryMigrateSidecar(world.m_worldName, path, foundSource, primary, uid);
-            }
-
             try
             {
-                if (!WorldSettingsCodec.TryParseByUid(
-                        GetStorage(foundSource).Read(path), uid, out WorldSettings settings))
+                string text = GetStorage(foundSource).Read(path);
+                if (!WorldSettingsCodec.TryReadVersionInfo(
+                        text, out int fileVersion, out int generatorVersion, out string fileUid))
+                {
+                    return Invalid(prefix + $"Sidecar '{path}' is malformed.");
+                }
+                if (fileVersion != WorldSettings.SidecarVersion ||
+                    generatorVersion != WorldSettings.GeneratorVersion)
+                {
+                    return Invalid(prefix + WorldSettingsCodec.IncompatibleSidecarMessage(
+                        path, fileVersion, generatorVersion));
+                }
+                if (!string.Equals(fileUid, uid, StringComparison.OrdinalIgnoreCase))
                 {
                     return Invalid(prefix + $"Sidecar '{path}' has no matching UID.");
                 }
-                if (!settings.IsGeneratorCompatible)
+                if (!WorldSettingsCodec.TryParseByUid(text, uid, out WorldSettings settings))
                 {
-                    return Invalid(
-                        prefix + $"Sidecar '{path}' uses generator version {settings.GeneratorVersionValue}; " +
-                        $"this mod supports {WorldSettings.SupportedVersionsText}.");
+                    return Invalid(prefix + $"Sidecar '{path}' is malformed.");
+                }
+                FileHelpers.FileSource primary = NormalizeSource(world.m_fileSource);
+                if (foundSource != primary)
+                {
+                    TryMigrateSidecar(world.m_worldName, path, foundSource, primary, uid);
                 }
                 return Ok(
                     settings,
@@ -411,6 +428,8 @@ namespace OpenWaters
                 : FileHelpers.FileSource.Local;
             foundSource = primary;
 
+            List<(SidecarCandidate Candidate, FileHelpers.FileSource Source)> found =
+                new List<(SidecarCandidate, FileHelpers.FileSource)>();
             HashSet<string> searchedRoots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (FileHelpers.FileSource source in new[] { primary, fallback })
             {
@@ -428,17 +447,26 @@ namespace OpenWaters
                 try
                 {
                     ISidecarStorage storage = GetStorage(normalized);
-                    string[] directories = storage.GetDirectories(root);
                     Func<string, string> read = path =>
                         storage.Exists(path) ? storage.Read(path) : null;
                     Func<string, string> toPath = directory => Path.Combine(directory, SidecarFileName);
-                    string found = SidecarLocator.FindByUid(directories, uid, read, toPath);
-                    if (found != null)
+                    foreach (SidecarCandidate candidate in SidecarLocator.FindCandidates(
+                                 storage.GetDirectories(root), uid, read, toPath))
                     {
-                        foundSource = normalized;
-                        OpenWatersPlugin.Log.LogInfo(
-                            $"[Settings] Sidecar found in {normalized} save root: '{found}'.");
-                        return found;
+                        found.Add((candidate, normalized));
+                    }
+
+                    // Legacy sidecars may have no UID or no version at all. A direct
+                    // lookup by world name still lets the resolver report the error
+                    // instead of silently running the world as vanilla.
+                    string direct = GetSidecarPath(world != null ? world.m_worldName : null, normalized);
+                    if (!string.IsNullOrEmpty(direct) && storage.Exists(direct) &&
+                        !found.Exists(entry => string.Equals(
+                            entry.Candidate.Path, direct, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        WorldSettingsCodec.TryReadVersionInfo(
+                            storage.Read(direct), out int version, out int generator, out string fileUid);
+                        found.Add((new SidecarCandidate(direct, version, generator, fileUid), normalized));
                     }
                 }
                 catch (Exception exception)
@@ -447,7 +475,28 @@ namespace OpenWaters
                         $"[Settings] Sidecar search failed in {normalized} root: {exception.Message}");
                 }
             }
-            return null;
+
+            List<SidecarCandidate> candidates = new List<SidecarCandidate>();
+            foreach ((SidecarCandidate candidate, FileHelpers.FileSource source) entry in found)
+            {
+                candidates.Add(entry.candidate);
+            }
+            string best = SidecarSelection.PickBest(candidates);
+            if (best == null)
+            {
+                return null;
+            }
+            foreach ((SidecarCandidate candidate, FileHelpers.FileSource source) entry in found)
+            {
+                if (string.Equals(entry.candidate.Path, best, StringComparison.OrdinalIgnoreCase))
+                {
+                    foundSource = entry.source;
+                    break;
+                }
+            }
+            OpenWatersPlugin.Log.LogInfo(
+                $"[Settings] Sidecar found in {foundSource} save root: '{best}'.");
+            return best;
         }
 
         private static string GetSidecarPath(string worldName, FileHelpers.FileSource source)

@@ -13,10 +13,7 @@ public class NoiseFieldTests
         {
             FrequencyScale = 1f,
             LandFraction = 1f,
-            DetailDamping = 1f,
-            PeakProtection = 0f,
-            MountainCompressionStart = 0f,
-            MountainCompressionFactor = 1f
+            DetailDamping = 1f
         });
     }
 
@@ -24,24 +21,17 @@ public class NoiseFieldTests
     public void BaseHeight_IsDeterministic()
     {
         NoiseField field = CreateField();
-        float first = field.BaseHeight(120f, -340f, 0.05f);
-        float second = field.BaseHeight(120f, -340f, 0.05f);
+        float first = field.BaseHeight(120f, -340f);
+        float second = field.BaseHeight(120f, -340f);
         Assert.Equal(first, second);
     }
 
     [Fact]
-    public void BaseHeight_OffsetLowersTerrainNearCenter()
+    public void BaseHeight_DropsAtWorldEdge()
     {
         NoiseField field = CreateField();
-        float baseValue = field.BaseHeight(3000f, 0f, 0f);
-        float lowered = field.BaseHeight(3000f, 0f, 0.1f);
-        Assert.True(lowered < baseValue);
-    }
-
-    [Fact]
-    public void Compress_IsIdentityWhenFactorIsOne()
-    {
-        NoiseField field = CreateField();
-        Assert.Equal(0.5f, field.Compress(0.5f));
+        float center = field.BaseHeight(0f, 0f);
+        float edge = field.BaseHeight(10400f, 0f);
+        Assert.True(edge < center);
     }
 }

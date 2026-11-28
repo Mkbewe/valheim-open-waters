@@ -19,14 +19,23 @@ namespace OpenWaters
         internal static ConfigEntry<bool> LocalSidecarFallbackConfig;
         internal static ConfigEntry<float> FewLandFractionConfig;
         internal static ConfigEntry<float> FewFrequencyScaleConfig;
-        internal static ConfigEntry<float> FewPeakProtectionConfig;
         internal static ConfigEntry<float> FewDetailDampingConfig;
-        internal static ConfigEntry<float> FewMountainCompressionStartConfig;
-        internal static ConfigEntry<float> FewMountainCompressionFactorConfig;
         internal static ConfigEntry<float> MediumLandFractionConfig;
         internal static ConfigEntry<float> MediumFrequencyScaleConfig;
-        internal static ConfigEntry<float> MediumPeakProtectionConfig;
         internal static ConfigEntry<float> MediumDetailDampingConfig;
+        internal static ConfigEntry<float> NoisePowerOverrideConfig;
+        internal static ConfigEntry<float> IslandMaskStrengthConfig;
+        internal static ConfigEntry<float> IslandMaskScaleConfig;
+        internal static ConfigEntry<float> FewDragonqueenAltitudeConfig;
+        internal static ConfigEntry<float> FewMountainCaveAltitudeConfig;
+        internal static ConfigEntry<float> FewMountainCaveDistanceConfig;
+        internal static ConfigEntry<float> FewHildirCaveAltitudeConfig;
+        internal static ConfigEntry<float> FewMountainRunestoneAltitudeConfig;
+        internal static ConfigEntry<float> MediumDragonqueenAltitudeConfig;
+        internal static ConfigEntry<float> MediumMountainCaveAltitudeConfig;
+        internal static ConfigEntry<float> MediumMountainCaveDistanceConfig;
+        internal static ConfigEntry<float> MediumHildirCaveAltitudeConfig;
+        internal static ConfigEntry<float> MediumMountainRunestoneAltitudeConfig;
 
         private void Awake()
         {
@@ -50,7 +59,7 @@ namespace OpenWaters
             FewLandFractionConfig = BindFloat(
                 "Few",
                 "LandFraction",
-                0.27f,
+                0.35f,
                 0.01f,
                 1f,
                 "Target land fraction for Few (relative to vanilla land).");
@@ -61,13 +70,6 @@ namespace OpenWaters
                 0.10f,
                 2f,
                 "Noise frequency multiplier for Few. Lower values create larger islands.");
-            FewPeakProtectionConfig = BindFloat(
-                "Few",
-                "PeakProtection",
-                0.20f,
-                0f,
-                1f,
-                "How strongly high peaks resist the land-lowering offset for Few.");
             FewDetailDampingConfig = BindFloat(
                 "Few",
                 "DetailDamping",
@@ -75,21 +77,6 @@ namespace OpenWaters
                 0f,
                 1f,
                 "Detail noise multiplier for Few.");
-            FewMountainCompressionStartConfig = BindFloat(
-                "Few",
-                "MountainCompressionStart",
-                0.34f,
-                0f,
-                1f,
-                "Height above which Few compresses mountain terrain.");
-            FewMountainCompressionFactorConfig = BindFloat(
-                "Few",
-                "MountainCompressionFactor",
-                0.55f,
-                0f,
-                1f,
-                "Compression factor for high terrain in Few. Lower values flatten mountains.");
-
             MediumLandFractionConfig = BindFloat(
                 "Medium",
                 "LandFraction",
@@ -104,13 +91,6 @@ namespace OpenWaters
                 0.10f,
                 2f,
                 "Noise frequency multiplier for Medium. Lower values create larger islands.");
-            MediumPeakProtectionConfig = BindFloat(
-                "Medium",
-                "PeakProtection",
-                0.60f,
-                0f,
-                1f,
-                "How strongly high peaks resist the land-lowering offset for Medium.");
             MediumDetailDampingConfig = BindFloat(
                 "Medium",
                 "DetailDamping",
@@ -118,6 +98,60 @@ namespace OpenWaters
                 0f,
                 1f,
                 "Detail noise multiplier for Medium.");
+            NoisePowerOverrideConfig = BindFloat(
+                "Generation",
+                "NoisePowerOverride",
+                0f,
+                0f,
+                4f,
+                "Noise power exponent for land reduction. 0 derives it from the target land " +
+                "fraction; higher values remove more land. Used by mode 1.");
+            IslandMaskStrengthConfig = BindFloat(
+                "Generation",
+                "IslandMaskStrength",
+                0.20f,
+                0f,
+                1f,
+                "Strength of the slow island mask in mode 1. Higher values make a stronger " +
+                "mix of large continents and small archipelagos.");
+            IslandMaskScaleConfig = BindFloat(
+                "Generation",
+                "IslandMaskScale",
+                0.7f,
+                0.2f,
+                2f,
+                "Size of the mask regions in mode 1. Lower values create larger regions.");
+
+            FewDragonqueenAltitudeConfig = BindFloat(
+                "Few", "DragonqueenMinAltitude", 80f, 0f, 500f,
+                "Minimum altitude for the Dragonqueen altar with the Few preset.");
+            FewMountainCaveAltitudeConfig = BindFloat(
+                "Few", "MountainCaveMinAltitude", 85f, 0f, 500f,
+                "Minimum altitude for mountain caves with the Few preset.");
+            FewMountainCaveDistanceConfig = BindFloat(
+                "Few", "MountainCaveMinDistance", 150f, 0f, 1000f,
+                "Minimum distance between mountain caves with the Few preset.");
+            FewHildirCaveAltitudeConfig = BindFloat(
+                "Few", "HildirCaveMinAltitude", 150f, 0f, 500f,
+                "Minimum altitude for Hildir's cave with the Few preset.");
+            FewMountainRunestoneAltitudeConfig = BindFloat(
+                "Few", "MountainRunestoneMinAltitude", 90f, 0f, 500f,
+                "Minimum altitude for mountain runestones with the Few preset.");
+            MediumDragonqueenAltitudeConfig = BindFloat(
+                "Medium", "DragonqueenMinAltitude", 80f, 0f, 500f,
+                "Minimum altitude for the Dragonqueen altar with the Medium preset.");
+            MediumMountainCaveAltitudeConfig = BindFloat(
+                "Medium", "MountainCaveMinAltitude", 90f, 0f, 500f,
+                "Minimum altitude for mountain caves with the Medium preset.");
+            MediumMountainCaveDistanceConfig = BindFloat(
+                "Medium", "MountainCaveMinDistance", 150f, 0f, 1000f,
+                "Minimum distance between mountain caves with the Medium preset.");
+            MediumHildirCaveAltitudeConfig = BindFloat(
+                "Medium", "HildirCaveMinAltitude", 150f, 0f, 500f,
+                "Minimum altitude for Hildir's cave with the Medium preset.");
+            MediumMountainRunestoneAltitudeConfig = BindFloat(
+                "Medium", "MountainRunestoneMinAltitude", 90f, 0f, 500f,
+                "Minimum altitude for mountain runestones with the Medium preset.");
 
             OpenWatersSettings.Enabled = EnabledConfig.Value;
             OpenWatersSettings.DebugSelfTest = DebugSelfTestConfig.Value;
@@ -130,6 +164,11 @@ namespace OpenWaters
             }
             gameObject.AddComponent<WorldCreationUI>();
             Log.LogInfo($"Open Waters plugin loaded (enabled={OpenWatersSettings.Enabled}).");
+        }
+
+        private void Update()
+        {
+            LocationAudit.Tick();
         }
 
         private ConfigEntry<float> BindFloat(

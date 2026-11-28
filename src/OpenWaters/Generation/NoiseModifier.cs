@@ -17,17 +17,14 @@ namespace OpenWaters
             }
         }
 
-        private const float OceanThreshold = 0.02f;
 
         public static bool Active => GenerationSession.Current.Active;
         public static bool UsesGlobalNoise => GenerationSession.Current.UsesGlobalNoise;
-        public static float HeightOffset => GenerationSession.Current.HeightOffset;
 
-        private static bool IsFew =>
-            GenerationSession.Current.Settings.IslandAmount == WorldSettings.FewIslands;
 
         public static void SetWorld(World world, WorldSettings settings)
         {
+            LocationAudit.Reset();
             GenerationSession.Begin(world, settings);
         }
 
@@ -135,7 +132,8 @@ namespace OpenWaters
 
             session.UsesGlobalNoise =
                 settings.IslandAmount != WorldSettings.VanillaIslands;
-            NoiseField field = new NoiseField(new UnityNoise(), CreateConfig(session));
+            NoiseFieldConfig config = CreateConfig(session);
+            NoiseField field = new NoiseField(new UnityNoise(), config);
             session.Field = field;
             float radius = settings.WorldRadius;
 
@@ -155,9 +153,19 @@ namespace OpenWaters
             }
 
             LandCalibrator calibrator = new LandCalibrator(radius);
-            calibrator.Run(field, (wx, wy) => original(wx, wy, false) > OceanThreshold);
+            int mountains100 = 0;
+            int mountains200 = 0;
+            calibrator.Run(field, (wx, wy) =>
+                original(wx, wy, false) > LandCalibrator.VisibleLandThreshold);
 
-            session.HeightOffset = calibrator.Offset;
+            bool diagnostics = OpenWatersSettings.DebugSelfTest;
+            if (diagnostics)
+            {
+                calibrator.CacheHeights(field);
+                mountains100 = calibrator.CountAbove(0.45f);
+                mountains200 = calibrator.CountAbove(0.60f);
+            }
+
             session.MarkReady();
 
             int startIslandCells = 0;
@@ -170,40 +178,41 @@ namespace OpenWaters
             long elapsedMs = (DateTime.UtcNow.Ticks - started) / TimeSpan.TicksPerMillisecond;
             OpenWatersPlugin.Log.LogInfo(
                 $"[Gen] Noise frequency: preset={WorldSettingsStore.GetDisplayName(settings)}, " +
+                $"reduction={field.LandReductionDescription}, " +
                 $"scale={field.FrequencyScale:0.00}, detail={field.DetailDamping:0.00}, " +
-                $"peak={field.PeakProtection:0.00}, vanillaLand={calibrator.VanillaLand}, " +
-                $"target={calibrator.TargetLand}, actual={calibrator.ActualLand}, " +
+                $"vanillaLand={calibrator.VanillaLand}, " +
+                $"target={calibrator.ReportedTargetLand}, actual={calibrator.ActualLand}, " +
                 $"mountains={calibrator.ActualMountains} " +
                 $"({(calibrator.ActualLand > 0 ? 100f * calibrator.ActualMountains / calibrator.ActualLand : 0f):0}% of land), " +
-                $"startIsland={startIslandCells}, offset={calibrator.Offset:0.000}, time={elapsedMs} ms.");
+                (diagnostics ? $"mountains100={mountains100}, mountains200={mountains200}, " : "") +
+                $"startIsland={startIslandCells}, " +
+                $"time={elapsedMs} ms.");
         }
 
         private static NoiseFieldConfig CreateConfig(GenerationSession session)
         {
-            bool few = IsFew;
             WorldSettings settings = session.Settings;
-            return new NoiseFieldConfig
+            NoiseFieldConfig config = new NoiseFieldConfig
             {
                 FrequencyScale = settings.FrequencyScale,
                 LandFraction = settings.LandFraction,
                 DetailDamping = settings.DetailDamping,
-                PeakProtection = settings.PeakProtection,
-                MountainCompressionStart = few
-                    ? settings.FewMountainCompressionStart
-                    : 0f,
-                MountainCompressionFactor = few
-                    ? settings.FewMountainCompressionFactor
-                    : 1f,
                 Offset0 = session.Offset0,
                 Offset1 = session.Offset1,
                 MinMountainDistance = session.MinMountainDistance
             };
+            LandReduction.Configure(
+                config, settings.LandFraction, settings.IslandAmount,
+                settings.NoisePowerOverride);
+            config.IslandMaskStrength = settings.IslandMaskStrength;
+            config.IslandMaskScale = settings.IslandMaskScale;
+            return config;
         }
 
         public static float ApplyGlobal(GenerationSession session, float wx, float wy)
         {
             NoiseField field = session.Field;
-            float value = field.Compress(field.BaseHeight(wx, wy, session.HeightOffset));
+            float value = field.BaseHeight(wx, wy);
             return StartIslandModifier.Apply(value, wx, wy);
         }
     }

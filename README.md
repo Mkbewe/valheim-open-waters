@@ -4,7 +4,7 @@
 
 # Open Waters
 
-Valheim 1.0.21 mod for BepInEx that increases open ocean and reduces the number of islands by changing how the world's terrain is generated.
+Valheim 1.0.x mod for BepInEx that increases open ocean and reduces the number of islands by changing how the world's terrain is generated.
 
 > **Early alpha:** hosted worlds are supported; the host and every client need the same mod version when the host uses custom settings. Dedicated-server support is still planned, and settings or world compatibility may change between builds.
 
@@ -18,7 +18,7 @@ Valheim 1.0.21 mod for BepInEx that increases open ocean and reduces the number 
 - Plugin GUID: `valheim.openwaters`
 - Assembly / namespace: `OpenWaters`
 - Target: `netstandard2.1`
-- Game: Valheim 1.0.21, BepInEx 5.4.x
+- Game: Valheim 1.0.x, BepInEx 5.4.x
 - License: MIT
 - Distribution: early alpha; published on Thunderstore
 
@@ -27,24 +27,23 @@ Valheim 1.0.21 mod for BepInEx that increases open ocean and reduces the number 
 ### Generation
 
 - Island presets: `Few`, `Medium`, `Vanilla` (default).
-- Few and Medium re-implement the vanilla noise stack with configurable frequency, detail damping, peak protection and a binary-searched height offset. Defaults: Few `0.27`, Medium `0.50` of vanilla land.
-- Few compresses high terrain with `MountainCompressionStart` and `MountainCompressionFactor`.
+- Few and Medium re-implement the vanilla noise stack and reduce land with a noise-power transform. The reduction fades out above the mountain band, so high terrain stays close to its vanilla height; Few removes more land than Medium.
+- A slow island mask varies land density between regions, so some areas form large islands and others small islets. The noise-power reduction is blended back toward the original height above the mountain band, preserving high terrain and keeping mountain slopes natural.
 - `Vanilla` changes nothing unless `Remove mountains` or `Max biomes` is set.
-- Dragonqueen altar minimum altitude is 40 m when Few or Medium is active.
+- Mountain locations are easier to place: the mod lowers altitude requirements for the Dragonqueen altar, frost caves, Hildir's cave and mountain runestones, and sets frost-cave spacing. The generator log lists placed counts and warns when an audited location type falls below its minimum.
 
 ### Starting island
 
-- `IslandAnalysis` samples a 1024x1024 grid using `GetHeight > 30`, builds connected components and records area, centre, bounds and biome histograms.
-- The starting island is the component at world centre.
-- `Remove mountains` (default off): suppresses heights `0.34`-`0.39` on the starting island; also active with Vanilla.
-- `Max biomes` (default `Vanilla`): `1` sets the counted starting-island biomes to Meadows; `2` keeps native Meadows/BlackForest, keeps a 250 m spawn safe radius and maps other counted biomes to Meadows/BlackForest. Mountains do not count toward the limit.
+- The starting island is detected from a height sample near the world centre.
+- `Remove mountains` (default off): suppresses high peaks on the starting island; also active with Vanilla.
+- `Max biomes` (default `Vanilla`): `1` makes the starting island Meadows only; `2` keeps native Meadows/BlackForest, keeps a safe spawn area and maps other counted biomes to Meadows/BlackForest. Mountains do not count toward the limit.
 
 ### New World UI and preview
 
 - Enable toggle, island preset slider, starting-island section (`Remove mountains`, `Max biomes`), `Preview` toggle.
-- `Generate preview` renders a 400x400 map from 512x512 samples, with `Land` / `Biomes` views, biome colours, separate swamp-water colour and spawn marker.
-- Preview work is split across frames (16 rows per step). Land and biome textures are cached in memory (up to 8 entries).
-- New-world settings are captured on creation and saved as `OpenWaters.worldSettings` next to that world's own files: `worlds_local\<world>\` for local worlds and `worlds\<world>\` for Steam Cloud worlds. It stores the generation options and the vanilla world UID; settings files are matched by UID. It is an immutable snapshot of the preset and the effective tuning values; existing worlds ignore later config changes. Without a matching settings file the preset is Vanilla; a malformed or incompatible settings file blocks the world load with an error, while a settings file without a UID is ignored. When joining a hosted world, the host sends the generation settings to every client during the handshake, so no local settings file is needed.
+- `Generate preview` renders a map with `Land` / `Biomes` views, biome colours, separate swamp-water colour and spawn marker.
+- Preview work is split across frames; land and biome textures are cached in memory.
+- New-world settings are saved as `OpenWaters.worldSettings` next to the world save (local or Steam Cloud). The file stores the preset and tuning snapshot and is matched by the world UID. It is immutable, so later config changes do not affect existing worlds. A settings file that cannot be read, has no matching UID, or uses an incompatible format or generator version blocks the load with a message. Hosted clients receive the settings from the host during the handshake.
 
 ### Hosted worlds
 
@@ -56,12 +55,10 @@ Valheim 1.0.21 mod for BepInEx that increases open ocean and reduces the number 
 
 ## Constraints
 
-- World size is fixed; `WorldRadius` is used only for analysis and preview sampling.
-- `BiomeLimit` is stored in the settings file but not applied.
 - Hosted worlds synchronize their generation settings to clients during the handshake; every client needs the mod when the world uses custom settings. Steam Cloud worlds keep their settings file in the cloud save folder; local worlds keep it in `worlds_local`.
-- Local settings files are matched by the vanilla world UID; a settings file without a UID is ignored. Add `uid=<id from BepInEx/LogOutput.log>` to update an older file, or create a new world.
+- Local settings files are matched by the world UID. A file that exists but cannot be read, has no matching UID, or uses an old format blocks the world with a message. Back up old saves and create a new world.
 - `LocalSidecarFallback` is off by default; enabling it can change terrain on a vanilla host.
-- Calibration has no disk cache; only preview textures are cached.
+- Land reduction is derived from config on each generation; there is no calibration offset or disk cache. Only preview textures are cached.
 
 ## Install
 
@@ -133,17 +130,27 @@ If there is no previous `v*` tag, the first changelog includes the full history;
 | General | `Enabled` | `true` |
 | General | `DebugSelfTest` | `false` |
 | General | `LocalSidecarFallback` | `false` |
-| Few | `LandFraction` | `0.27` |
+| Generation | `NoisePowerOverride` | `0` |
+| Generation | `IslandMaskStrength` | `0.20` |
+| Generation | `IslandMaskScale` | `0.7` |
+| Few | `LandFraction` | `0.35` |
 | Few | `FrequencyScale` | `0.60` |
-| Few | `PeakProtection` | `0.20` |
 | Few | `DetailDamping` | `0.35` |
-| Few | `MountainCompressionStart` / `MountainCompressionFactor` | `0.34` / `0.55` |
+| Few | `DragonqueenMinAltitude` | `80` |
+| Few | `MountainCaveMinAltitude` | `85` |
+| Few | `MountainCaveMinDistance` | `150` |
+| Few | `HildirCaveMinAltitude` | `150` |
+| Few | `MountainRunestoneMinAltitude` | `90` |
 | Medium | `LandFraction` | `0.50` |
 | Medium | `FrequencyScale` | `0.70` |
-| Medium | `PeakProtection` | `0.60` |
 | Medium | `DetailDamping` | `0.35` |
+| Medium | `DragonqueenMinAltitude` | `80` |
+| Medium | `MountainCaveMinAltitude` | `90` |
+| Medium | `MountainCaveMinDistance` | `150` |
+| Medium | `HildirCaveMinAltitude` | `150` |
+| Medium | `MountainRunestoneMinAltitude` | `90` |
 
-`LandFraction` is relative to vanilla land, not a percentage of the world.
+`LandFraction` is relative to vanilla land for the same seed, not a percentage of the world. The `[Generation]` keys are advanced terrain tuning: `NoisePowerOverride` replaces the derived noise-power exponent (`0` derives it from `LandFraction`; values between 0 and 1 are treated as 0), `IslandMaskStrength` controls how strongly the slow mask varies land density between regions, and `IslandMaskScale` controls the size of those regions (lower values make larger regions). They are used by Few and Medium; Vanilla ignores them. Older `LandReductionMode`, `PeakProtection` and mountain-compression keys are no longer used and can be removed from the config file.
 
 ## Development
 

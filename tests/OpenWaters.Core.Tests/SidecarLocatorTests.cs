@@ -39,6 +39,20 @@ public class SidecarLocatorTests
     }
 
     [Fact]
+    public void IncompatibleVersionWithMatchingUid_IsFound()
+    {
+        string legacy = "version=1\ngeneratorVersion=1\nuid=uid-a\n";
+
+        string found = SidecarLocator.FindByUid(
+            Directories,
+            "uid-a",
+            path => path == ToPath("worlds/one") ? legacy : null,
+            ToPath);
+
+        Assert.Equal(ToPath("worlds/one"), found);
+    }
+
+    [Fact]
     public void WrongUidOrMissingSidecar_ReturnsNull()
     {
         string sidecar = WorldSettingsCodec.Serialize(Sample("uid-a"), "seed-a");

@@ -6,13 +6,12 @@ namespace OpenWaters
     [HarmonyPatch(typeof(ZoneSystem), nameof(ZoneSystem.GenerateLocations))]
     internal static class ZoneSystemGenerateLocationsPatch
     {
-        private const float ModdedDragonqueenMinAltitude = 40f;
-
         [HarmonyPrefix]
         private static void Prefix(ZoneSystem __instance)
         {
             WorldSettings settings = GenerationSession.Current.Settings;
-            if (!settings.AffectsGeneration || settings.IslandAmount == WorldSettings.VanillaIslands)
+            if (!settings.AffectsGeneration ||
+                settings.IslandAmount == WorldSettings.VanillaIslands)
             {
                 return;
             }
@@ -27,18 +26,29 @@ namespace OpenWaters
                 string name = string.IsNullOrEmpty(location.m_prefabName)
                     ? location.m_name
                     : location.m_prefabName;
-                if (string.IsNullOrEmpty(name) ||
-                    name.IndexOf("Dragonqueen", StringComparison.OrdinalIgnoreCase) < 0)
+                if (!LocationRules.TryGet(name, out LocationRule rule))
                 {
                     continue;
                 }
 
-                if (location.m_minAltitude > ModdedDragonqueenMinAltitude)
+                float target = rule.Altitude(settings);
+                if (location.m_minAltitude > target)
                 {
                     OpenWatersPlugin.Log.LogInfo(
-                        $"[Gen] {WorldSettingsStore.GetDisplayName(settings)}: lowering Dragonqueen min altitude " +
-                        $"{location.m_minAltitude:0} -> {ModdedDragonqueenMinAltitude:0}");
-                    location.m_minAltitude = ModdedDragonqueenMinAltitude;
+                        $"[Gen] {WorldSettingsStore.GetDisplayName(settings)}: {name} " +
+                        $"m_minAltitude {location.m_minAltitude:0} -> {target:0}");
+                    location.m_minAltitude = target;
+                }
+                if (rule.SetDistance)
+                {
+                    float distance = settings.MountainCaveMinDistance;
+                    if (Math.Abs(location.m_minDistanceFromSimilar - distance) > 0.01f)
+                    {
+                        OpenWatersPlugin.Log.LogInfo(
+                            $"[Gen] {WorldSettingsStore.GetDisplayName(settings)}: {name} " +
+                            $"m_minDistanceFromSimilar {location.m_minDistanceFromSimilar:0} -> {distance:0}");
+                        location.m_minDistanceFromSimilar = distance;
+                    }
                 }
             }
         }

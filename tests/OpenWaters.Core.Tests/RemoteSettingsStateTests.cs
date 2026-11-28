@@ -46,12 +46,12 @@ public class RemoteSettingsStateTests
     public void UnsupportedGeneratorVersion_ReturnsIncompatibleGenerator()
     {
         RemoteSettingsState state = new RemoteSettingsState();
-        state.Set(Sample(generatorVersion: 2), "seed-a");
+        state.Set(Sample(generatorVersion: 999), "seed-a");
 
         Assert.Equal(
             RemoteSettingsStatus.IncompatibleGenerator,
             state.Resolve("seed-a", out WorldSettings resolved));
-        Assert.Equal(2, resolved.GeneratorVersionValue);
+        Assert.Equal(999, resolved.GeneratorVersionValue);
     }
 
     [Fact]

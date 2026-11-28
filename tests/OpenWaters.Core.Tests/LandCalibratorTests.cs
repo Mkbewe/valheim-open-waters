@@ -9,15 +9,14 @@ public class LandCalibratorTests
 
     private static NoiseField CreateField(float landFraction)
     {
-        return new NoiseField(new ConstantNoise(), new NoiseFieldConfig
+        NoiseFieldConfig config = new NoiseFieldConfig
         {
             FrequencyScale = 1f,
             LandFraction = landFraction,
-            DetailDamping = 1f,
-            PeakProtection = 0f,
-            MountainCompressionStart = 0f,
-            MountainCompressionFactor = 1f
-        });
+            DetailDamping = 1f
+        };
+        LandReduction.Configure(config, landFraction, WorldSettings.FewIslands);
+        return new NoiseField(new ConstantNoise(), config);
     }
 
     [Fact]
@@ -25,8 +24,7 @@ public class LandCalibratorTests
     {
         LandCalibrator calibrator = new LandCalibrator(3000f);
         calibrator.Run(CreateField(1f), (wx, wy) => true);
-        Assert.Equal(0f, calibrator.Offset);
-        Assert.Equal(calibrator.VanillaLand, calibrator.TargetLand);
+        Assert.Equal(calibrator.VanillaLand, calibrator.ReportedTargetLand);
         Assert.True(calibrator.ActualLand > 0);
     }
 
@@ -35,8 +33,7 @@ public class LandCalibratorTests
     {
         LandCalibrator calibrator = new LandCalibrator(3000f);
         calibrator.Run(CreateField(0.5f), (wx, wy) => true);
-        Assert.True(calibrator.Offset > 0f);
-        Assert.True(calibrator.TargetLand < calibrator.VanillaLand);
+        Assert.True(calibrator.ReportedTargetLand < calibrator.VanillaLand);
         Assert.True(calibrator.ActualLand < calibrator.VanillaLand);
     }
 }

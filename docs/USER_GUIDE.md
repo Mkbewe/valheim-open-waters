@@ -1,10 +1,10 @@
 # Open Waters - User Guide
 
-Open Waters is an alpha (0.2.1) world-generation mod for Valheim 1.0.21. It gives you more open ocean and fewer islands. It works in **hosted worlds**: the host sends its generation settings to every client during the handshake, so everyone generates the same world. Dedicated-server support is planned for a future release. See [Hosted worlds](#hosted-worlds).
+Open Waters is an alpha (0.2.1) world-generation mod for Valheim 1.0.x. It gives you more open ocean and fewer islands. It works in **hosted worlds**: the host sends its generation settings to every client during the handshake, so everyone generates the same world. Dedicated-server support is planned for a future release. See [Hosted worlds](#hosted-worlds).
 
 ## Requirements
 
-- Valheim 1.0.21 - this is the version the mod is tested on; older versions may work but are not verified
+- Valheim 1.0.x - this is the version the mod is tested on; older versions may work but are not verified
 - BepInEx 5.4.x (BepInExPack Valheim)
 - The mod installed on the host and every client of a hosted world that uses custom settings (the host synchronizes settings automatically)
 
@@ -40,9 +40,9 @@ The Open Waters section is added below the seed field. All controls apply to the
 | Control | What it does |
 | --- | --- |
 | **Open Waters** | Master switch. Off = vanilla world generation, panel controls hidden. |
-| **Number of islands** | `Few`, `Medium` (default: `Vanilla`). Few and Medium replace the terrain noise and calibrate land against vanilla for the same seed. |
+| **Number of islands** | `Few`, `Medium` (default: `Vanilla`). Few and Medium replace the terrain noise and reduce land relative to vanilla for the same seed. |
 
-`Few` targets about 27% of vanilla land, `Medium` about 50%. These values are relative to the land of the same seed in vanilla, not percentages of the whole map.
+`Few` removes more land than `Medium`. Both are relative to the land of the same seed in vanilla, not percentages of the whole map.
 
 Vanilla reference on the same seed:
 
@@ -86,19 +86,19 @@ Both options below apply **only** to the island containing the spawn point. They
 
 ### Remove mountains
 
-Peaks above `0.34` on the starting island are compressed and capped at `0.39`, which is below the game's mountain threshold. Off by default because it changes the look of the start area.
+High peaks on the starting island are compressed below the game's mountain threshold. Off by default because it changes the look of the start area.
 
 ### Max biomes
 
 - `1`: the counted starting-island biomes become **Meadows only**.
-- `2`: the starting island gets **two biomes - Meadows and BlackForest**. Native Meadows/BlackForest are kept; a 250 m safe radius around spawn is always Meadows; other counted land biomes (Plains, Mistlands, Swamp, etc.) are randomly mapped to Meadows or BlackForest.
+- `2`: the starting island gets **two biomes - Meadows and BlackForest**. Native Meadows/BlackForest are kept; the area around spawn is always Meadows; other counted land biomes (Plains, Mistlands, Swamp, etc.) are mapped to Meadows or BlackForest.
 - `Vanilla`: no changes.
 
 Mountains do **not count** toward the biome limit. They disappear only through `Remove mountains`, which works on the terrain height itself.
 
 ## Preview
 
-The preview uses a temporary world generator for the entered seed and renders 512x512 samples into a 400x400 map. Rendering is split across frames, but initial generator setup and island analysis can still freeze the game briefly. Up to eight previews are cached in memory.
+The preview renders a map for the entered seed. Rendering is split across frames, but initial setup and island analysis can still freeze the game briefly. Previews are cached in memory.
 
 The preview and the generated world use the same code. If the generator is cached and you change `Max biomes` or `Remove mountains`, the cache is invalidated and rebuilt, which can take a few seconds. A preview that fails shows "Preview failed - see log"; check `BepInEx/LogOutput.log`.
 
@@ -126,24 +126,15 @@ When you create a world, the current settings are saved in a plain-text file cal
 
 This is where the world's local files (`.db`, `.fwl`, map caches) live. Local worlds keep the settings file here, in `worlds_local\<world>\`. Steam Cloud worlds keep it alongside their own save in `worlds\<world>\`, so it travels with the world. If cloud storage is unavailable or full, the settings file is written locally and a warning is logged.
 
-If Valheim was started with a custom `-savedir`, use that save root instead of `%USERPROFILE%\AppData\LocalLow\IronGate\Valheim`. The file is read automatically when the world is loaded later - the New World form is not needed again. If no settings file with the matching world UID is found, generation falls back to Vanilla. When joining a hosted world the client uses the settings received from the host and ignores its local settings file; see [Hosted worlds](#hosted-worlds).
+If Valheim was started with a custom `-savedir`, use that save root instead of `%USERPROFILE%\AppData\LocalLow\IronGate\Valheim`. The file is read automatically when the world is loaded later - the New World form is not needed again. If no settings file is found at all, generation falls back to Vanilla. A file that exists but cannot be read, has no matching UID, or uses an incompatible version blocks the world with a message. When joining a hosted world the client uses the settings received from the host and ignores its local settings file; see [Hosted worlds](#hosted-worlds).
 
-The settings file stores the complete generation snapshot: preset, world radius, general biome limit, starting-island biome limit, the `Remove mountains` flag, the effective tuning values from `valheim.openwaters.cfg` (after clamping), plus `generatorVersion`, `modVersion`, the seed and the vanilla world `uid`. Changing the config later does not change an existing world.
+The settings file stores the generation snapshot. Changing the config later does not change an existing world.
 
-If a settings file exists but is malformed or was written by an incompatible `generatorVersion`, the world load is **blocked** with a popup instead of silently generating different terrain. A world with no settings file, or a settings file without a UID, is treated as vanilla.
+If the file cannot be read, has no matching UID, or its format or generator version does not match this build, the world load is **blocked** with a popup.
 
-### Updating a settings file from an older alpha
+### Upgrading from an older version
 
-Settings files created before 0.2.1 have no `uid` line, so Open Waters ignores them and the world loads with vanilla terrain. To keep using the old settings:
-
-1. Load the world once.
-2. Open `BepInEx/LogOutput.log` and find the line `[Settings] World '<world name>' uid=<id>.`
-3. Open the world's `OpenWaters.worldSettings` and add `uid=<id>` on a new line.
-4. Load the world again. Open Waters matches the file and uses its settings.
-
-Steam Cloud worlds may still have the old file in `worlds_local`. Once you add the UID, Open Waters copies it to the cloud save automatically.
-
-If the file uses an unsupported `generatorVersion`, it cannot be updated this way; create a new world instead.
+This build uses a new settings format. Worlds created with an older Open Waters version are blocked with a message; back them up and create a new world.
 
 ## Hosted worlds
 
@@ -177,32 +168,46 @@ In an r2modman/Thunderstore profile, look in that profile's `BepInEx\config` fol
 | General | `Enabled` | `true` |
 | General | `DebugSelfTest` | `false` |
 | General | `LocalSidecarFallback` | `false` |
-| Few | `LandFraction` | `0.27` |
+| Generation | `NoisePowerOverride` | `0` |
+| Generation | `IslandMaskStrength` | `0.20` |
+| Generation | `IslandMaskScale` | `0.7` |
+| Few | `LandFraction` | `0.35` |
 | Few | `FrequencyScale` | `0.60` |
-| Few | `PeakProtection` | `0.20` |
 | Few | `DetailDamping` | `0.35` |
-| Few | `MountainCompressionStart` / `MountainCompressionFactor` | `0.34` / `0.55` |
+| Few | `DragonqueenMinAltitude` | `80` |
+| Few | `MountainCaveMinAltitude` | `85` |
+| Few | `MountainCaveMinDistance` | `150` |
+| Few | `HildirCaveMinAltitude` | `150` |
+| Few | `MountainRunestoneMinAltitude` | `90` |
 | Medium | `LandFraction` | `0.50` |
 | Medium | `FrequencyScale` | `0.70` |
-| Medium | `PeakProtection` | `0.60` |
 | Medium | `DetailDamping` | `0.35` |
+| Medium | `DragonqueenMinAltitude` | `80` |
+| Medium | `MountainCaveMinAltitude` | `90` |
+| Medium | `MountainCaveMinDistance` | `150` |
+| Medium | `HildirCaveMinAltitude` | `150` |
+| Medium | `MountainRunestoneMinAltitude` | `90` |
 
-Lower `FrequencyScale` makes larger islands. Higher `PeakProtection` keeps more mountains. `LandFraction` is relative to vanilla land for the same seed.
+Lower `FrequencyScale` makes larger islands. `LandFraction` is relative to vanilla land for the same seed. The other keys fine-tune land shape and density.
 
-`DebugSelfTest` is a diagnostic switch: with it enabled, the mod runs a short set of world-settings checks at startup and writes `PASS`/`FAIL` lines to `BepInEx/LogOutput.log`. Leave it off for normal play.
+The `[Generation]` keys are advanced terrain tuning for Few and Medium; Vanilla ignores them. `NoisePowerOverride` replaces the exponent derived from `LandFraction` (`0` derives it; values between 0 and 1 are treated as 0, and higher values remove more land). `IslandMaskStrength` controls how strongly the slow mask varies land density between regions, and `IslandMaskScale` controls the size of those regions (lower values make larger regions). They stay in `[Generation]` because they change the noise stack directly, not because they are unused.
+
+The `[Few]` and `[Medium]` sections also tune mountain-location placement. These settings apply only to Few and Medium; Vanilla ignores them, but starting-island options still apply. Older `LandReductionMode`, `PeakProtection` and mountain-compression keys are no longer used.
+
+`DebugSelfTest` is a diagnostic switch: with it enabled, the mod runs a short set of world-settings checks at startup and adds the detailed mountain-height counts to the generator log. Leave it off for normal play. The location audit in `BepInEx/LogOutput.log` is always active.
 
 `LocalSidecarFallback` lets the client use a manually copied settings file when the host does not provide compatible settings. Leave it off for normal play: on a vanilla host, a local settings file can change the terrain and desync the client.
 
 ## Known limitations (alpha)
 
 - **Settings-file matching uses the world UID.** When joining a hosted world the client uses the settings received from the host. If those settings are unavailable, a manually copied settings file is matched by the world UID when `LocalSidecarFallback` is enabled. There is no seed fallback.
-- **Settings files from older alpha builds (before 0.2.1) need a UID.** See [Updating a settings file from an older alpha](#updating-a-settings-file-from-an-older-alpha). Without a UID, the file is ignored and the world generates vanilla terrain.
+- **Worlds from older Open Waters versions are not compatible.** The settings file format and generator version must match this build; otherwise the world is blocked with a message. Back up old saves and create a new world.
 - **Only the starting island has biome limits.** The general per-island biome limit is stored but not applied yet.
-- **Terrain calibration is not cached on disk.**
+- **Land reduction is not cached.** There is no calibration offset or disk cache; land reduction is derived from the config on each generation. Only preview textures are cached.
 - **Preview generation can freeze the game.** Windows may report that the application is not responding. Click **Wait**; in most cases the preview finishes successfully.
 - **Starting-island detection is not perfect**, especially on Vanilla worlds with many islands close together. Nearby islands can be modified by mistake. Parts of the starting island cut off by rivers become separate islands and are not modified. `Remove mountains` can also change river placement and therefore the starting island's shape, which can cause differences between the preview and the generated world.
-- **Boss and location placement changes with fewer islands.** The number and distribution of generated locations, including boss altars, can change. Testing confirmed that boss locations can spawn, but 100% reliability cannot be guaranteed on every seed.
-- **Mountain locations can be missing with the Few preset.** Compressed peaks may not reach the height caves need, so some mountain locations, including caves, may not spawn. A fix is planned.
+- **Fewer and Medium worlds can reduce available resources.** Because land area is reduced relative to vanilla, the number of resource locations is also lower. On some seeds a location type can fail to generate entirely. This affects crypts, caves, runestones and other resource sites, not just scenery.
+- **Boss and location placement is not fully reliable.** Boss altars usually spawn, but the generator places fewer of them than vanilla. `[Loc] Locations` and `[Loc] BELOW MINIMUM` in `BepInEx/LogOutput.log` show the result for each seed.
 - **The game is harder and slower with fewer islands.** Fewer islands mean fewer resources and longer journeys. With `Max biomes: 1`, reaching a Black Forest may require building a raft, and finding boars to tame can be harder on a small starting island.
 
 ## Reporting a problem
@@ -215,4 +220,4 @@ Include all of the following:
 - a screenshot or map excerpt,
 - `BepInEx/LogOutput.log` (and `%LOCALAPPDATA%/IronGate/Valheim/Player.log` if the game crashed).
 
-The generator log line `[Gen] Generator state: ...` contains the seed, world version, noise offsets and river counts - it makes reports reproducible.
+The log line `[Gen] Noise frequency: ...` contains the preset and land counts. `[Loc] Locations` lists placed locations, and `[Preview] ... biomes=...` gives the biome breakdown. Together they make reports reproducible.

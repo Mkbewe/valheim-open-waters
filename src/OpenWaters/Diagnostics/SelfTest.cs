@@ -47,7 +47,7 @@ namespace OpenWaters
             Check(log, "unsupported generator version is detected", ref passed, ref failed, () =>
             {
                 RemoteSettingsState state = new RemoteSettingsState();
-                state.Set(Sample(generatorVersion: 2), "seed-a");
+                state.Set(Sample(generatorVersion: 999), "seed-a");
                 return state.Resolve("seed-a", out _) == RemoteSettingsStatus.IncompatibleGenerator;
             });
 

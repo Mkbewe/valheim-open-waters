@@ -4,7 +4,7 @@
 
 # Open Waters
 
-**Early alpha:** Open Waters is a **Valheim world generation mod** that creates more open ocean, fewer islands, and a more deliberate sailing experience for Valheim 1.0.21. Preview a world seed before creating it, then adjust the starting island.
+**Early alpha:** Open Waters is a **Valheim world generation mod** that creates more open ocean, fewer islands, and a more deliberate sailing experience for Valheim 1.0.x. Preview a world seed before creating it, then adjust the starting island.
 
 Open Waters changes how Valheim generates its terrain, creating more open ocean and fewer islands. It works in **hosted worlds**, with settings synchronized from the host to every client. Dedicated-server support is planned for a future release.
 
@@ -18,9 +18,9 @@ Open Waters is for players who want more open ocean, fewer islands, more sailing
 - **New-world preview:** compare land and biomes for a seed before creating the world.
 - **Starting-island controls:** remove high mountains and limit the biomes on the starting island.
 - **Generated terrain:** the mod changes world generation instead of reshaping an existing world.
-- **Per-world settings:** `OpenWaters.worldSettings` records the options used when the world was created, plus the vanilla world UID. The file follows the world's save: Steam Cloud worlds keep it in the cloud, local worlds in `worlds_local`; if cloud storage is unavailable, it falls back to local storage.
+- **Per-world settings:** `OpenWaters.worldSettings` records the options and UID beside the world save, so the same seed can have different worlds.
 
-Few targets about 27% of vanilla land; Medium about 50%. These values are relative to the same seed in vanilla, not the whole map.
+Few removes more land than Medium. Both are relative to the same seed in vanilla, not the whole map.
 
 ## Preview examples
 
@@ -32,7 +32,7 @@ Few targets about 27% of vanilla land; Medium about 50%. These values are relati
 | Medium - land | Medium - biomes |
 | --- | --- |
 | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/medium-lands.png" alt="Medium land preview"> | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/medium-bioms.png" alt="Medium biome preview"> |
-| About 50% of vanilla land. | Biome colours with the Medium preset. |
+| Medium preset; less land than vanilla. | Biome colours with the Medium preset. |
 
 ## Starting island options
 
@@ -75,6 +75,17 @@ Few targets about 27% of vanilla land; Medium about 50%. These values are relati
    ```
 3. Set the Open Waters options on the New World screen.
 
+## Recommended mods
+
+Open Waters creates long stretches of open ocean and fewer islands. Vanilla's map reveal radius is small, so sailing across an ocean-heavy world can leave large areas unexplored even when the coastline is already visible.
+
+These optional mods increase the discovery radius and make sailing and map exploration less tedious:
+
+- **[DiscoveryRadius](https://thunderstore.io/c/valheim/p/FixItFelix/DiscoveryRadius/)** - configurable discovery radius on land and at sea, with server-synced settings.
+- **[ShipExploration](https://thunderstore.io/c/valheim/p/GemHunter1/ShipExploration/)** - increases map reveal while sailing; the multiplier depends on the ship type.
+
+Neither mod is required by Open Waters. Check each mod's multiplayer requirements before installing it.
+
 ## Configuration
 
 The config file is created at:
@@ -88,17 +99,29 @@ BepInEx/config/valheim.openwaters.cfg
 | General | `Enabled` | `true` |
 | General | `DebugSelfTest` | `false` |
 | General | `LocalSidecarFallback` | `false` |
-| Few | `LandFraction` | `0.27` |
+| Generation | `NoisePowerOverride` | `0` |
+| Generation | `IslandMaskStrength` | `0.20` |
+| Generation | `IslandMaskScale` | `0.7` |
+| Few | `LandFraction` | `0.35` |
 | Few | `FrequencyScale` | `0.60` |
-| Few | `PeakProtection` | `0.20` |
 | Few | `DetailDamping` | `0.35` |
-| Few | `MountainCompressionStart` / `MountainCompressionFactor` | `0.34` / `0.55` |
+| Few | `DragonqueenMinAltitude` | `80` |
+| Few | `MountainCaveMinAltitude` | `85` |
+| Few | `MountainCaveMinDistance` | `150` |
+| Few | `HildirCaveMinAltitude` | `150` |
+| Few | `MountainRunestoneMinAltitude` | `90` |
 | Medium | `LandFraction` | `0.50` |
 | Medium | `FrequencyScale` | `0.70` |
-| Medium | `PeakProtection` | `0.60` |
 | Medium | `DetailDamping` | `0.35` |
+| Medium | `DragonqueenMinAltitude` | `80` |
+| Medium | `MountainCaveMinAltitude` | `90` |
+| Medium | `MountainCaveMinDistance` | `150` |
+| Medium | `HildirCaveMinAltitude` | `150` |
+| Medium | `MountainRunestoneMinAltitude` | `90` |
 
-`LandFraction` is relative to vanilla land for the same seed, not a percentage of the world. Lower `FrequencyScale` makes larger islands; higher `PeakProtection` keeps more mountains.
+`LandFraction` is relative to vanilla land for the same seed, not a percentage of the world. Lower `FrequencyScale` creates larger islands; the other keys fine-tune land shape and density. The `[Generation]` keys are advanced terrain tuning for Few and Medium: `NoisePowerOverride` (`0` derives the exponent, higher values remove more land), `IslandMaskStrength` (regional land-density variation) and `IslandMaskScale` (size of those regions). Vanilla ignores them.
+
+The `[Few]` and `[Medium]` sections also tune mountain-location placement. These settings apply only to Few and Medium; Vanilla ignores them, but starting-island options still apply. Older `LandReductionMode`, `PeakProtection` and mountain-compression settings are no longer used.
 
 `DebugSelfTest` is a diagnostic switch; leave it off for normal play. `LocalSidecarFallback` lets a client use a manually copied settings file when the host does not provide compatible settings; leave it off for normal play.
 
@@ -114,7 +137,7 @@ Yes. The New World panel renders a land or biome preview for the current seed an
 
 ### Does Open Waters work with existing worlds?
 
-It is designed around new worlds. Existing worlds are not reshaped, and you should back up any world before testing generation mods.
+It is designed around new worlds. Worlds created with an older Open Waters version are not compatible with this build; back them up and create a new world.
 
 ### Does Open Waters work in multiplayer?
 
@@ -133,11 +156,11 @@ No compatibility is guaranteed. Avoid combining it with other mods that replace 
 ## Known limitations
 
 - **Settings-file matching uses the world UID.** When joining a hosted world the client uses the settings received from the host. If those settings are unavailable, a manually copied settings file is matched by the world UID when `LocalSidecarFallback` is enabled. There is no seed fallback.
-- **Settings files from older alpha builds (before 0.2.1) need a UID.** Add `uid=<id>` to `OpenWaters.worldSettings` (the UID is in `BepInEx/LogOutput.log`), or create a new world. Without a UID, the file is ignored and the world generates vanilla terrain.
+- **Worlds from older Open Waters versions are not compatible.** The settings file format and generator version must match this build; otherwise the world is blocked with a message. Back up old saves and create a new world.
 - **Preview generation can briefly freeze the game.**
 - **Starting-island detection is not perfect.** Nearby islands can be modified by mistake, and parts of the starting island cut off by rivers are not modified. `Remove mountains` can also change the starting island's shape.
-- **Boss and location placement changes.** Fewer islands change how many locations are generated, including boss altars. Testing confirmed boss locations can spawn, but 100% reliability cannot be guaranteed.
-- **Mountain locations can be missing with the Few preset.** Compressed peaks may not reach the height caves need, so some mountain locations, including caves, may not spawn. A fix is planned.
+- **Fewer and Medium worlds can reduce available resources.** Because land area is reduced relative to vanilla, the number of resource locations is also lower. On some seeds a location type can fail to generate entirely. This affects crypts, caves, runestones and other resource sites, not just scenery.
+- **Boss and location placement is not fully reliable.** Boss altars usually spawn, but the generator places fewer of them than vanilla and 100% reliability cannot be guaranteed. The in-game log reports the result of location generation so a problematic seed can be identified.
 - **The game can be much harder.** Fewer islands mean fewer resources and longer journeys. With `Max biomes: 1`, reaching a Black Forest may require building a raft, and finding boars to tame can be harder on a small starting island.
 - **The starting island is the only island with biome limits.**
 

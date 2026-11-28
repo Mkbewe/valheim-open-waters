@@ -23,25 +23,44 @@ namespace OpenWaters
         public static bool PreviewEnabled;
 
         public static float FewLandFraction =>
-            Clamp(OpenWatersPlugin.FewLandFractionConfig?.Value, 0.27f, 0.01f, 1f);
+            Clamp(OpenWatersPlugin.FewLandFractionConfig?.Value, 0.35f, 0.01f, 1f);
         public static float MediumLandFraction =>
             Clamp(OpenWatersPlugin.MediumLandFractionConfig?.Value, 0.50f, 0.01f, 1f);
         public static float FewFrequencyScale =>
             Clamp(OpenWatersPlugin.FewFrequencyScaleConfig?.Value, 0.60f, 0.10f, 2f);
         public static float MediumFrequencyScale =>
             Clamp(OpenWatersPlugin.MediumFrequencyScaleConfig?.Value, 0.70f, 0.10f, 2f);
-        public static float FewPeakProtection =>
-            Clamp(OpenWatersPlugin.FewPeakProtectionConfig?.Value, 0.20f, 0f, 1f);
-        public static float MediumPeakProtection =>
-            Clamp(OpenWatersPlugin.MediumPeakProtectionConfig?.Value, 0.60f, 0f, 1f);
         public static float FewDetailDamping =>
             Clamp(OpenWatersPlugin.FewDetailDampingConfig?.Value, 0.35f, 0f, 1f);
         public static float MediumDetailDamping =>
             Clamp(OpenWatersPlugin.MediumDetailDampingConfig?.Value, 0.35f, 0f, 1f);
-        public static float FewMountainCompressionStart =>
-            Clamp(OpenWatersPlugin.FewMountainCompressionStartConfig?.Value, 0.34f, 0f, 1f);
-        public static float FewMountainCompressionFactor =>
-            Clamp(OpenWatersPlugin.FewMountainCompressionFactorConfig?.Value, 0.55f, 0f, 1f);
+        public static float NoisePowerOverride =>
+            LandReduction.NormalizePower(
+                Clamp(OpenWatersPlugin.NoisePowerOverrideConfig?.Value, 0f, 0f, 4f));
+        public static float IslandMaskStrength =>
+            Clamp(OpenWatersPlugin.IslandMaskStrengthConfig?.Value, 0.20f, 0f, 1f);
+        public static float IslandMaskScale =>
+            Clamp(OpenWatersPlugin.IslandMaskScaleConfig?.Value, 0.7f, 0.2f, 2f);
+        public static float FewDragonqueenAltitude =>
+            Clamp(OpenWatersPlugin.FewDragonqueenAltitudeConfig?.Value, 80f, 0f, 500f);
+        public static float FewMountainCaveAltitude =>
+            Clamp(OpenWatersPlugin.FewMountainCaveAltitudeConfig?.Value, 85f, 0f, 500f);
+        public static float FewMountainCaveDistance =>
+            Clamp(OpenWatersPlugin.FewMountainCaveDistanceConfig?.Value, 150f, 0f, 1000f);
+        public static float FewHildirCaveAltitude =>
+            Clamp(OpenWatersPlugin.FewHildirCaveAltitudeConfig?.Value, 150f, 0f, 500f);
+        public static float FewMountainRunestoneAltitude =>
+            Clamp(OpenWatersPlugin.FewMountainRunestoneAltitudeConfig?.Value, 90f, 0f, 500f);
+        public static float MediumDragonqueenAltitude =>
+            Clamp(OpenWatersPlugin.MediumDragonqueenAltitudeConfig?.Value, 80f, 0f, 500f);
+        public static float MediumMountainCaveAltitude =>
+            Clamp(OpenWatersPlugin.MediumMountainCaveAltitudeConfig?.Value, 90f, 0f, 500f);
+        public static float MediumMountainCaveDistance =>
+            Clamp(OpenWatersPlugin.MediumMountainCaveDistanceConfig?.Value, 150f, 0f, 1000f);
+        public static float MediumHildirCaveAltitude =>
+            Clamp(OpenWatersPlugin.MediumHildirCaveAltitudeConfig?.Value, 150f, 0f, 500f);
+        public static float MediumMountainRunestoneAltitude =>
+            Clamp(OpenWatersPlugin.MediumMountainRunestoneAltitudeConfig?.Value, 90f, 0f, 500f);
 
         public static bool AffectsGeneration => Enabled &&
             (IslandAmount != VanillaIslandAmount || ExcludeMountains || StartBiomeLimit != 0);

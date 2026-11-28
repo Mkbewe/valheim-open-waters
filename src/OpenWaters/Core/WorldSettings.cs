@@ -7,8 +7,8 @@ namespace OpenWaters
 {
     internal sealed class WorldSettings
     {
-        public const int SidecarVersion = 1;
-        public const int GeneratorVersion = 1;
+        public const int SidecarVersion = 2;
+        public const int GeneratorVersion = 2;
         private static readonly int[] _supportedGeneratorVersions = { GeneratorVersion };
         public static string SupportedVersionsText => string.Join(", ", _supportedGeneratorVersions);
 
@@ -31,14 +31,23 @@ namespace OpenWaters
         public readonly string ModVersion;
         public readonly float FewLandFraction;
         public readonly float FewFrequencyScale;
-        public readonly float FewPeakProtection;
         public readonly float FewDetailDamping;
-        public readonly float FewMountainCompressionStart;
-        public readonly float FewMountainCompressionFactor;
         public readonly float MediumLandFraction;
         public readonly float MediumFrequencyScale;
-        public readonly float MediumPeakProtection;
         public readonly float MediumDetailDamping;
+        public readonly float NoisePowerOverride;
+        public readonly float IslandMaskStrength;
+        public readonly float IslandMaskScale;
+        public readonly float FewDragonqueenAltitude;
+        public readonly float FewMountainCaveAltitude;
+        public readonly float FewHildirCaveAltitude;
+        public readonly float FewMountainRunestoneAltitude;
+        public readonly float MediumDragonqueenAltitude;
+        public readonly float MediumMountainCaveAltitude;
+        public readonly float MediumHildirCaveAltitude;
+        public readonly float MediumMountainRunestoneAltitude;
+        public readonly float FewMountainCaveDistance;
+        public readonly float MediumMountainCaveDistance;
 
         public WorldSettings(
             int islandAmount,
@@ -47,19 +56,28 @@ namespace OpenWaters
             int startBiomeLimit,
             bool excludeMountains,
             string modVersion = "0.1.0",
-            float fewLandFraction = 0.27f,
+            float fewLandFraction = 0.35f,
             float fewFrequencyScale = 0.60f,
-            float fewPeakProtection = 0.20f,
             float fewDetailDamping = 0.35f,
-            float fewMountainCompressionStart = 0.34f,
-            float fewMountainCompressionFactor = 0.55f,
             float mediumLandFraction = 0.50f,
             float mediumFrequencyScale = 0.70f,
-            float mediumPeakProtection = 0.60f,
             float mediumDetailDamping = 0.35f,
             int sidecarFormatVersion = SidecarVersion,
             int generatorVersion = GeneratorVersion,
-            string uid = null)
+            string uid = null,
+            float noisePowerOverride = 0f,
+            float islandMaskStrength = 0.20f,
+            float islandMaskScale = 0.7f,
+            float fewDragonqueenAltitude = 80f,
+            float fewMountainCaveAltitude = 85f,
+            float fewHildirCaveAltitude = 150f,
+            float fewMountainRunestoneAltitude = 90f,
+            float mediumDragonqueenAltitude = 80f,
+            float mediumMountainCaveAltitude = 90f,
+            float mediumHildirCaveAltitude = 150f,
+            float mediumMountainRunestoneAltitude = 90f,
+            float fewMountainCaveDistance = 150f,
+            float mediumMountainCaveDistance = 150f)
         {
             IslandAmount = islandAmount;
             WorldRadius = worldRadius;
@@ -69,17 +87,26 @@ namespace OpenWaters
             ModVersion = modVersion;
             FewLandFraction = fewLandFraction;
             FewFrequencyScale = fewFrequencyScale;
-            FewPeakProtection = fewPeakProtection;
             FewDetailDamping = fewDetailDamping;
-            FewMountainCompressionStart = fewMountainCompressionStart;
-            FewMountainCompressionFactor = fewMountainCompressionFactor;
             MediumLandFraction = mediumLandFraction;
             MediumFrequencyScale = mediumFrequencyScale;
-            MediumPeakProtection = mediumPeakProtection;
             MediumDetailDamping = mediumDetailDamping;
             SidecarFormatVersion = sidecarFormatVersion;
             GeneratorVersionValue = generatorVersion;
             Uid = uid;
+            NoisePowerOverride = LandReduction.NormalizePower(noisePowerOverride);
+            IslandMaskStrength = islandMaskStrength;
+            IslandMaskScale = islandMaskScale;
+            FewDragonqueenAltitude = fewDragonqueenAltitude;
+            FewMountainCaveAltitude = fewMountainCaveAltitude;
+            FewHildirCaveAltitude = fewHildirCaveAltitude;
+            FewMountainRunestoneAltitude = fewMountainRunestoneAltitude;
+            MediumDragonqueenAltitude = mediumDragonqueenAltitude;
+            MediumMountainCaveAltitude = mediumMountainCaveAltitude;
+            MediumHildirCaveAltitude = mediumHildirCaveAltitude;
+            MediumMountainRunestoneAltitude = mediumMountainRunestoneAltitude;
+            FewMountainCaveDistance = fewMountainCaveDistance;
+            MediumMountainCaveDistance = mediumMountainCaveDistance;
         }
 
         public static WorldSettings Vanilla => new WorldSettings(VanillaIslands, DefaultWorldRadius, 0, 0, false);
@@ -112,12 +139,24 @@ namespace OpenWaters
         public float DetailDamping =>
             IslandAmount == FewIslands ? FewDetailDamping : MediumDetailDamping;
 
-        public float PeakProtection =>
-            IslandAmount == FewIslands ? FewPeakProtection : MediumPeakProtection;
+        public float MountainCaveMinAltitude => IslandAmount == FewIslands
+            ? FewMountainCaveAltitude
+            : MediumMountainCaveAltitude;
+        public float MountainCaveMinDistance => IslandAmount == FewIslands
+            ? FewMountainCaveDistance
+            : MediumMountainCaveDistance;
     }
 
     internal static class WorldSettingsCodec
     {
+        public static string IncompatibleSidecarMessage(
+            string path, int fileVersion, int generatorVersion)
+        {
+            return $"Sidecar '{path}' uses file version {fileVersion} and generator version " +
+                   $"{generatorVersion}; this mod requires file version {WorldSettings.SidecarVersion} " +
+                   $"and generator version {WorldSettings.GeneratorVersion}. Create a new world.";
+        }
+
         public static string Serialize(WorldSettings settings, string seed, bool includeUid = true)
         {
             StringBuilder text = new StringBuilder();
@@ -135,15 +174,24 @@ namespace OpenWaters
             WriteInt(text, "biomeLimit", settings.BiomeLimit);
             WriteInt(text, "startBiomeLimit", settings.StartBiomeLimit);
             WriteBool(text, "excludeMountains", settings.ExcludeMountains);
+            WriteFloat(text, "noisePowerOverride", settings.NoisePowerOverride);
+            WriteFloat(text, "islandMaskStrength", settings.IslandMaskStrength);
+            WriteFloat(text, "islandMaskScale", settings.IslandMaskScale);
+            WriteFloat(text, "fewDragonqueenAltitude", settings.FewDragonqueenAltitude);
+            WriteFloat(text, "fewMountainCaveAltitude", settings.FewMountainCaveAltitude);
+            WriteFloat(text, "fewHildirCaveAltitude", settings.FewHildirCaveAltitude);
+            WriteFloat(text, "fewMountainRunestoneAltitude", settings.FewMountainRunestoneAltitude);
+            WriteFloat(text, "mediumDragonqueenAltitude", settings.MediumDragonqueenAltitude);
+            WriteFloat(text, "mediumMountainCaveAltitude", settings.MediumMountainCaveAltitude);
+            WriteFloat(text, "mediumHildirCaveAltitude", settings.MediumHildirCaveAltitude);
+            WriteFloat(text, "mediumMountainRunestoneAltitude", settings.MediumMountainRunestoneAltitude);
+            WriteFloat(text, "fewMountainCaveDistance", settings.FewMountainCaveDistance);
+            WriteFloat(text, "mediumMountainCaveDistance", settings.MediumMountainCaveDistance);
             WriteFloat(text, "fewLandFraction", settings.FewLandFraction);
             WriteFloat(text, "fewFrequencyScale", settings.FewFrequencyScale);
-            WriteFloat(text, "fewPeakProtection", settings.FewPeakProtection);
             WriteFloat(text, "fewDetailDamping", settings.FewDetailDamping);
-            WriteFloat(text, "fewMountainCompressionStart", settings.FewMountainCompressionStart);
-            WriteFloat(text, "fewMountainCompressionFactor", settings.FewMountainCompressionFactor);
             WriteFloat(text, "mediumLandFraction", settings.MediumLandFraction);
             WriteFloat(text, "mediumFrequencyScale", settings.MediumFrequencyScale);
-            WriteFloat(text, "mediumPeakProtection", settings.MediumPeakProtection);
             WriteFloat(text, "mediumDetailDamping", settings.MediumDetailDamping);
             return text.ToString();
         }
@@ -162,6 +210,52 @@ namespace OpenWaters
             }
             return TryParseCore(text, out settings) &&
                    string.Equals(settings.Uid, uid, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static bool TryReadVersionInfo(
+            string text, out int sidecarVersion, out int generatorVersion, out string uid)
+        {
+            sidecarVersion = 0;
+            generatorVersion = 0;
+            uid = null;
+            if (string.IsNullOrEmpty(text))
+            {
+                return false;
+            }
+
+            bool hasVersion = false;
+            bool hasGeneratorVersion = false;
+            foreach (string rawLine in text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string line = rawLine.Trim();
+                if (line.Length == 0 || line[0] == '#')
+                {
+                    continue;
+                }
+                int separator = line.IndexOf('=');
+                if (separator <= 0)
+                {
+                    continue;
+                }
+                string key = line.Substring(0, separator).Trim();
+                string value = line.Substring(separator + 1).Trim();
+                if (key.Equals("version", StringComparison.OrdinalIgnoreCase))
+                {
+                    hasVersion = int.TryParse(
+                        value, NumberStyles.Integer, CultureInfo.InvariantCulture, out sidecarVersion);
+                }
+                else if (key.Equals("generatorVersion", StringComparison.OrdinalIgnoreCase))
+                {
+                    hasGeneratorVersion = int.TryParse(
+                        value, NumberStyles.Integer, CultureInfo.InvariantCulture, out generatorVersion);
+                }
+                else if (key.Equals("uid", StringComparison.OrdinalIgnoreCase) &&
+                         !string.IsNullOrEmpty(value))
+                {
+                    uid = value;
+                }
+            }
+            return hasVersion && hasGeneratorVersion;
         }
 
         private static bool TryParseCore(string text, out WorldSettings settings)
@@ -212,16 +306,68 @@ namespace OpenWaters
                 !TryGetBool(values, "excludeMountains", out bool excludeMountains) ||
                 !TryGetFloat(values, "fewLandFraction", out float fewLandFraction) ||
                 !TryGetFloat(values, "fewFrequencyScale", out float fewFrequencyScale) ||
-                !TryGetFloat(values, "fewPeakProtection", out float fewPeakProtection) ||
                 !TryGetFloat(values, "fewDetailDamping", out float fewDetailDamping) ||
-                !TryGetFloat(values, "fewMountainCompressionStart", out float fewMountainCompressionStart) ||
-                !TryGetFloat(values, "fewMountainCompressionFactor", out float fewMountainCompressionFactor) ||
                 !TryGetFloat(values, "mediumLandFraction", out float mediumLandFraction) ||
                 !TryGetFloat(values, "mediumFrequencyScale", out float mediumFrequencyScale) ||
-                !TryGetFloat(values, "mediumPeakProtection", out float mediumPeakProtection) ||
                 !TryGetFloat(values, "mediumDetailDamping", out float mediumDetailDamping))
             {
                 return false;
+            }
+
+            float noisePowerOverride = 0f;
+            float islandMaskStrength = 0.20f;
+            float islandMaskScale = 0.7f;
+            if (values.TryGetValue("noisePowerOverride", out string powerText) &&
+                (!float.TryParse(
+                    powerText, NumberStyles.Float, CultureInfo.InvariantCulture,
+                    out noisePowerOverride) ||
+                 !IsInRange(noisePowerOverride, 0f, 4f)))
+            {
+                return false;
+            }
+            if (values.TryGetValue("islandMaskStrength", out string strengthText) &&
+                (!float.TryParse(
+                    strengthText, NumberStyles.Float, CultureInfo.InvariantCulture,
+                    out islandMaskStrength) ||
+                 !IsInRange(islandMaskStrength, 0f, 1f)))
+            {
+                return false;
+            }
+            if (values.TryGetValue("islandMaskScale", out string scaleText) &&
+                (!float.TryParse(
+                    scaleText, NumberStyles.Float, CultureInfo.InvariantCulture,
+                    out islandMaskScale) ||
+                 !IsInRange(islandMaskScale, 0.2f, 2f)))
+            {
+                return false;
+            }
+
+            Dictionary<string, (float Fallback, float Min, float Max)> floatFields =
+                new Dictionary<string, (float, float, float)>
+                {
+                    { "fewDragonqueenAltitude", (80f, 0f, 500f) },
+                    { "fewMountainCaveAltitude", (85f, 0f, 500f) },
+                    { "fewHildirCaveAltitude", (150f, 0f, 500f) },
+                    { "fewMountainRunestoneAltitude", (90f, 0f, 500f) },
+                    { "mediumDragonqueenAltitude", (80f, 0f, 500f) },
+                    { "mediumMountainCaveAltitude", (90f, 0f, 500f) },
+                    { "mediumHildirCaveAltitude", (150f, 0f, 500f) },
+                    { "mediumMountainRunestoneAltitude", (90f, 0f, 500f) },
+                    { "fewMountainCaveDistance", (150f, 0f, 1000f) },
+                    { "mediumMountainCaveDistance", (150f, 0f, 1000f) }
+                };
+            Dictionary<string, float> floatValues = new Dictionary<string, float>();
+            foreach (KeyValuePair<string, (float Fallback, float Min, float Max)> entry in floatFields)
+            {
+                float value = entry.Value.Fallback;
+                if (values.TryGetValue(entry.Key, out string fieldText) &&
+                    (!float.TryParse(
+                        fieldText, NumberStyles.Float, CultureInfo.InvariantCulture, out value) ||
+                     !IsInRange(value, entry.Value.Min, entry.Value.Max)))
+                {
+                    return false;
+                }
+                floatValues[entry.Key] = value;
             }
 
             if (islandAmount < WorldSettings.FewIslands ||
@@ -232,13 +378,9 @@ namespace OpenWaters
                 startBiomeLimit < 0 || startBiomeLimit > WorldSettings.MaxBiomeLimit ||
                 !IsInRange(fewLandFraction, 0.01f, 1f) ||
                 !IsInRange(fewFrequencyScale, 0.10f, 2f) ||
-                !IsInRange(fewPeakProtection, 0f, 1f) ||
                 !IsInRange(fewDetailDamping, 0f, 1f) ||
-                !IsInRange(fewMountainCompressionStart, 0f, 1f) ||
-                !IsInRange(fewMountainCompressionFactor, 0f, 1f) ||
                 !IsInRange(mediumLandFraction, 0.01f, 1f) ||
                 !IsInRange(mediumFrequencyScale, 0.10f, 2f) ||
-                !IsInRange(mediumPeakProtection, 0f, 1f) ||
                 !IsInRange(mediumDetailDamping, 0f, 1f))
             {
                 return false;
@@ -246,10 +388,16 @@ namespace OpenWaters
 
             settings = new WorldSettings(
                 islandAmount, worldRadius, biomeLimit, startBiomeLimit, excludeMountains,
-                modVersion, fewLandFraction, fewFrequencyScale, fewPeakProtection, fewDetailDamping,
-                fewMountainCompressionStart, fewMountainCompressionFactor,
-                mediumLandFraction, mediumFrequencyScale, mediumPeakProtection, mediumDetailDamping,
-                version, generatorVersion, uid);
+                modVersion, fewLandFraction, fewFrequencyScale, fewDetailDamping,
+                mediumLandFraction, mediumFrequencyScale, mediumDetailDamping,
+                version, generatorVersion, uid,
+                noisePowerOverride, islandMaskStrength, islandMaskScale,
+                floatValues["fewDragonqueenAltitude"], floatValues["fewMountainCaveAltitude"],
+                floatValues["fewHildirCaveAltitude"], floatValues["fewMountainRunestoneAltitude"],
+                floatValues["mediumDragonqueenAltitude"], floatValues["mediumMountainCaveAltitude"],
+                floatValues["mediumHildirCaveAltitude"], floatValues["mediumMountainRunestoneAltitude"],
+                floatValues["fewMountainCaveDistance"],
+                floatValues["mediumMountainCaveDistance"]);
             return true;
         }
 
@@ -326,31 +474,45 @@ namespace OpenWaters
 
     internal static class SidecarLocator
     {
-        public static string FindByUid(
+        public static List<SidecarCandidate> FindCandidates(
             string[] directories,
             string uid,
             System.Func<string, string> read,
             System.Func<string, string> toSidecarPath)
         {
+            List<SidecarCandidate> candidates = new List<SidecarCandidate>();
             if (directories == null || string.IsNullOrEmpty(uid))
             {
-                return null;
+                return candidates;
             }
             foreach (string directory in directories)
             {
                 string path = toSidecarPath(directory);
                 try
                 {
-                    if (WorldSettingsCodec.TryParseByUid(read(path), uid, out _))
+                    if (WorldSettingsCodec.TryReadVersionInfo(
+                            read(path), out int version, out int generatorVersion,
+                            out string fileUid) &&
+                        string.Equals(fileUid, uid, StringComparison.OrdinalIgnoreCase))
                     {
-                        return path;
+                        candidates.Add(new SidecarCandidate(path, version, generatorVersion, fileUid));
                     }
                 }
                 catch (System.Exception)
                 {
                 }
             }
-            return null;
+            return candidates;
+        }
+
+        public static string FindByUid(
+            string[] directories,
+            string uid,
+            System.Func<string, string> read,
+            System.Func<string, string> toSidecarPath)
+        {
+            return SidecarSelection.PickBest(
+                FindCandidates(directories, uid, read, toSidecarPath));
         }
 
     }

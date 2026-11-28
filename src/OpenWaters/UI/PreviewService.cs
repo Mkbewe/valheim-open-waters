@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using UnityEngine;
@@ -20,7 +22,7 @@ namespace OpenWaters
             long started = DateTime.UtcNow.Ticks;
             bool initialized = false;
             WorldSettings settings = WorldSettingsStore.FromCurrentSettings(seed);
-            string generatorKey = GetGeneratorKey(settings, seed);
+            string generatorKey = PreviewKeyBuilder.Build(settings, seed);
             try
             {
                 bool useCache = _generator != null &&
@@ -147,32 +149,34 @@ namespace OpenWaters
             long elapsedMs = (DateTime.UtcNow.Ticks - started) / TimeSpan.TicksPerMillisecond;
             OpenWatersPlugin.Log.LogInfo(
                 $"[Preview] Seed='{seed}', key='{key}', islands={result.Islands}, " +
-                $"components={result.Components}, land={result.LandPercent:P1}, time={elapsedMs} ms.");
+                $"components={result.Components}, land={result.LandPercent:P1}, " +
+                $"biomes={FormatBiomes(result)}, time={elapsedMs} ms.");
         }
 
-        private static string GetGeneratorKey(WorldSettings settings, string seed)
+        private static string FormatBiomes(PreviewResult result)
         {
-            StringBuilder key = new StringBuilder(seed);
-            key.Append('|').Append(settings.IslandAmount);
-            key.Append('|').Append(settings.WorldRadius);
-            key.Append('|').Append(settings.StartBiomeLimit);
-            key.Append('|').Append(settings.ExcludeMountains ? 1 : 0);
-            AppendConfigValue(key, settings.FewLandFraction);
-            AppendConfigValue(key, settings.FewFrequencyScale);
-            AppendConfigValue(key, settings.FewPeakProtection);
-            AppendConfigValue(key, settings.FewDetailDamping);
-            AppendConfigValue(key, settings.FewMountainCompressionStart);
-            AppendConfigValue(key, settings.FewMountainCompressionFactor);
-            AppendConfigValue(key, settings.MediumLandFraction);
-            AppendConfigValue(key, settings.MediumFrequencyScale);
-            AppendConfigValue(key, settings.MediumPeakProtection);
-            AppendConfigValue(key, settings.MediumDetailDamping);
-            return key.ToString();
-        }
-
-        private static void AppendConfigValue(StringBuilder key, float value)
-        {
-            key.Append('|').Append(value.ToString("R", CultureInfo.InvariantCulture));
+            if (result.BiomeCells == null || result.BiomeCells.Count == 0)
+            {
+                return "n/a";
+            }
+            int total = result.BiomeCells.Values.Sum();
+            if (total == 0)
+            {
+                return "n/a";
+            }
+            StringBuilder text = new StringBuilder();
+            foreach (KeyValuePair<Heightmap.Biome, int> pair in result.BiomeCells
+                         .OrderByDescending(pair => pair.Value))
+            {
+                float share = 100f * pair.Value / total;
+                if (text.Length > 0)
+                {
+                    text.Append(' ');
+                }
+                text.Append(pair.Key).Append('=')
+                    .Append(share.ToString("0.0", CultureInfo.InvariantCulture)).Append('%');
+            }
+            return text.ToString();
         }
 
         private static bool SetGeneratorInstance(WorldGenerator generator)

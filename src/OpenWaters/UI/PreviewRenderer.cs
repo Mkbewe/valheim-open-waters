@@ -11,6 +11,7 @@ namespace OpenWaters
         public int Islands;
         public int Components;
         public float LandPercent;
+        public Dictionary<Heightmap.Biome, int> BiomeCells;
     }
 
     internal static class PreviewRenderer
@@ -39,6 +40,8 @@ namespace OpenWaters
             Color32[] biomePixels = new Color32[size * size];
             bool[] land = new bool[size * size];
             bool[] swamp = new bool[size * size];
+            Dictionary<Heightmap.Biome, int> biomeCells =
+                new Dictionary<Heightmap.Biome, int>();
             int landCells = 0;
             int insideCells = 0;
 
@@ -84,6 +87,11 @@ namespace OpenWaters
                         {
                             land[index] = true;
                             landCells++;
+                            if (!biomeCells.TryGetValue(biome, out int count))
+                            {
+                                count = 0;
+                            }
+                            biomeCells[biome] = count + 1;
                         }
                     }
                 }
@@ -105,6 +113,7 @@ namespace OpenWaters
             }
 
             result.LandPercent = insideCells > 0 ? (float)landCells / insideCells : 0f;
+            result.BiomeCells = biomeCells;
             float cellArea = cellSize * cellSize;
             int minIslandCells = Mathf.Max(1, Mathf.CeilToInt(MinIslandAreaKm2 * 1000000f / cellArea));
             result.Islands = CountIslands(

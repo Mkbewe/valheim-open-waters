@@ -47,9 +47,8 @@ namespace OpenWaters
 
         private static string GetPreviewKey(string seed)
         {
-            return $"{seed}|{(int)OpenWatersSettings.IslandAmount}|{OpenWatersSettings.WorldRadius}|" +
-                   $"{OpenWatersSettings.BiomeLimit}|{OpenWatersSettings.StartBiomeLimit}|" +
-                   $"{OpenWatersSettings.ExcludeMountains}";
+            return PreviewKeyBuilder.Build(
+                WorldSettingsStore.FromCurrentSettings(seed), seed);
         }
 
         private bool TryGetCachedPreview(string key, out PreviewCacheEntry entry)

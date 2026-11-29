@@ -95,8 +95,8 @@ namespace OpenWaters
             _currentPreviewEntry = entry;
             _previewImage.texture = texture;
             _previewImage.enabled = true;
-            string world = entry.LandPercent.ToString("0.0", CultureInfo.InvariantCulture);
-            string vanilla = entry.LandVsVanilla.ToString("0", CultureInfo.InvariantCulture);
+            string world = (entry.LandPercent * 100f).ToString("0.0", CultureInfo.InvariantCulture);
+            string vanilla = (entry.LandVsVanilla * 100f).ToString("0", CultureInfo.InvariantCulture);
             _previewTitle.text = showBiome
                 ? $"Biome preview - {entry.Islands} islands / {world}% / {vanilla}%"
                 : $"Preview - {entry.Islands} islands / {world}% / {vanilla}%";

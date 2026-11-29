@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 
 namespace OpenWaters
@@ -11,6 +12,8 @@ namespace OpenWaters
             public Texture2D Texture;
             public Texture2D BiomeTexture;
             public int Islands;
+            public float LandPercent;
+            public float LandVsVanilla;
         }
 
         private readonly List<PreviewCacheEntry> _previewCache = new List<PreviewCacheEntry>();
@@ -92,9 +95,11 @@ namespace OpenWaters
             _currentPreviewEntry = entry;
             _previewImage.texture = texture;
             _previewImage.enabled = true;
+            string world = (entry.LandPercent * 100f).ToString("0.0", CultureInfo.InvariantCulture);
+            string vanilla = (entry.LandVsVanilla * 100f).ToString("0", CultureInfo.InvariantCulture);
             _previewTitle.text = showBiome
-                ? $"Biome preview - {entry.Islands} islands"
-                : $"Preview - {entry.Islands} islands";
+                ? $"Biome preview - {entry.Islands} islands / {world}% / {vanilla}%"
+                : $"Preview - {entry.Islands} islands / {world}% / {vanilla}%";
             _previewHint.gameObject.SetActive(false);
             if (_biomeViewButton != null)
             {

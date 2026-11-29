@@ -224,7 +224,9 @@ namespace OpenWaters
                 Key = key,
                 Texture = texture,
                 BiomeTexture = result.BiomeTexture,
-                Islands = result.Islands
+                Islands = result.Islands,
+                LandPercent = result.LandPercent,
+                LandVsVanilla = result.LandVsVanilla
             };
             StoreCachedPreview(entry);
             _lastPreviewKey = key;

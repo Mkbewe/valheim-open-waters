@@ -144,6 +144,7 @@ namespace OpenWaters
                     return;
                 }
                 IslandAnalysis.Build(generator, radius + 500f);
+                session.LandVsVanilla = 1f;
                 session.MarkReady();
                 long elapsed = (DateTime.UtcNow.Ticks - started) / TimeSpan.TicksPerMillisecond;
                 OpenWatersPlugin.Log.LogInfo(
@@ -166,6 +167,9 @@ namespace OpenWaters
                 mountains200 = calibrator.CountAbove(0.60f);
             }
 
+            session.LandVsVanilla = calibrator.VanillaLand > 0
+                ? (float)calibrator.ActualLand / calibrator.VanillaLand
+                : 0f;
             session.MarkReady();
 
             int startIslandCells = 0;

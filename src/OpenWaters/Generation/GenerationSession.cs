@@ -19,6 +19,7 @@ namespace OpenWaters
         public float Offset0;
         public float Offset1;
         public float MinMountainDistance = 1000f;
+        public float LandVsVanilla;
         public bool Active;
         public bool UsesGlobalNoise;
         public NoiseField Field;
@@ -55,6 +56,7 @@ namespace OpenWaters
         {
             Stage = GenerationStage.Calibrating;
             Active = false;
+            LandVsVanilla = 0f;
             Field = null;
         }
 
@@ -73,6 +75,7 @@ namespace OpenWaters
         {
             Stage = GenerationStage.Idle;
             Active = false;
+            LandVsVanilla = 0f;
             UsesGlobalNoise = false;
             Field = null;
             DeferIslandAnalysis = false;

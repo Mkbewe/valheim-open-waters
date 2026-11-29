@@ -115,6 +115,8 @@ namespace OpenWaters
                     yield return null;
                 }
 
+                result.LandVsVanilla = GenerationSession.Current.LandVsVanilla;
+
                 IEnumerator render = PreviewRenderer.Render(result, settings);
                 while (true)
                 {
@@ -150,6 +152,7 @@ namespace OpenWaters
             OpenWatersPlugin.Log.LogInfo(
                 $"[Preview] Seed='{seed}', key='{key}', islands={result.Islands}, " +
                 $"components={result.Components}, land={result.LandPercent:P1}, " +
+                $"landVsVanilla={result.LandVsVanilla:P1}, " +
                 $"biomes={FormatBiomes(result)}, time={elapsedMs} ms.");
         }
 

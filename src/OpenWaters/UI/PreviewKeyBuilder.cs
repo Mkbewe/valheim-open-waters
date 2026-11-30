@@ -13,6 +13,8 @@ namespace OpenWaters
             key.Append('|').Append(settings.BiomeLimit);
             key.Append('|').Append(settings.StartBiomeLimit);
             key.Append('|').Append(settings.ExcludeMountains ? 1 : 0);
+            key.Append('|').Append(settings.SmallStartIsland ? 1 : 0);
+            Append(key, settings.StartIslandSizeScale);
             Append(key, settings.NoisePowerOverride);
             Append(key, settings.IslandMaskStrength);
             Append(key, settings.IslandMaskScale);

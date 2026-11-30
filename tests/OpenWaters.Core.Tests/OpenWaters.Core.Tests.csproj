@@ -30,6 +30,7 @@
     <Compile Include="..\..\src\OpenWaters\Core\WorldSettings.cs" Link="WorldSettings.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\StartIslandSelector.cs" Link="StartIslandSelector.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\StartRegionBuilder.cs" Link="StartRegionBuilder.cs" />
+    <Compile Include="..\..\src\OpenWaters\Core\StartIslandOptions.cs" Link="StartIslandOptions.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\PeerInfoProtocol.cs" Link="PeerInfoProtocol.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\PeerInfoPayload.cs" Link="PeerInfoPayload.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\RemoteSettingsState.cs" Link="RemoteSettingsState.cs" />

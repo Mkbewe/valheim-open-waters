@@ -73,7 +73,7 @@ namespace OpenWaters
             {
                 yield return null;
 
-                if (settings.ExcludeMountains || settings.StartBiomeLimit != 0)
+                if (StartIslandOptions.Apply(settings))
                 {
                     GenerationSession.Current.BeginAnalysis();
                     bool begun = false;

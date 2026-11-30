@@ -57,6 +57,7 @@ These options affect only the starting island; the rest of the world uses the se
 
 | Control | What it does |
 | --- | --- |
+| **Small starting island** | Shapes the noise near the world centre into a small island or a tight cluster of islets. Off by default. |
 | **Remove mountains** | Suppresses high peaks on the starting island. Off by default. |
 | **Max biomes** | Limits which biomes can appear on the starting island: `1`, `2` or `Vanilla` (no changes). |
 
@@ -92,6 +93,8 @@ High peaks on the starting island are compressed below the game's mountain thres
 
 - `1`: the counted starting-island biomes become **Meadows only**.
 - `2`: the starting island gets **two biomes - Meadows and BlackForest**. Native Meadows/BlackForest are kept; the area around spawn is always Meadows; other counted land biomes (Plains, Mistlands, Swamp, etc.) are mapped to Meadows or BlackForest.
+
+When `Small starting island` is enabled, the whole starting region is forced to Meadows regardless of `Max biomes`, so the spawn temple always has a valid biome. `StartIslandSizeScale` in the config multiplies the generated island size: `1.0` is the default, `0.5` halves it and `2.0` doubles it. It scales the island itself, not the modified area around it — the mod always replaces the noise within about 1000 m of the world centre.
 - `Vanilla`: no changes.
 
 Mountains do **not count** toward the biome limit. They disappear only through `Remove mountains`, which works on the terrain height itself.
@@ -168,6 +171,8 @@ In an r2modman/Thunderstore profile, look in that profile's `BepInEx\config` fol
 | General | `Enabled` | `true` |
 | General | `DebugSelfTest` | `false` |
 | General | `LocalSidecarFallback` | `false` |
+| General | `SmallStartIsland` | `false` |
+| General | `StartIslandSizeScale` | `1.0` |
 | Generation | `NoisePowerOverride` | `0` |
 | Generation | `IslandMaskStrength` | `0.20` |
 | Generation | `IslandMaskScale` | `0.7` |
@@ -190,7 +195,7 @@ In an r2modman/Thunderstore profile, look in that profile's `BepInEx\config` fol
 
 Lower `FrequencyScale` makes larger islands. `LandFraction` is relative to vanilla land for the same seed. The other keys fine-tune land shape and density.
 
-The `[Generation]` keys are advanced terrain tuning for Few and Medium; Vanilla ignores them. `NoisePowerOverride` replaces the exponent derived from `LandFraction` (`0` derives it; values between 0 and 1 are treated as 0, and higher values remove more land). `IslandMaskStrength` controls how strongly the slow mask varies land density between regions, and `IslandMaskScale` controls the size of those regions (lower values make larger regions). They stay in `[Generation]` because they change the noise stack directly, not because they are unused.
+The `[Generation]` keys are advanced terrain tuning for Few and Medium; Vanilla ignores them, except when `SmallStartIsland` is enabled — then Vanilla uses the global noise path and these keys can affect Vanilla worlds too. `NoisePowerOverride` replaces the exponent derived from `LandFraction` (`0` derives it; values between 0 and 1 are treated as 0, and higher values remove more land). `IslandMaskStrength` controls how strongly the slow mask varies land density between regions, and `IslandMaskScale` controls the size of those regions (lower values make larger regions). They stay in `[Generation]` because they change the noise stack directly, not because they are unused.
 
 The `[Few]` and `[Medium]` sections also tune mountain-location placement. These settings apply only to Few and Medium; Vanilla ignores them, but starting-island options still apply. Older `LandReductionMode`, `PeakProtection` and mountain-compression keys are no longer used.
 

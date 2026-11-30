@@ -16,7 +16,13 @@ namespace OpenWaters
             out Heightmap.Biome biome)
         {
             biome = Heightmap.Biome.None;
-            int limit = GenerationSession.Current.Settings.StartBiomeLimit;
+            WorldSettings settings = GenerationSession.Current.Settings;
+            if (StartIslandOptions.ForceMeadows(settings) && IslandAnalysis.IsStartRegion(wx, wy))
+            {
+                biome = Heightmap.Biome.Meadows;
+                return true;
+            }
+            int limit = settings.StartBiomeLimit;
             if ((limit != 1 && limit != 2) || !IslandAnalysis.IsStartRegion(wx, wy))
             {
                 return false;

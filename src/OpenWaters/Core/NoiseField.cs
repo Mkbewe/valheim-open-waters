@@ -18,6 +18,9 @@ namespace OpenWaters
         public float NoisePower = 1f;
         public float IslandMaskStrength;
         public float IslandMaskScale = 1f;
+        public bool SmallStartIsland;
+        public float SmallStartScale = 1f;
+        public float SmallStartSizeScale = 1f;
 
         public NoiseFieldConfig Clone()
         {
@@ -67,6 +70,15 @@ namespace OpenWaters
         private const float MountainProtectCap = 0.38f;
         private const float HeightRestoreStart = 0.40f;
         private const float HeightRestoreEnd = 0.65f;
+        private const float SmallIslandOuterRadius = 1000f;
+        private const float SmallIslandFloor = 0.29f;
+        private const float SmallIslandFadeWidth = 250f;
+        private const float SmallIslandCoreRadius = 200f;
+        private const float SmallIslandPatternLow = 0.24f;
+        private const float SmallIslandPatternHigh = 0.68f;
+        private const float SmallIslandCliffPatternLow = 0.34f;
+        private const float SmallIslandCliffPatternHigh = 0.62f;
+        private const float SmallIslandCliffChance = 0.82f;
 
         private readonly INoise _noise;
         private readonly NoiseFieldConfig _config;
@@ -100,6 +112,20 @@ namespace OpenWaters
                 shaped, value,
                 MathUtil.SmoothStep(HeightRestoreStart, HeightRestoreEnd, value));
             return MathUtil.Lerp(value, shaped, fade);
+        }
+
+        public static float ShapeSmallCluster(
+            float original, float synthetic, float distance, float radius)
+        {
+            float blend = 1f - MathUtil.SmoothStep(
+                radius - SmallIslandFadeWidth, radius + SmallIslandFadeWidth, distance);
+            return MathUtil.Lerp(original, synthetic, blend);
+        }
+
+        public static float SmallIslandShape(float broad, float detail)
+        {
+            float shape = MathUtil.SmoothStep(0.18f, 0.78f, broad);
+            return shape * 0.88f + detail * 0.12f;
         }
 
         public float BaseHeight(float wx, float wy)
@@ -137,6 +163,42 @@ namespace OpenWaters
             if (_config.NoisePower > 1f)
             {
                 value = ShapeHeight(value, _config.NoisePower, fade);
+            }
+
+            if (_config.SmallStartIsland)
+            {
+                float radius = SmallIslandOuterRadius * _config.SmallStartScale;
+                if (distance < radius + SmallIslandFadeWidth)
+                {
+                    // Replace the original height field near the centre with our own
+                    // small-island field instead of carving a hole into the old land.
+                    float broad = _noise.Perlin(
+                        nx * 0.004 + 7.7, ny * 0.004 - 3.1);
+                    float detail = _noise.Perlin(
+                        nx * 0.009 - 2.3, ny * 0.009 + 9.1);
+                    float cliffNoise = _noise.Perlin(
+                        nx * 0.02 + 41.3, ny * 0.02 - 17.9);
+                    float pattern = SmallIslandShape(broad, detail);
+                    float islandScale = Math.Max(
+                        0.5f, Math.Min(2f, _config.SmallStartSizeScale));
+                    float coreRadius = SmallIslandCoreRadius *
+                        _config.SmallStartScale * islandScale;
+                    float core = 1f - MathUtil.SmoothStep(0f, coreRadius, distance);
+                    float shift = (islandScale - 1f) * 0.10f;
+                    float low = Math.Max(0.05f, Math.Min(0.95f,
+                        (cliffNoise > SmallIslandCliffChance
+                            ? SmallIslandCliffPatternLow
+                            : SmallIslandPatternLow) - shift));
+                    float high = Math.Max(low + 0.05f, Math.Min(0.98f,
+                        (cliffNoise > SmallIslandCliffChance
+                            ? SmallIslandCliffPatternHigh
+                            : SmallIslandPatternHigh) - shift));
+                    float land = MathUtil.LerpStep(low, high, pattern);
+                    float elevation = SmallIslandFloor * (0.80f + 0.20f * pattern);
+                    float synthetic = Math.Max(core, land) * elevation;
+                    synthetic *= 1f - MathUtil.SmoothStep(radius * 0.55f, radius, distance);
+                    value = ShapeSmallCluster(value, synthetic, distance, radius);
+                }
             }
 
             value -= 0.07f;

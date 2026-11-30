@@ -34,10 +34,12 @@ namespace OpenWaters
         private const float AnchorSearchRadius = 500f;
         private const float RiverSeamRadius = 120f;
         private const float MinStartIslandAreaKm2 = 0.15f;
+        private const int StartRegionRadiusCells = 9;
 
         private static Heightmap.Biome[] _cellBiome;
         private static ushort[] _cellIsland;
         private static bool[] _startMask;
+        private static bool[] _startRegion;
         private static IslandInfo[] _islands;
         private static bool[] _land;
         private static GetBiomeDelegate _getBiome;
@@ -66,6 +68,7 @@ namespace OpenWaters
             _cellBiome = null;
             _cellIsland = null;
             _startMask = null;
+            _startRegion = null;
             _islands = null;
             _land = null;
             _getBiome = null;
@@ -293,6 +296,7 @@ namespace OpenWaters
                 cellSize, radius, AnchorSearchRadius, RiverSeamRadius);
             _startIsland = selection.StartId >= 0 ? (ushort)selection.StartId : ushort.MaxValue;
             BuildStartMask(selection);
+            int regionCells = BuildStartRegion(selection);
             if (selection.StartId >= 0 && selection.StartId == anchorId &&
                 _islands[anchorId].Cells < minCells)
             {
@@ -306,7 +310,8 @@ namespace OpenWaters
                 $"[Gen] Island analysis: islands={_islands.Length}, land={landCells}, " +
                 $"anchor=({_anchor.x:0},{_anchor.y:0}), " +
                 $"startIsland={(start != null ? start.Id.ToString() : "none")}, " +
-                $"startCells={_startCells}, absorbed={_absorbed}, minCells={minCells}, " +
+                $"startCells={_startCells}, regionCells={regionCells}, " +
+                $"regionRadius={StartRegionRadiusCells}, absorbed={_absorbed}, minCells={minCells}, " +
                 $"center={(start != null ? $"({start.CenterX:0},{start.CenterY:0})" : "none")}, " +
                 $"extent={(start != null ? $"({(start.MaxX - start.MinX + 1) * cellSize:0}x{(start.MaxY - start.MinY + 1) * cellSize:0} m)" : "none")}, " +
                 $"dominant={(start != null ? start.DominantBiome.ToString() : "none")} " +
@@ -429,6 +434,44 @@ namespace OpenWaters
             }
         }
 
+        private static int BuildStartRegion(StartIslandSelection selection)
+        {
+            if (selection.StartId < 0 || _cellIsland == null || _islands == null)
+            {
+                _startRegion = new bool[0];
+                return 0;
+            }
+            int[] labels = new int[_cellIsland.Length];
+            for (int i = 0; i < labels.Length; i++)
+            {
+                labels[i] = _cellIsland[i] == ushort.MaxValue ? -1 : _cellIsland[i];
+            }
+            int[] sizes = new int[_islands.Length];
+            for (int i = 0; i < sizes.Length; i++)
+            {
+                sizes[i] = _islands[i].Cells;
+            }
+            int[] selected = new int[selection.AbsorbedIds.Count + 1];
+            selected[0] = selection.StartId;
+            for (int i = 0; i < selection.AbsorbedIds.Count; i++)
+            {
+                selected[i + 1] = selection.AbsorbedIds[i];
+            }
+            int minCells = Mathf.Max(
+                1, Mathf.CeilToInt(MinStartIslandAreaKm2 * 1000000f / (_cellSize * _cellSize)));
+            _startRegion = StartRegionBuilder.Build(
+                labels, sizes, _size, selected, minCells, StartRegionRadiusCells);
+            int count = 0;
+            for (int i = 0; i < _startRegion.Length; i++)
+            {
+                if (_startRegion[i])
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
         private static int BiomeSlot(Heightmap.Biome biome)
         {
             switch (biome)
@@ -474,6 +517,21 @@ namespace OpenWaters
                 return false;
             }
             return _startMask[y * _size + x];
+        }
+
+        public static bool IsStartRegion(float wx, float wy)
+        {
+            if (!Ready || _startRegion == null || _startIsland == ushort.MaxValue)
+            {
+                return false;
+            }
+            int x = Mathf.FloorToInt((wx + _radius) / _cellSize);
+            int y = Mathf.FloorToInt((wy + _radius) / _cellSize);
+            if (x < 0 || x >= _size || y < 0 || y >= _size)
+            {
+                return false;
+            }
+            return _startRegion[y * _size + x];
         }
 
         public static bool TryGetIslandAt(float wx, float wy, out IslandInfo info)

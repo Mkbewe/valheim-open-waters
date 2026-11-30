@@ -17,7 +17,7 @@ namespace OpenWaters
         {
             biome = Heightmap.Biome.None;
             int limit = GenerationSession.Current.Settings.StartBiomeLimit;
-            if ((limit != 1 && limit != 2) || !IslandAnalysis.IsStartIsland(wx, wy))
+            if ((limit != 1 && limit != 2) || !IslandAnalysis.IsStartRegion(wx, wy))
             {
                 return false;
             }

@@ -17,6 +17,8 @@ namespace OpenWaters
         public static int BiomeLimit;
         public static int StartBiomeLimit;
         public static bool ExcludeMountains = false;
+        public static bool SmallStartIsland = false;
+        public static float StartIslandSizeScale = 1f;
         public static bool Enabled = true;
         public static bool DebugSelfTest;
         public static bool LocalSidecarFallback;
@@ -63,7 +65,8 @@ namespace OpenWaters
             Clamp(OpenWatersPlugin.MediumMountainRunestoneAltitudeConfig?.Value, 90f, 0f, 500f);
 
         public static bool AffectsGeneration => Enabled &&
-            (IslandAmount != VanillaIslandAmount || ExcludeMountains || StartBiomeLimit != 0);
+            (IslandAmount != VanillaIslandAmount || ExcludeMountains || StartBiomeLimit != 0 ||
+             SmallStartIsland);
 
         public static string IslandAmountName
         {

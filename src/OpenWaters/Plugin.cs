@@ -17,6 +17,8 @@ namespace OpenWaters
         internal static ConfigEntry<bool> EnabledConfig;
         internal static ConfigEntry<bool> DebugSelfTestConfig;
         internal static ConfigEntry<bool> LocalSidecarFallbackConfig;
+        internal static ConfigEntry<bool> SmallStartIslandConfig;
+        internal static ConfigEntry<float> StartIslandSizeScaleConfig;
         internal static ConfigEntry<float> FewLandFractionConfig;
         internal static ConfigEntry<float> FewFrequencyScaleConfig;
         internal static ConfigEntry<float> FewDetailDampingConfig;
@@ -55,6 +57,18 @@ namespace OpenWaters
                 "LocalSidecarFallback",
                 false,
                 "Use a manually copied OpenWaters.worldSettings when the server does not provide compatible settings.");
+            SmallStartIslandConfig = Config.Bind(
+                "General",
+                "SmallStartIsland",
+                false,
+                "Generate a small starting island or cluster near the world centre.");
+            StartIslandSizeScaleConfig = BindFloat(
+                "General",
+                "StartIslandSizeScale",
+                1f,
+                0.5f,
+                2f,
+                "Size multiplier for the generated starting island: 0.5 halves it, 2 doubles it.");
 
             FewLandFractionConfig = BindFloat(
                 "Few",
@@ -156,6 +170,8 @@ namespace OpenWaters
             OpenWatersSettings.Enabled = EnabledConfig.Value;
             OpenWatersSettings.DebugSelfTest = DebugSelfTestConfig.Value;
             OpenWatersSettings.LocalSidecarFallback = LocalSidecarFallbackConfig.Value;
+            OpenWatersSettings.SmallStartIsland = SmallStartIslandConfig.Value;
+            OpenWatersSettings.StartIslandSizeScale = StartIslandSizeScaleConfig.Value;
 
             new Harmony(PluginGuid).PatchAll();
             if (OpenWatersSettings.DebugSelfTest)

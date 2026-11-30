@@ -96,7 +96,9 @@ namespace OpenWaters
                 mediumHildirCaveAltitude: OpenWatersSettings.MediumHildirCaveAltitude,
                 mediumMountainRunestoneAltitude: OpenWatersSettings.MediumMountainRunestoneAltitude,
                 fewMountainCaveDistance: OpenWatersSettings.FewMountainCaveDistance,
-                mediumMountainCaveDistance: OpenWatersSettings.MediumMountainCaveDistance);
+                mediumMountainCaveDistance: OpenWatersSettings.MediumMountainCaveDistance,
+                smallStartIsland: OpenWatersSettings.SmallStartIsland,
+                startIslandSizeScale: OpenWatersSettings.StartIslandSizeScale);
         }
 
         public static bool TryWriteForNewWorld(

@@ -35,6 +35,8 @@ namespace OpenWaters
         private const float RiverSeamRadius = 120f;
         private const float MinStartIslandAreaKm2 = 0.15f;
         private const int StartRegionRadiusCells = 9;
+        private const int SmallStartMinCells = 30;
+        private const float SmallStartSeamRadius = 60f;
 
         private static Heightmap.Biome[] _cellBiome;
         private static ushort[] _cellIsland;
@@ -288,12 +290,16 @@ namespace OpenWaters
             int anchorY = Mathf.Clamp(Mathf.FloorToInt((_anchor.y + radius) / cellSize), 0, size - 1);
             int anchorIndex = anchorY * size + anchorX;
             int anchorId = land[anchorIndex] ? remap[labels[anchorIndex]] : -1;
-            int minCells = Mathf.Max(1, Mathf.CeilToInt(MinStartIslandAreaKm2 * 1000000f / (cellSize * cellSize)));
+            bool smallStart = GenerationSession.Current.Settings.SmallStartIsland;
+            int minCells = smallStart
+                ? SmallStartMinCells
+                : Mathf.Max(1, Mathf.CeilToInt(MinStartIslandAreaKm2 * 1000000f / (cellSize * cellSize)));
+            float seamRadius = smallStart ? SmallStartSeamRadius : RiverSeamRadius;
 
             IslandCandidate[] candidates = BuildCandidates();
             StartIslandSelection selection = StartIslandSelector.Select(
                 candidates, anchorId, _anchor.x, _anchor.y, minCells,
-                cellSize, radius, AnchorSearchRadius, RiverSeamRadius);
+                cellSize, radius, AnchorSearchRadius, seamRadius);
             _startIsland = selection.StartId >= 0 ? (ushort)selection.StartId : ushort.MaxValue;
             BuildStartMask(selection);
             int regionCells = BuildStartRegion(selection);

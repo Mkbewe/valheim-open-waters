@@ -133,7 +133,8 @@ namespace OpenWaters
             }
 
             session.UsesGlobalNoise =
-                settings.IslandAmount != WorldSettings.VanillaIslands;
+                settings.IslandAmount != WorldSettings.VanillaIslands ||
+                settings.SmallStartIsland;
             NoiseFieldConfig config = CreateConfig(session);
             NoiseField field = new NoiseField(new UnityNoise(), config);
             session.Field = field;
@@ -175,10 +176,18 @@ namespace OpenWaters
             session.MarkReady();
 
             int startIslandCells = 0;
-            if (settings.ExcludeMountains || settings.StartBiomeLimit != 0)
+            if (settings.ExcludeMountains || settings.StartBiomeLimit != 0 ||
+                settings.SmallStartIsland)
             {
                 IslandAnalysis.Build(generator, radius + 500f);
                 startIslandCells = IslandAnalysis.StartCells;
+            }
+            if (settings.SmallStartIsland)
+            {
+                OpenWatersPlugin.Log.LogInfo(
+                    $"[Gen] Small starting island: replacing centre noise with island field, " +
+                    $"scale={SmallStartScale(session):0.00}, sizeScale={settings.StartIslandSizeScale:0.00}, " +
+                    "outer=1000 m, maxHeight~40 m.");
             }
 
             long elapsedMs = (DateTime.UtcNow.Ticks - started) / TimeSpan.TicksPerMillisecond;
@@ -193,6 +202,17 @@ namespace OpenWaters
                 (diagnostics ? $"mountains100={mountains100}, mountains200={mountains200}, " : "") +
                 $"startIsland={startIslandCells}, " +
                 $"time={elapsedMs} ms.");
+        }
+
+        private static float SmallStartScale(GenerationSession session)
+        {
+            long seed = session.World != null ? session.World.m_seed : 0L;
+            unchecked
+            {
+                uint hash = (uint)(seed * 2654435761u);
+                hash ^= hash >> 13;
+                return 0.55f + (hash & 0xFFFF) / 65535f * 0.35f;
+            }
         }
 
         private static NoiseFieldConfig CreateConfig(GenerationSession session)
@@ -212,6 +232,9 @@ namespace OpenWaters
                 settings.NoisePowerOverride);
             config.IslandMaskStrength = settings.IslandMaskStrength;
             config.IslandMaskScale = settings.IslandMaskScale;
+            config.SmallStartIsland = settings.SmallStartIsland;
+            config.SmallStartScale = SmallStartScale(session);
+            config.SmallStartSizeScale = settings.StartIslandSizeScale;
             return config;
         }
 

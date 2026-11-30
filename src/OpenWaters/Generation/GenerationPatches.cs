@@ -48,8 +48,22 @@ namespace OpenWaters
                 return;
             }
 
-            if (__result == Heightmap.Biome.Ocean ||
-                __result == Heightmap.Biome.AshLands ||
+            if (__result == Heightmap.Biome.Ocean)
+            {
+                return;
+            }
+
+            WorldSettings settings = GenerationSession.Current.Settings;
+            if (settings.SmallStartIsland && IslandAnalysis.IsStartRegion(wx, wy))
+            {
+                if (StartIslandModifier.TryGetBiomeOverride(wx, wy, __result, out Heightmap.Biome smallBiome))
+                {
+                    __result = smallBiome;
+                }
+                return;
+            }
+
+            if (__result == Heightmap.Biome.AshLands ||
                 __result == Heightmap.Biome.DeepNorth ||
                 __result == Heightmap.Biome.Mountain)
             {

@@ -25,7 +25,7 @@ namespace OpenWaters
             }
 
             WorldSettings settings = GenerationSession.Current.Settings;
-            if (!settings.ExcludeMountains && settings.StartBiomeLimit == 0)
+            if (!StartIslandOptions.Apply(settings))
             {
                 _done = true;
                 StartTempleInjector.RestoreQuantity();

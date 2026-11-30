@@ -56,6 +56,8 @@ namespace OpenWaters
         private RectTransform _mountainsRow;
         private Toggle _mountainsToggle;
         private TextMeshProUGUI _mountainsLabel;
+        private Toggle _smallIslandToggle;
+        private TextMeshProUGUI _smallIslandLabel;
         private RectTransform _biomeRow;
         private RectTransform _biomeSliderRect;
         private Slider _biomeSlider;
@@ -180,8 +182,36 @@ namespace OpenWaters
             labelRect.anchorMin = new Vector2(0f, 0.5f);
             labelRect.anchorMax = new Vector2(0f, 0.5f);
             labelRect.pivot = new Vector2(0f, 0.5f);
-            labelRect.sizeDelta = new Vector2(250f, 26f);
+            labelRect.sizeDelta = new Vector2(220f, 26f);
             labelRect.anchoredPosition = new Vector2(38f, 0f);
+
+            _smallIslandToggle = BuildToggle(startup, _mountainsRow, "SmallIslandToggle");
+            if (_smallIslandToggle == null)
+            {
+                OpenWatersPlugin.Log.LogWarning("[UI] Could not create the Small starting island toggle.");
+            }
+            else
+            {
+                RectTransform toggleRect = (RectTransform)_smallIslandToggle.transform;
+                SetAnchor(toggleRect, new Vector2(0.62f, 0.5f), new Vector2(0f, 0.5f), new Vector2(30f, 30f));
+                toggleRect.anchoredPosition = new Vector2(0f, -6f);
+                _smallIslandToggle.SetIsOnWithoutNotify(OpenWatersSettings.SmallStartIsland);
+                _smallIslandToggle.onValueChanged.AddListener(value =>
+                {
+                    OpenWatersSettings.SmallStartIsland = value;
+                    OpenWatersPlugin.Log.LogInfo($"[UI] SmallStartIsland={value}");
+                });
+            }
+
+            _smallIslandLabel = CreateText(
+                _mountainsRow, "SmallIslandLabel", "Small island", source, Orange, 16f,
+                TextAlignmentOptions.Left);
+            RectTransform smallLabelRect = _smallIslandLabel.rectTransform;
+            smallLabelRect.anchorMin = new Vector2(0.62f, 0.5f);
+            smallLabelRect.anchorMax = new Vector2(0.62f, 0.5f);
+            smallLabelRect.pivot = new Vector2(0f, 0.5f);
+            smallLabelRect.sizeDelta = new Vector2(90f, 26f);
+            smallLabelRect.anchoredPosition = new Vector2(36f, 3f);
         }
 
         private void CreateBiomeLimitRow(FejdStartup startup, Transform parent)

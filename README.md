@@ -35,6 +35,7 @@ Valheim 1.0.x mod for BepInEx that increases open ocean and reduces the number o
 ### Starting island
 
 - The starting island is detected from a height sample near the world centre. The mod places the spawn temple on that island before vanilla generates other locations, so the options below apply where the player actually starts.
+- `Small starting island` (default off): shapes the noise near the world centre into a small island or a tight cluster, so the start is compact and nearby resources require sailing. When it is enabled, the whole starting region is forced to Meadows regardless of `Max biomes`, so the spawn temple always has a valid biome. `StartIslandSizeScale` in the config multiplies the generated island size (`1.0` default, `0.5` halves it, `2.0` doubles it). It scales the island itself, not the modified area around it — the mod always replaces the noise within about 1000 m of the world centre.
 - `Remove mountains` (default off): suppresses high peaks on the starting island; also active with Vanilla.
 - `Max biomes` (default `Vanilla`): `1` makes the starting island Meadows only; `2` keeps native Meadows/BlackForest, keeps a safe spawn area and maps other counted biomes to Meadows/BlackForest. Mountains do not count toward the limit.
 
@@ -60,6 +61,8 @@ Valheim 1.0.x mod for BepInEx that increases open ocean and reduces the number o
 - Local settings files are matched by the world UID. A file that exists but cannot be read, has no matching UID, or uses an old format blocks the world with a message. Back up old saves and create a new world.
 - `LocalSidecarFallback` is off by default; enabling it can change terrain on a vanilla host.
 - Land reduction is derived from config on each generation; there is no calibration offset or disk cache. Only preview textures are cached.
+- The starting island is the only island with biome limits; the general per-island biome limit is stored but not applied yet.
+- Spawn alignment is best-effort: if no valid spot for the spawn temple is found on the detected island, vanilla placement is kept and the starting-island options can affect a different island. Check `[Gen] StartTemple injection` in `BepInEx/LogOutput.log`.
 
 ## Install
 
@@ -131,6 +134,8 @@ If there is no previous `v*` tag, the first changelog includes the full history;
 | General | `Enabled` | `true` |
 | General | `DebugSelfTest` | `false` |
 | General | `LocalSidecarFallback` | `false` |
+| General | `SmallStartIsland` | `false` |
+| General | `StartIslandSizeScale` | `1.0` |
 | Generation | `NoisePowerOverride` | `0` |
 | Generation | `IslandMaskStrength` | `0.20` |
 | Generation | `IslandMaskScale` | `0.7` |
@@ -151,7 +156,7 @@ If there is no previous `v*` tag, the first changelog includes the full history;
 | Medium | `HildirCaveMinAltitude` | `150` |
 | Medium | `MountainRunestoneMinAltitude` | `90` |
 
-`LandFraction` is relative to vanilla land for the same seed, not a percentage of the world. The `[Generation]` keys are advanced terrain tuning: `NoisePowerOverride` replaces the derived noise-power exponent (`0` derives it from `LandFraction`; values between 0 and 1 are treated as 0), `IslandMaskStrength` controls how strongly the slow mask varies land density between regions, and `IslandMaskScale` controls the size of those regions (lower values make larger regions). They are used by Few and Medium; Vanilla ignores them. Older `LandReductionMode`, `PeakProtection` and mountain-compression keys are no longer used and can be removed from the config file.
+`LandFraction` is relative to vanilla land for the same seed, not a percentage of the world. The `[Generation]` keys are advanced terrain tuning: `NoisePowerOverride` replaces the derived noise-power exponent (`0` derives it from `LandFraction`; values between 0 and 1 are treated as 0), `IslandMaskStrength` controls how strongly the slow mask varies land density between regions, and `IslandMaskScale` controls the size of those regions (lower values make larger regions). They are used by Few and Medium; Vanilla ignores them, except when `SmallStartIsland` is enabled — then Vanilla uses the global noise path and these keys can affect Vanilla worlds too. Older `LandReductionMode`, `PeakProtection` and mountain-compression keys are no longer used and can be removed from the config file.
 
 ## Development
 

@@ -6,6 +6,37 @@ public class WorldSettingsCodecTests
         new WorldSettings(WorldSettings.MediumIslands, 8000, 2, 1, true, uid: uid);
 
     [Fact]
+    public void SmallStartIsland_RoundTripsAndDefaultsToFalse()
+    {
+        WorldSettings settings = new WorldSettings(
+            WorldSettings.FewIslands, 9000, 0, 0, false, smallStartIsland: true);
+        string text = WorldSettingsCodec.Serialize(settings, "seed-a");
+
+        Assert.True(WorldSettingsCodec.TryParse(text, out WorldSettings parsed));
+        Assert.True(parsed.SmallStartIsland);
+
+        string withoutKey = text.Replace("smallStartIsland=true\n", string.Empty);
+        Assert.True(WorldSettingsCodec.TryParse(withoutKey, out WorldSettings fallback));
+        Assert.False(fallback.SmallStartIsland);
+    }
+
+    [Fact]
+    public void StartIslandSizeScale_RoundTripsAndRejectsOutOfRange()
+    {
+        WorldSettings settings = new WorldSettings(
+            WorldSettings.FewIslands, 9000, 0, 0, false,
+            smallStartIsland: true, startIslandSizeScale: 1.75f);
+        string text = WorldSettingsCodec.Serialize(settings, "seed-a");
+
+        Assert.True(WorldSettingsCodec.TryParse(text, out WorldSettings parsed));
+        Assert.Equal(1.75f, parsed.StartIslandSizeScale);
+
+        string invalid = text.Replace(
+            "startIslandSizeScale=1.75", "startIslandSizeScale=2.5");
+        Assert.False(WorldSettingsCodec.TryParse(invalid, out _));
+    }
+
+    [Fact]
     public void RoundTrip_PreservesAllFields()
     {
         WorldSettings original = Sample();

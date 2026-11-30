@@ -25,6 +25,8 @@ namespace OpenWaters
         public readonly int BiomeLimit;
         public readonly int StartBiomeLimit;
         public readonly bool ExcludeMountains;
+        public readonly bool SmallStartIsland;
+        public readonly float StartIslandSizeScale;
         public readonly int SidecarFormatVersion;
         public readonly int GeneratorVersionValue;
         public readonly string Uid;
@@ -77,13 +79,17 @@ namespace OpenWaters
             float mediumHildirCaveAltitude = 150f,
             float mediumMountainRunestoneAltitude = 90f,
             float fewMountainCaveDistance = 150f,
-            float mediumMountainCaveDistance = 150f)
+            float mediumMountainCaveDistance = 150f,
+            bool smallStartIsland = false,
+            float startIslandSizeScale = 1f)
         {
             IslandAmount = islandAmount;
             WorldRadius = worldRadius;
             BiomeLimit = biomeLimit;
             StartBiomeLimit = startBiomeLimit;
             ExcludeMountains = excludeMountains;
+            SmallStartIsland = smallStartIsland;
+            StartIslandSizeScale = startIslandSizeScale;
             ModVersion = modVersion;
             FewLandFraction = fewLandFraction;
             FewFrequencyScale = fewFrequencyScale;
@@ -112,7 +118,8 @@ namespace OpenWaters
         public static WorldSettings Vanilla => new WorldSettings(VanillaIslands, DefaultWorldRadius, 0, 0, false);
 
         public bool AffectsGeneration =>
-            IslandAmount != VanillaIslands || ExcludeMountains || StartBiomeLimit != 0;
+            IslandAmount != VanillaIslands || ExcludeMountains || StartBiomeLimit != 0 ||
+            SmallStartIsland;
 
         public bool IsGeneratorCompatible
         {
@@ -174,6 +181,8 @@ namespace OpenWaters
             WriteInt(text, "biomeLimit", settings.BiomeLimit);
             WriteInt(text, "startBiomeLimit", settings.StartBiomeLimit);
             WriteBool(text, "excludeMountains", settings.ExcludeMountains);
+            WriteBool(text, "smallStartIsland", settings.SmallStartIsland);
+            WriteFloat(text, "startIslandSizeScale", settings.StartIslandSizeScale);
             WriteFloat(text, "noisePowerOverride", settings.NoisePowerOverride);
             WriteFloat(text, "islandMaskStrength", settings.IslandMaskStrength);
             WriteFloat(text, "islandMaskScale", settings.IslandMaskScale);
@@ -293,6 +302,23 @@ namespace OpenWaters
                 uid = storedUid;
             }
 
+            bool smallStartIsland = false;
+            if (values.TryGetValue("smallStartIsland", out string smallStartText) &&
+                !bool.TryParse(smallStartText, out smallStartIsland))
+            {
+                return false;
+            }
+
+            float startIslandSizeScale = 1f;
+            if (values.TryGetValue("startIslandSizeScale", out string sizeScaleText) &&
+                (!float.TryParse(
+                    sizeScaleText, NumberStyles.Float, CultureInfo.InvariantCulture,
+                    out startIslandSizeScale) ||
+                 !IsInRange(startIslandSizeScale, 0.5f, 2f)))
+            {
+                return false;
+            }
+
             if (!TryGetInt(values, "version", out int version) ||
                 version != WorldSettings.SidecarVersion ||
                 !TryGetInt(values, "generatorVersion", out int generatorVersion) ||
@@ -397,7 +423,8 @@ namespace OpenWaters
                 floatValues["mediumDragonqueenAltitude"], floatValues["mediumMountainCaveAltitude"],
                 floatValues["mediumHildirCaveAltitude"], floatValues["mediumMountainRunestoneAltitude"],
                 floatValues["fewMountainCaveDistance"],
-                floatValues["mediumMountainCaveDistance"]);
+                floatValues["mediumMountainCaveDistance"], smallStartIsland,
+                startIslandSizeScale);
             return true;
         }
 

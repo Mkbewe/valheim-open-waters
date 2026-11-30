@@ -91,6 +91,64 @@ public class LandReductionTests
     }
 
     [Fact]
+    public void SmallStartShaping_LeavesRestOfWorldIntact()
+    {
+        const float value = 0.5f;
+
+        Assert.Equal(0.3f, NoiseField.ShapeSmallCluster(value, 0.3f, 0f, 900f), 4);
+        Assert.Equal(0.3f, NoiseField.ShapeSmallCluster(value, 0.3f, 500f, 900f), 4);
+        Assert.Equal(value, NoiseField.ShapeSmallCluster(value, 0.3f, 2000f, 900f), 4);
+        Assert.InRange(
+            NoiseField.ShapeSmallCluster(value, 0.3f, 900f, 900f),
+            Math.Min(value, 0.3f), Math.Max(value, 0.3f));
+    }
+
+    private static NoiseField SmallStartField(float sizeScale)
+    {
+        NoiseFieldConfig config = new NoiseFieldConfig
+        {
+            FrequencyScale = 0.60f,
+            LandFraction = 0.35f,
+            DetailDamping = 0.35f,
+            IslandMaskStrength = 0.20f,
+            IslandMaskScale = 0.70f,
+            SmallStartIsland = true,
+            SmallStartScale = 1f,
+            SmallStartSizeScale = sizeScale
+        };
+        LandReduction.Configure(config, config.LandFraction, WorldSettings.FewIslands);
+        return new NoiseField(new LayerNoise(0.6f), config);
+    }
+
+    [Fact]
+    public void SmallStartIsland_CentreIsAboveLandThreshold()
+    {
+        NoiseField field = SmallStartField(1f);
+
+        Assert.True(field.BaseHeight(0f, 0f) > LandCalibrator.VisibleLandThreshold);
+    }
+
+    [Fact]
+    public void LargerSizeScale_WidensTheIsland()
+    {
+        float small = SmallStartField(0.5f).BaseHeight(300f, 0f);
+        float large = SmallStartField(2f).BaseHeight(300f, 0f);
+
+        Assert.True(large >= small);
+    }
+
+    [Fact]
+    public void SizeScaleBounds_KeepCentreAsLand()
+    {
+        Assert.True(SmallStartField(0.5f).BaseHeight(0f, 0f) >
+                    LandCalibrator.VisibleLandThreshold);
+        Assert.True(SmallStartField(2f).BaseHeight(0f, 0f) >
+                    LandCalibrator.VisibleLandThreshold);
+        Assert.True(SmallStartField(2f).BaseHeight(150f, 0f) >=
+                    SmallStartField(0.5f).BaseHeight(150f, 0f));
+    }
+
+    [Fact]
     public void ShapeHeight_RestoresMountainBand_KeepsLowlandsReduced()
     {
         Assert.InRange(NoiseField.ShapeHeight(0.50f, 1.505f, 1f), 0.39f, 0.42f);

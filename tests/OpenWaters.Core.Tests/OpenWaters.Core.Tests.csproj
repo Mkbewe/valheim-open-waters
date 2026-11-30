@@ -34,6 +34,7 @@
     <Compile Include="..\..\src\OpenWaters\Core\RemoteSettingsState.cs" Link="RemoteSettingsState.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\SidecarCopier.cs" Link="SidecarCopier.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\SidecarSelection.cs" Link="SidecarSelection.cs" />
+    <Compile Include="..\..\src\OpenWaters\Core\StartTempleValidator.cs" Link="StartTempleValidator.cs" />
   </ItemGroup>
 
 </Project>

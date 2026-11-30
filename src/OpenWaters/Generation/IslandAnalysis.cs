@@ -287,21 +287,7 @@ namespace OpenWaters
             int anchorId = land[anchorIndex] ? remap[labels[anchorIndex]] : -1;
             int minCells = Mathf.Max(1, Mathf.CeilToInt(MinStartIslandAreaKm2 * 1000000f / (cellSize * cellSize)));
 
-            IslandCandidate[] candidates = new IslandCandidate[_islands.Length];
-            for (int i = 0; i < _islands.Length; i++)
-            {
-                IslandInfo info = _islands[i];
-                candidates[i] = new IslandCandidate
-                {
-                    Id = info.Id,
-                    Cells = info.Cells,
-                    MinX = info.MinX,
-                    MaxX = info.MaxX,
-                    MinY = info.MinY,
-                    MaxY = info.MaxY
-                };
-            }
-
+            IslandCandidate[] candidates = BuildCandidates();
             StartIslandSelection selection = StartIslandSelector.Select(
                 candidates, anchorId, _anchor.x, _anchor.y, minCells,
                 cellSize, radius, AnchorSearchRadius, RiverSeamRadius);
@@ -326,6 +312,92 @@ namespace OpenWaters
                 $"dominant={(start != null ? start.DominantBiome.ToString() : "none")} " +
                 $"({(start != null ? start.DominantShare : 0f):P0}), labels={labelTimer.ElapsedMilliseconds} ms, time={elapsedMs} ms.");
             return true;
+        }
+
+        private static IslandCandidate[] BuildCandidates()
+        {
+            IslandCandidate[] candidates = new IslandCandidate[_islands == null ? 0 : _islands.Length];
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                IslandInfo info = _islands[i];
+                candidates[i] = new IslandCandidate
+                {
+                    Id = info.Id,
+                    Cells = info.Cells,
+                    MinX = info.MinX,
+                    MaxX = info.MaxX,
+                    MinY = info.MinY,
+                    MaxY = info.MaxY
+                };
+            }
+            return candidates;
+        }
+
+        public static float HeightAt(float wx, float wy)
+        {
+            return _getHeight == null ? 0f : _getHeight(wx, wy);
+        }
+
+        public static Heightmap.Biome BiomeAt(float wx, float wy)
+        {
+            return _getBiome == null
+                ? Heightmap.Biome.None
+                : _getBiome(wx, wy, 0.02f, false);
+        }
+
+        public static List<Vector3> SpawnCandidates(int count)
+        {
+            List<Vector3> result = new List<Vector3>();
+            if (!Ready || _startMask == null || _cellBiome == null ||
+                _getHeight == null || _islands == null)
+            {
+                return result;
+            }
+            IslandInfo island = StartIsland;
+            if (island == null)
+            {
+                return result;
+            }
+
+            List<(float Score, int Index)> scored = new List<(float, int)>();
+            for (int i = 0; i < _startMask.Length; i++)
+            {
+                if (!_startMask[i])
+                {
+                    continue;
+                }
+                int x = i % _size;
+                int y = i / _size;
+                float wx = (x + 0.5f) * _cellSize - _radius;
+                float wy = (y + 0.5f) * _cellSize - _radius;
+                float score = 0f;
+                Heightmap.Biome biome = _cellBiome[i];
+                if (biome != Heightmap.Biome.Meadows)
+                {
+                    score += biome == Heightmap.Biome.BlackForest ? 50f : 100f;
+                }
+                float height = _getHeight(wx, wy);
+                score += Mathf.Abs(height - 45f) * 0.5f;
+                score += Mathf.Sqrt(
+                    (wx - island.CenterX) * (wx - island.CenterX) +
+                    (wy - island.CenterY) * (wy - island.CenterY)) / 1000f;
+                scored.Add((score, i));
+            }
+            scored.Sort((left, right) =>
+            {
+                int byScore = left.Score.CompareTo(right.Score);
+                return byScore != 0 ? byScore : left.Index.CompareTo(right.Index);
+            });
+
+            int limit = Mathf.Min(count, scored.Count);
+            for (int i = 0; i < limit; i++)
+            {
+                int index = scored[i].Index;
+                float wx = (index % _size + 0.5f) * _cellSize - _radius;
+                float wy = (index / _size + 0.5f) * _cellSize - _radius;
+                result.Add(new Vector3(wx, _getHeight(wx, wy), wy));
+            }
+            return result;
         }
 
         private static void BuildStartMask(StartIslandSelection selection)

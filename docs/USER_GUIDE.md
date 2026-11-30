@@ -53,7 +53,7 @@ Vanilla reference on the same seed:
 
 ### Starting Island
 
-These options affect only the starting island; the rest of the world uses the selected island preset unchanged.
+These options affect only the starting island; the rest of the world uses the selected island preset unchanged. The mod places the spawn temple on the detected island before vanilla generates locations, so the same island is used by the host and every client for a given seed and settings.
 
 | Control | What it does |
 | --- | --- |
@@ -200,11 +200,14 @@ The `[Few]` and `[Medium]` sections also tune mountain-location placement. These
 
 ## Known limitations (alpha)
 
+**Open Waters changes world generation substantially.** Some locations may fail to place correctly, others may be much rarer than in vanilla, and the game can become considerably harder — for example, the starting island may be small with few nearby resources. Check the `[Loc]` lines in `BepInEx/LogOutput.log` before committing to a world.
+
 - **Settings-file matching uses the world UID.** When joining a hosted world the client uses the settings received from the host. If those settings are unavailable, a manually copied settings file is matched by the world UID when `LocalSidecarFallback` is enabled. There is no seed fallback.
 - **Worlds from older Open Waters versions are not compatible.** The settings file format and generator version must match this build; otherwise the world is blocked with a message. Back up old saves and create a new world.
 - **Only the starting island has biome limits.** The general per-island biome limit is stored but not applied yet.
 - **Land reduction is not cached.** There is no calibration offset or disk cache; land reduction is derived from the config on each generation. Only preview textures are cached.
 - **Preview generation can freeze the game.** Windows may report that the application is not responding. Click **Wait**; in most cases the preview finishes successfully.
+- **Spawn alignment is best-effort.** If no valid spot for the spawn temple is found on the detected island, vanilla placement is kept and the starting-island options can affect a different island. Check `[Gen] StartTemple injection` in `BepInEx/LogOutput.log`.
 - **Starting-island detection is not perfect**, especially on Vanilla worlds with many islands close together. Nearby islands can be modified by mistake. Parts of the starting island cut off by rivers become separate islands and are not modified. `Remove mountains` can also change river placement and therefore the starting island's shape, which can cause differences between the preview and the generated world.
 - **Fewer and Medium worlds can reduce available resources.** Because land area is reduced relative to vanilla, the number of resource locations is also lower. On some seeds a location type can fail to generate entirely. This affects crypts, caves, runestones and other resource sites, not just scenery.
 - **Boss and location placement is not fully reliable.** Boss altars usually spawn, but the generator places fewer of them than vanilla. `[Loc] Locations` and `[Loc] BELOW MINIMUM` in `BepInEx/LogOutput.log` show the result for each seed.

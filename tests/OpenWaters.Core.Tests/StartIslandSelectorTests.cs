@@ -71,6 +71,67 @@ public class StartIslandSelectorTests
     }
 
     [Fact]
+    public void WaterAnchorNearAnotherIsland_SelectsThatIsland()
+    {
+        IslandCandidate[] islands =
+        {
+            Candidate(0, 500, 510, 540, 510, 540),
+            Candidate(1, 500, 600, 630, 510, 540)
+        };
+
+        StartIslandSelection result = StartIslandSelector.Select(
+            islands, -1, 1800f, 0f, MinCells, CellSize, Radius, SearchRadius, SeamRadius);
+
+        Assert.Equal(1, result.StartId);
+    }
+
+    [Fact]
+    public void LargeIslandAbsorbsAllAdjacentSmallIslands()
+    {
+        IslandCandidate[] islands =
+        {
+            Candidate(0, 500, 510, 540, 510, 540),
+            Candidate(1, 9, 542, 544, 515, 525),
+            Candidate(2, 9, 542, 544, 530, 540)
+        };
+
+        StartIslandSelection result = Select(islands, 0);
+
+        Assert.Equal(0, result.StartId);
+        Assert.Equal(new[] { 1, 2 }, result.AbsorbedIds);
+    }
+
+    [Fact]
+    public void TwoSmallIslandsFormOneCluster()
+    {
+        IslandCandidate[] islands =
+        {
+            Candidate(0, 60, 520, 530, 520, 530),
+            Candidate(1, 60, 532, 542, 520, 530)
+        };
+
+        StartIslandSelection result = Select(islands, -1);
+
+        Assert.Equal(0, result.StartId);
+        Assert.Equal(new[] { 1 }, result.AbsorbedIds);
+    }
+
+    [Fact]
+    public void TwoLargeIslandsAreNotMerged()
+    {
+        IslandCandidate[] islands =
+        {
+            Candidate(0, 500, 510, 540, 510, 540),
+            Candidate(1, 500, 542, 572, 510, 540)
+        };
+
+        StartIslandSelection result = Select(islands, 0);
+
+        Assert.Equal(0, result.StartId);
+        Assert.Empty(result.AbsorbedIds);
+    }
+
+    [Fact]
     public void AnchorInWaterFallsBackToNearestQualifyingIsland()
     {
         IslandCandidate[] islands =

@@ -34,7 +34,7 @@ Valheim 1.0.x mod for BepInEx that increases open ocean and reduces the number o
 
 ### Starting island
 
-- The starting island is detected from a height sample near the world centre.
+- The starting island is detected from a height sample near the world centre. The mod places the spawn temple on that island before vanilla generates other locations, so the options below apply where the player actually starts.
 - `Remove mountains` (default off): suppresses high peaks on the starting island; also active with Vanilla.
 - `Max biomes` (default `Vanilla`): `1` makes the starting island Meadows only; `2` keeps native Meadows/BlackForest, keeps a safe spawn area and maps other counted biomes to Meadows/BlackForest. Mountains do not count toward the limit.
 
@@ -55,6 +55,7 @@ Valheim 1.0.x mod for BepInEx that increases open ocean and reduces the number o
 
 ## Constraints
 
+- Open Waters changes world generation substantially. Some locations may fail to place correctly, others may be much rarer than in vanilla, and the game can become considerably harder — for example, the starting island may be small with few nearby resources. Check the `[Loc]` lines in `BepInEx/LogOutput.log` before committing to a world.
 - Hosted worlds synchronize their generation settings to clients during the handshake; every client needs the mod when the world uses custom settings. Steam Cloud worlds keep their settings file in the cloud save folder; local worlds keep it in `worlds_local`.
 - Local settings files are matched by the world UID. A file that exists but cannot be read, has no matching UID, or uses an old format blocks the world with a message. Back up old saves and create a new world.
 - `LocalSidecarFallback` is off by default; enabling it can change terrain on a vanilla host.

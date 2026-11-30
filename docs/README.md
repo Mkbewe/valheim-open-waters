@@ -16,7 +16,7 @@ Open Waters is for players who want more open ocean, fewer islands, more sailing
 
 - **More open ocean, fewer islands:** choose the `Few` or `Medium` island preset.
 - **New-world preview:** compare land and biomes for a seed before creating the world.
-- **Starting-island controls:** remove high mountains and limit the biomes on the starting island.
+- **Starting-island controls:** remove high mountains and limit the biomes on the starting island; the mod places the spawn temple there before vanilla generates locations.
 - **Generated terrain:** the mod changes world generation instead of reshaping an existing world.
 - **Per-world settings:** `OpenWaters.worldSettings` records the options and UID beside the world save, so the same seed can have different worlds.
 
@@ -154,6 +154,8 @@ Players without Open Waters cannot join a world that uses custom settings and wi
 No compatibility is guaranteed. Avoid combining it with other mods that replace Valheim's world generation.
 
 ## Known limitations
+
+**Open Waters changes world generation substantially.** Some locations may fail to place correctly, others may be much rarer than in vanilla, and the game can become considerably harder — for example, the starting island may be small with few nearby resources. Check the `[Loc]` lines in `BepInEx/LogOutput.log` before committing to a world.
 
 - **Settings-file matching uses the world UID.** When joining a hosted world the client uses the settings received from the host. If those settings are unavailable, a manually copied settings file is matched by the world UID when `LocalSidecarFallback` is enabled. There is no seed fallback.
 - **Worlds from older Open Waters versions are not compatible.** The settings file format and generator version must match this build; otherwise the world is blocked with a message. Back up old saves and create a new world.

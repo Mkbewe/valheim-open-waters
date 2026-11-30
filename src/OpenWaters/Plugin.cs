@@ -169,6 +169,7 @@ namespace OpenWaters
         private void Update()
         {
             LocationAudit.Tick();
+            SpawnAligner.Tick();
         }
 
         private ConfigEntry<float> BindFloat(

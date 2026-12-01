@@ -252,6 +252,10 @@ namespace OpenWaters
             {
                 _mountainsToggle.interactable = OpenWatersSettings.Enabled && !generating;
             }
+            if (_smallIslandToggle != null)
+            {
+                _smallIslandToggle.interactable = OpenWatersSettings.Enabled && !generating;
+            }
             if (_previewToggle != null)
             {
                 _previewToggle.interactable = OpenWatersSettings.Enabled && !generating;
@@ -320,6 +324,10 @@ namespace OpenWaters
             if (_mountainsToggle != null)
             {
                 _mountainsToggle.interactable = enabled && !_previewGenerating;
+            }
+            if (_smallIslandToggle != null)
+            {
+                _smallIslandToggle.interactable = enabled && !_previewGenerating;
             }
             if (_biomeSlider != null)
             {

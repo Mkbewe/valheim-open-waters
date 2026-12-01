@@ -69,7 +69,7 @@ namespace OpenWaters
                 if (!onIsland)
                 {
                     OpenWatersPlugin.Log.LogWarning(
-                        "[Gen] StartTemple landed outside the selected island; keeping vanilla placement.");
+                        "[Gen] StartTemple landed outside the selected island; leaving it in place.");
                 }
             }
             finally

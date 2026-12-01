@@ -22,7 +22,6 @@ const packageLockPath = path.join(repoRoot, 'package-lock.json');
 const manifestPath = path.join(repoRoot, 'manifest.json');
 const pluginPath = path.join(repoRoot, 'src', 'OpenWaters', 'Plugin.cs');
 const readmePath = path.join(repoRoot, 'README.md');
-const guidePath = path.join(repoRoot, 'docs', 'USER_GUIDE.md');
 const storeChangelogPath = path.join(repoRoot, 'docs', 'CHANGELOG-STORE.md');
 const releaseItPath = path.join(repoRoot, 'node_modules', 'release-it', 'bin', 'release-it.js');
 const buildScriptPath = path.join(repoRoot, 'tooling', 'build-release.ps1');
@@ -111,7 +110,6 @@ function syncVersions(version) {
     'Plugin.cs'
   );
   replaceRequired(readmePath, /(- Version:\s*`)[^`]+(`)/, `$1${version}$2`, 'README.md');
-  replaceRequired(guidePath, /(alpha \()[^)]+(\))/, `$1${version}$2`, 'docs/USER_GUIDE.md');
 
   const lockFile = JSON.parse(readFileSync(packageLockPath, 'utf8'));
   const rootPackage = lockFile.packages && lockFile.packages[''];
@@ -228,7 +226,6 @@ const files = [
   'CHANGELOG.md',
   'src/OpenWaters/Plugin.cs',
   'README.md',
-  'docs/USER_GUIDE.md',
   'docs/CHANGELOG-STORE.md',
   path.relative(repoRoot, packageZip).replaceAll('\\', '/'),
 ].filter((file) => existsSync(path.join(repoRoot, file)));

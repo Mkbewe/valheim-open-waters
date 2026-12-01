@@ -14,6 +14,29 @@ public class SidecarSelectionTests
     }
 
     [Fact]
+    public void PrefersMatchingUidOverEarlierCompatibleCandidate()
+    {
+        SidecarCandidate stale = new SidecarCandidate("worlds/stale", 2, 2, "uid-b");
+        SidecarCandidate correct = new SidecarCandidate("worlds/correct", 2, 2, "uid-a");
+
+        Assert.Equal(
+            "worlds/correct",
+            SidecarSelection.PickBest(new[] { stale, correct }, "uid-a"));
+    }
+
+    [Fact]
+    public void MatchingOlderUidWinsOverCompatibleWrongUid()
+    {
+        SidecarCandidate compatibleWrongUid = new SidecarCandidate("worlds/stale", 2, 2, "uid-b");
+        SidecarCandidate olderCorrectUid = new SidecarCandidate("worlds/correct", 1, 1, "uid-a");
+
+        Assert.Equal(
+            "worlds/correct",
+            SidecarSelection.PickBest(
+                new[] { compatibleWrongUid, olderCorrectUid }, "uid-a"));
+    }
+
+    [Fact]
     public void FallsBackToFirstCandidateWhenNoneIsCompatible()
     {
         SidecarCandidate first = new SidecarCandidate("worlds/first", 1, 1, "uid-a");

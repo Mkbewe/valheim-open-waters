@@ -17,7 +17,6 @@ namespace OpenWaters
         internal static ConfigEntry<bool> EnabledConfig;
         internal static ConfigEntry<bool> DebugSelfTestConfig;
         internal static ConfigEntry<bool> LocalSidecarFallbackConfig;
-        internal static ConfigEntry<bool> SmallStartIslandConfig;
         internal static ConfigEntry<float> StartIslandSizeScaleConfig;
         internal static ConfigEntry<float> FewLandFractionConfig;
         internal static ConfigEntry<float> FewFrequencyScaleConfig;
@@ -43,27 +42,22 @@ namespace OpenWaters
         {
             Log = Logger;
             EnabledConfig = Config.Bind(
-                "General",
+                "1 General",
                 "Enabled",
                 true,
                 "Enable Open Waters world generation and UI controls.");
             DebugSelfTestConfig = Config.Bind(
-                "General",
+                "1 General",
                 "DebugSelfTest",
                 false,
                 "Run built-in generation and network checks at startup and write results to the log.");
             LocalSidecarFallbackConfig = Config.Bind(
-                "General",
+                "1 General",
                 "LocalSidecarFallback",
                 false,
                 "Use a manually copied OpenWaters.worldSettings when the server does not provide compatible settings.");
-            SmallStartIslandConfig = Config.Bind(
-                "General",
-                "SmallStartIsland",
-                false,
-                "Generate a small starting island or cluster near the world centre.");
             StartIslandSizeScaleConfig = BindFloat(
-                "General",
+                "2 Generation",
                 "StartIslandSizeScale",
                 1f,
                 0.5f,
@@ -71,49 +65,49 @@ namespace OpenWaters
                 "Size multiplier for the generated starting island: 0.5 halves it, 2 doubles it.");
 
             FewLandFractionConfig = BindFloat(
-                "Few",
+                "3 Few",
                 "LandFraction",
                 0.35f,
                 0.01f,
                 1f,
                 "Target land fraction for Few (relative to vanilla land).");
             FewFrequencyScaleConfig = BindFloat(
-                "Few",
+                "3 Few",
                 "FrequencyScale",
                 0.60f,
                 0.10f,
                 2f,
                 "Noise frequency multiplier for Few. Lower values create larger islands.");
             FewDetailDampingConfig = BindFloat(
-                "Few",
+                "3 Few",
                 "DetailDamping",
                 0.35f,
                 0f,
                 1f,
                 "Detail noise multiplier for Few.");
             MediumLandFractionConfig = BindFloat(
-                "Medium",
+                "4 Medium",
                 "LandFraction",
                 0.50f,
                 0.01f,
                 1f,
                 "Target land fraction for Medium (relative to vanilla land).");
             MediumFrequencyScaleConfig = BindFloat(
-                "Medium",
+                "4 Medium",
                 "FrequencyScale",
                 0.70f,
                 0.10f,
                 2f,
                 "Noise frequency multiplier for Medium. Lower values create larger islands.");
             MediumDetailDampingConfig = BindFloat(
-                "Medium",
+                "4 Medium",
                 "DetailDamping",
                 0.35f,
                 0f,
                 1f,
                 "Detail noise multiplier for Medium.");
             NoisePowerOverrideConfig = BindFloat(
-                "Generation",
+                "2 Generation",
                 "NoisePowerOverride",
                 0f,
                 0f,
@@ -121,7 +115,7 @@ namespace OpenWaters
                 "Noise power exponent for land reduction. 0 derives it from the target land " +
                 "fraction; higher values remove more land. Used by mode 1.");
             IslandMaskStrengthConfig = BindFloat(
-                "Generation",
+                "2 Generation",
                 "IslandMaskStrength",
                 0.20f,
                 0f,
@@ -129,7 +123,7 @@ namespace OpenWaters
                 "Strength of the slow island mask in mode 1. Higher values make a stronger " +
                 "mix of large continents and small archipelagos.");
             IslandMaskScaleConfig = BindFloat(
-                "Generation",
+                "2 Generation",
                 "IslandMaskScale",
                 0.7f,
                 0.2f,
@@ -137,40 +131,39 @@ namespace OpenWaters
                 "Size of the mask regions in mode 1. Lower values create larger regions.");
 
             FewDragonqueenAltitudeConfig = BindFloat(
-                "Few", "DragonqueenMinAltitude", 80f, 0f, 500f,
+                "3 Few", "DragonqueenMinAltitude", 80f, 0f, 500f,
                 "Minimum altitude for the Dragonqueen altar with the Few preset.");
             FewMountainCaveAltitudeConfig = BindFloat(
-                "Few", "MountainCaveMinAltitude", 85f, 0f, 500f,
+                "3 Few", "MountainCaveMinAltitude", 85f, 0f, 500f,
                 "Minimum altitude for mountain caves with the Few preset.");
             FewMountainCaveDistanceConfig = BindFloat(
-                "Few", "MountainCaveMinDistance", 150f, 0f, 1000f,
+                "3 Few", "MountainCaveMinDistance", 150f, 0f, 1000f,
                 "Minimum distance between mountain caves with the Few preset.");
             FewHildirCaveAltitudeConfig = BindFloat(
-                "Few", "HildirCaveMinAltitude", 150f, 0f, 500f,
+                "3 Few", "HildirCaveMinAltitude", 150f, 0f, 500f,
                 "Minimum altitude for Hildir's cave with the Few preset.");
             FewMountainRunestoneAltitudeConfig = BindFloat(
-                "Few", "MountainRunestoneMinAltitude", 90f, 0f, 500f,
+                "3 Few", "MountainRunestoneMinAltitude", 90f, 0f, 500f,
                 "Minimum altitude for mountain runestones with the Few preset.");
             MediumDragonqueenAltitudeConfig = BindFloat(
-                "Medium", "DragonqueenMinAltitude", 80f, 0f, 500f,
+                "4 Medium", "DragonqueenMinAltitude", 80f, 0f, 500f,
                 "Minimum altitude for the Dragonqueen altar with the Medium preset.");
             MediumMountainCaveAltitudeConfig = BindFloat(
-                "Medium", "MountainCaveMinAltitude", 90f, 0f, 500f,
+                "4 Medium", "MountainCaveMinAltitude", 90f, 0f, 500f,
                 "Minimum altitude for mountain caves with the Medium preset.");
             MediumMountainCaveDistanceConfig = BindFloat(
-                "Medium", "MountainCaveMinDistance", 150f, 0f, 1000f,
+                "4 Medium", "MountainCaveMinDistance", 150f, 0f, 1000f,
                 "Minimum distance between mountain caves with the Medium preset.");
             MediumHildirCaveAltitudeConfig = BindFloat(
-                "Medium", "HildirCaveMinAltitude", 150f, 0f, 500f,
+                "4 Medium", "HildirCaveMinAltitude", 150f, 0f, 500f,
                 "Minimum altitude for Hildir's cave with the Medium preset.");
             MediumMountainRunestoneAltitudeConfig = BindFloat(
-                "Medium", "MountainRunestoneMinAltitude", 90f, 0f, 500f,
+                "4 Medium", "MountainRunestoneMinAltitude", 90f, 0f, 500f,
                 "Minimum altitude for mountain runestones with the Medium preset.");
 
             OpenWatersSettings.Enabled = EnabledConfig.Value;
             OpenWatersSettings.DebugSelfTest = DebugSelfTestConfig.Value;
             OpenWatersSettings.LocalSidecarFallback = LocalSidecarFallbackConfig.Value;
-            OpenWatersSettings.SmallStartIsland = SmallStartIslandConfig.Value;
             OpenWatersSettings.StartIslandSizeScale = StartIslandSizeScaleConfig.Value;
 
             new Harmony(PluginGuid).PatchAll();

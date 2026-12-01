@@ -10,8 +10,6 @@ Valheim 1.0.x mod for BepInEx that increases open ocean and reduces the number o
 
 [![Release downloads](https://img.shields.io/github/downloads/Mkbewe/valheim-open-waters/total?style=flat-square&label=release%20downloads)](https://github.com/Mkbewe/valheim-open-waters/releases)
 
-**Start here:** [User Guide](https://github.com/Mkbewe/valheim-open-waters/blob/main/docs/USER_GUIDE.md) - installation, panel controls, preview, configuration, and hosted-world multiplayer.
-
 ## Facts
 
 - Version: `0.2.1`
@@ -29,20 +27,20 @@ Valheim 1.0.x mod for BepInEx that increases open ocean and reduces the number o
 - Island presets: `Few`, `Medium`, `Vanilla` (default).
 - Few and Medium re-implement the vanilla noise stack and reduce land with a noise-power transform. The reduction fades out above the mountain band, so high terrain stays close to its vanilla height; Few removes more land than Medium.
 - A slow island mask varies land density between regions, so some areas form large islands and others small islets. The noise-power reduction is blended back toward the original height above the mountain band, preserving high terrain and keeping mountain slopes natural.
-- `Vanilla` changes nothing unless `Remove mountains` or `Max biomes` is set.
-- Mountain locations are easier to place: the mod lowers altitude requirements for the Dragonqueen altar, frost caves, Hildir's cave and mountain runestones, and sets frost-cave spacing. The generator log lists placed counts and warns when an audited location type falls below its minimum.
+- `Vanilla` changes nothing unless `Remove mountains`, `Max biomes` or `Small island` is set.
+- With `Few` and `Medium`, mountain locations are easier to place: the mod lowers altitude requirements for the Dragonqueen altar, frost caves, Hildir's cave and mountain runestones, and sets frost-cave spacing. The generator log lists placed counts and warns when an audited location type falls below its minimum.
 
 ### Starting island
 
 - The starting island is detected from a height sample near the world centre. The mod places the spawn temple on that island before vanilla generates other locations, so the options below apply where the player actually starts.
-- `Small starting island` (default off): shapes the noise near the world centre into a small island or a tight cluster, so the start is compact and nearby resources require sailing. When it is enabled, the whole starting region is forced to Meadows regardless of `Max biomes`, so the spawn temple always has a valid biome. `StartIslandSizeScale` in the config multiplies the generated island size (`1.0` default, `0.5` halves it, `2.0` doubles it). It scales the island itself, not the modified area around it — the mod always replaces the noise within about 1000 m of the world centre.
+- `Small island` (default off): shapes the noise near the world centre into a small island or a tight cluster, so the start is compact and nearby resources require sailing. When it is enabled, the whole starting region is forced to Meadows regardless of `Max biomes`, so the spawn temple normally has a valid biome. The forced region is limited to the shaped small-island area; a connected landmass beyond it keeps its own biomes. `StartIslandSizeScale` in the config multiplies the generated island size (`1.0` default, `0.5` halves it, `2.0` doubles it). It scales the island itself, not the modified area around it — the mod always replaces the noise within about 1000 m of the world centre.
 - `Remove mountains` (default off): suppresses high peaks on the starting island; also active with Vanilla.
-- `Max biomes` (default `Vanilla`): `1` makes the starting island Meadows only; `2` keeps native Meadows/BlackForest, keeps a safe spawn area and maps other counted biomes to Meadows/BlackForest. Mountains do not count toward the limit.
+- `Max biomes` (default `Vanilla`): `1` turns the counted starting-island biomes into Meadows; `2` keeps native Meadows/BlackForest, keeps a safe spawn area and maps other counted biomes to Meadows/BlackForest. Mountains do not count toward the limit.
 
 ### New World UI and preview
 
-- Enable toggle, island preset slider, starting-island section (`Remove mountains`, `Max biomes`), `Preview` toggle.
-- `Generate preview` renders a map with `Land` / `Biomes` views, biome colours, separate swamp-water colour and spawn marker.
+- Enable toggle, island preset slider, starting-island section (`Small island`, `Remove mountains`, `Max biomes`), `Preview` toggle.
+- `Generate preview` renders a map with `Land` / `Biomes` views, biome colours, separate swamp-water colour and a marker at the world centre.
 - Preview work is split across frames; land and biome textures are cached in memory.
 - New-world settings are saved as `OpenWaters.worldSettings` next to the world save (local or Steam Cloud). The file stores the preset and tuning snapshot and is matched by the world UID. It is immutable, so later config changes do not affect existing worlds. A settings file that cannot be read, has no matching UID, or uses an incompatible format or generator version blocks the load with a message. Hosted clients receive the settings from the host during the handshake.
 
@@ -119,7 +117,7 @@ npm run release
 # npm run release:major
 ```
 
-The script requires a clean `main`, creates `release/v<version>`, updates `package.json`, `package-lock.json`, `manifest.json`, `CHANGELOG.md`, `Plugin.cs`, README and user guide, builds `release/MkbewePP-OpenWaters-<version>.zip`, and creates one release commit. It does not tag or push.
+The script requires a clean `main`, creates `release/v<version>`, updates `package.json`, `package-lock.json`, `manifest.json`, `CHANGELOG.md`, `Plugin.cs` and README, builds `release/MkbewePP-OpenWaters-<version>.zip`, and creates one release commit. It does not tag or push.
 
 Push the release branch and merge the PR. After merge, run the `Publish Release` workflow manually from GitHub Actions; type `release` in the `confirm` input to continue. It creates the Git tag and GitHub Release, attaches the ZIP and publishes the same ZIP to Thunderstore. CI does not build the mod. Thunderstore publishing requires the `TCLI_AUTH_TOKEN` repository secret.
 
@@ -131,32 +129,31 @@ If there is no previous `v*` tag, the first changelog includes the full history;
 
 | Section | Key | Default |
 | --- | --- | --- |
-| General | `Enabled` | `true` |
-| General | `DebugSelfTest` | `false` |
-| General | `LocalSidecarFallback` | `false` |
-| General | `SmallStartIsland` | `false` |
-| General | `StartIslandSizeScale` | `1.0` |
-| Generation | `NoisePowerOverride` | `0` |
-| Generation | `IslandMaskStrength` | `0.20` |
-| Generation | `IslandMaskScale` | `0.7` |
-| Few | `LandFraction` | `0.35` |
-| Few | `FrequencyScale` | `0.60` |
-| Few | `DetailDamping` | `0.35` |
-| Few | `DragonqueenMinAltitude` | `80` |
-| Few | `MountainCaveMinAltitude` | `85` |
-| Few | `MountainCaveMinDistance` | `150` |
-| Few | `HildirCaveMinAltitude` | `150` |
-| Few | `MountainRunestoneMinAltitude` | `90` |
-| Medium | `LandFraction` | `0.50` |
-| Medium | `FrequencyScale` | `0.70` |
-| Medium | `DetailDamping` | `0.35` |
-| Medium | `DragonqueenMinAltitude` | `80` |
-| Medium | `MountainCaveMinAltitude` | `90` |
-| Medium | `MountainCaveMinDistance` | `150` |
-| Medium | `HildirCaveMinAltitude` | `150` |
-| Medium | `MountainRunestoneMinAltitude` | `90` |
+| 1 General | `Enabled` | `true` |
+| 1 General | `DebugSelfTest` | `false` |
+| 1 General | `LocalSidecarFallback` | `false` |
+| 2 Generation | `StartIslandSizeScale` | `1.0` |
+| 2 Generation | `NoisePowerOverride` | `0` |
+| 2 Generation | `IslandMaskStrength` | `0.20` |
+| 2 Generation | `IslandMaskScale` | `0.7` |
+| 3 Few | `LandFraction` | `0.35` |
+| 3 Few | `FrequencyScale` | `0.60` |
+| 3 Few | `DetailDamping` | `0.35` |
+| 3 Few | `DragonqueenMinAltitude` | `80` |
+| 3 Few | `MountainCaveMinAltitude` | `85` |
+| 3 Few | `MountainCaveMinDistance` | `150` |
+| 3 Few | `HildirCaveMinAltitude` | `150` |
+| 3 Few | `MountainRunestoneMinAltitude` | `90` |
+| 4 Medium | `LandFraction` | `0.50` |
+| 4 Medium | `FrequencyScale` | `0.70` |
+| 4 Medium | `DetailDamping` | `0.35` |
+| 4 Medium | `DragonqueenMinAltitude` | `80` |
+| 4 Medium | `MountainCaveMinAltitude` | `90` |
+| 4 Medium | `MountainCaveMinDistance` | `150` |
+| 4 Medium | `HildirCaveMinAltitude` | `150` |
+| 4 Medium | `MountainRunestoneMinAltitude` | `90` |
 
-`LandFraction` is relative to vanilla land for the same seed, not a percentage of the world. The `[Generation]` keys are advanced terrain tuning: `NoisePowerOverride` replaces the derived noise-power exponent (`0` derives it from `LandFraction`; values between 0 and 1 are treated as 0), `IslandMaskStrength` controls how strongly the slow mask varies land density between regions, and `IslandMaskScale` controls the size of those regions (lower values make larger regions). They are used by Few and Medium; Vanilla ignores them, except when `SmallStartIsland` is enabled — then Vanilla uses the global noise path and these keys can affect Vanilla worlds too. Older `LandReductionMode`, `PeakProtection` and mountain-compression keys are no longer used and can be removed from the config file.
+`LandFraction` is relative to vanilla land for the same seed, not a percentage of the world. `NoisePowerOverride`, `IslandMaskStrength` and `IslandMaskScale` in `[2 Generation]` are advanced terrain tuning: `NoisePowerOverride` replaces the derived noise-power exponent (`0` derives it from `LandFraction`; values between 0 and 1 are treated as 0), `IslandMaskStrength` controls how strongly the slow mask varies land density between regions, and `IslandMaskScale` controls the size of those regions (lower values make larger regions). They are used by Few and Medium; Vanilla ignores them, except when the `Small island` option is enabled — then Vanilla uses the global noise path and these keys can affect Vanilla worlds too. `StartIslandSizeScale` is also in `[2 Generation]`, but it only matters when `Small island` is enabled. Older `LandReductionMode`, `PeakProtection` and mountain-compression keys are no longer used and can be removed from the config file.
 
 ## Development
 

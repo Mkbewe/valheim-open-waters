@@ -60,7 +60,6 @@ namespace OpenWaters
         public static bool Analyzing => _analyzing;
         public static bool Ready => _cellIsland != null;
         public static int StartCells => _startCells;
-        public static IReadOnlyList<IslandInfo> Islands => _islands;
         public static IslandInfo StartIsland => _startIsland == ushort.MaxValue || _islands == null
             ? null
             : _islands[_startIsland];
@@ -301,8 +300,8 @@ namespace OpenWaters
                 candidates, anchorId, _anchor.x, _anchor.y, minCells,
                 cellSize, radius, AnchorSearchRadius, seamRadius);
             _startIsland = selection.StartId >= 0 ? (ushort)selection.StartId : ushort.MaxValue;
-            BuildStartMask(selection);
-            int regionCells = BuildStartRegion(selection);
+            BuildStartMask(selection, smallStart);
+            int regionCells = BuildStartRegion(selection, smallStart);
             if (selection.StartId >= 0 && selection.StartId == anchorId &&
                 _islands[anchorId].Cells < minCells)
             {
@@ -382,7 +381,12 @@ namespace OpenWaters
                 float wx = (x + 0.5f) * _cellSize - _radius;
                 float wy = (y + 0.5f) * _cellSize - _radius;
                 float score = 0f;
-                Heightmap.Biome biome = _cellBiome[i];
+                // _cellBiome was captured before the starting-island biome
+                // overrides. Ask the live generator so scoring uses the biome
+                // the player will actually see.
+                Heightmap.Biome biome = _getBiome != null
+                    ? _getBiome(wx, wy, 0.02f, false)
+                    : _cellBiome[i];
                 if (biome != Heightmap.Biome.Meadows)
                 {
                     score += biome == Heightmap.Biome.BlackForest ? 50f : 100f;
@@ -411,7 +415,7 @@ namespace OpenWaters
             return result;
         }
 
-        private static void BuildStartMask(StartIslandSelection selection)
+        private static void BuildStartMask(StartIslandSelection selection, bool smallStart)
         {
             _startCells = 0;
             _absorbed = 0;
@@ -427,11 +431,13 @@ namespace OpenWaters
                 ids.Add((ushort)id);
             }
             _absorbed = selection.AbsorbedIds.Count;
+            float limitSqr = smallStart ? SmallStartAreaLimitSqr() : float.PositiveInfinity;
 
             for (int i = 0; i < _cellIsland.Length; i++)
             {
                 ushort id = _cellIsland[i];
-                if (id == ushort.MaxValue || !ids.Contains(id))
+                if (id == ushort.MaxValue || !ids.Contains(id) ||
+                    BeyondSmallStartArea(i, limitSqr))
                 {
                     continue;
                 }
@@ -440,7 +446,7 @@ namespace OpenWaters
             }
         }
 
-        private static int BuildStartRegion(StartIslandSelection selection)
+        private static int BuildStartRegion(StartIslandSelection selection, bool smallStart)
         {
             if (selection.StartId < 0 || _cellIsland == null || _islands == null)
             {
@@ -467,6 +473,17 @@ namespace OpenWaters
                 1, Mathf.CeilToInt(MinStartIslandAreaKm2 * 1000000f / (_cellSize * _cellSize)));
             _startRegion = StartRegionBuilder.Build(
                 labels, sizes, _size, selected, minCells, StartRegionRadiusCells);
+            if (smallStart)
+            {
+                float limitSqr = SmallStartAreaLimitSqr();
+                for (int i = 0; i < _startRegion.Length; i++)
+                {
+                    if (_startRegion[i] && BeyondSmallStartArea(i, limitSqr))
+                    {
+                        _startRegion[i] = false;
+                    }
+                }
+            }
             int count = 0;
             for (int i = 0; i < _startRegion.Length; i++)
             {
@@ -476,6 +493,25 @@ namespace OpenWaters
                 }
             }
             return count;
+        }
+
+        private static float SmallStartAreaLimitSqr()
+        {
+            float radius = GenerationSession.Current.SmallStartBiomeRadius;
+            return radius > 0f ? radius * radius : float.PositiveInfinity;
+        }
+
+        private static bool BeyondSmallStartArea(int index, float limitSqr)
+        {
+            if (float.IsPositiveInfinity(limitSqr))
+            {
+                return false;
+            }
+            int x = index % _size;
+            int y = index / _size;
+            float wx = (x + 0.5f) * _cellSize - _radius;
+            float wy = (y + 0.5f) * _cellSize - _radius;
+            return wx * wx + wy * wy > limitSqr;
         }
 
         private static int BiomeSlot(Heightmap.Biome biome)
@@ -540,65 +576,5 @@ namespace OpenWaters
             return _startRegion[y * _size + x];
         }
 
-        public static bool TryGetIslandAt(float wx, float wy, out IslandInfo info)
-        {
-            info = null;
-            if (!Ready)
-            {
-                return false;
-            }
-            int x = Mathf.FloorToInt((wx + _radius) / _cellSize);
-            int y = Mathf.FloorToInt((wy + _radius) / _cellSize);
-            if (x < 0 || x >= _size || y < 0 || y >= _size)
-            {
-                return false;
-            }
-            ushort id = _cellIsland[y * _size + x];
-            if (id == ushort.MaxValue || _islands == null)
-            {
-                return false;
-            }
-            info = _islands[id];
-            return true;
-        }
-
-        public static bool TryGetOriginalBiome(float wx, float wy, out Heightmap.Biome biome)
-        {
-            biome = Heightmap.Biome.None;
-            if (!Ready)
-            {
-                return false;
-            }
-            int x = Mathf.FloorToInt((wx + _radius) / _cellSize);
-            int y = Mathf.FloorToInt((wy + _radius) / _cellSize);
-            if (x < 0 || x >= _size || y < 0 || y >= _size)
-            {
-                return false;
-            }
-            biome = _cellBiome[y * _size + x];
-            return true;
-        }
-
-        public static bool IsIsland(float wx, float wy, ushort id)
-        {
-            return TryGetIslandAt(wx, wy, out IslandInfo info) && info.Id == id;
-        }
-
-        public static List<IslandInfo> FindIslands(Predicate<IslandInfo> predicate)
-        {
-            List<IslandInfo> result = new List<IslandInfo>();
-            if (_islands == null)
-            {
-                return result;
-            }
-            foreach (IslandInfo info in _islands)
-            {
-                if (predicate(info))
-                {
-                    result.Add(info);
-                }
-            }
-            return result;
-        }
     }
 }

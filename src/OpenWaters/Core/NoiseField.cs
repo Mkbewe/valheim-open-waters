@@ -92,6 +92,8 @@ namespace OpenWaters
         public float LandFraction => _config.LandFraction;
         public float FrequencyScale => _config.FrequencyScale;
         public float DetailDamping => _config.DetailDamping;
+        public float SmallStartRadius => SmallIslandOuterRadius * _config.SmallStartScale;
+        public float SmallStartBiomeRadius => SmallStartRadius + SmallIslandFadeWidth;
         public string LandReductionDescription => LandReduction.Describe(_config);
 
         public float Fade(float wx, float wy)
@@ -107,7 +109,8 @@ namespace OpenWaters
                 : (float)Math.Pow(Math.Max(value, 0f), power);
             // Fade the reduction out above the mountain band so ranges stay wide
             // and slopes keep the vanilla shape. The land threshold is below
-            // HeightRestoreStart, so this does not change the land fraction.
+            // HeightRestoreStart, so the fade itself does not change the land
+            // fraction; the power transform still lowers low land.
             shaped = MathUtil.Lerp(
                 shaped, value,
                 MathUtil.SmoothStep(HeightRestoreStart, HeightRestoreEnd, value));

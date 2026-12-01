@@ -265,7 +265,6 @@ public class LandReductionTests
         LandCalibrator calibrator = new LandCalibrator(500f);
         calibrator.Run(field, (wx, wy) => true);
 
-        calibrator.CacheHeights(field);
         int low = calibrator.CountAbove(0.4f);
         int high = calibrator.CountAbove(0.8f);
 

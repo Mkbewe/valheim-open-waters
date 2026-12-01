@@ -483,9 +483,19 @@ namespace OpenWaters
                 string seed = world != null ? world.m_seedName : string.Empty;
                 if (!WorldSettingsCodec.TryParse(payload, out WorldSettings settings))
                 {
+                    string message = "The server sent invalid Open Waters world settings.";
+                    if (WorldSettingsCodec.TryReadVersionInfo(
+                            payload, out int fileVersion, out int generatorVersion, out _))
+                    {
+                        message =
+                            $"The server uses world settings format {fileVersion} and generator version " +
+                            $"{generatorVersion}; this client supports format {WorldSettings.SidecarVersion} " +
+                            $"and generator {WorldSettings.SupportedVersionsText}. Ask the host to create " +
+                            "a new world, or install an Open Waters version that matches that world.";
+                    }
                     OpenWatersPlugin.Log.LogError("[Network] Server sent invalid Open Waters settings.");
                     WorldSettingsStore.MarkRemotePayloadInvalid();
-                    RejectWithMessage(rpc, "The server sent invalid Open Waters world settings.");
+                    RejectWithMessage(rpc, message);
                     return;
                 }
 
@@ -498,7 +508,8 @@ namespace OpenWaters
                     RejectWithMessage(
                         rpc,
                         $"The server uses generator version {settings.GeneratorVersionValue}; " +
-                        $"this client supports {WorldSettings.SupportedVersionsText}.");
+                        $"this client supports {WorldSettings.SupportedVersionsText}. Ask the host to create " +
+                        "a new world, or install an Open Waters version that matches that generator version.");
                     return;
                 }
 

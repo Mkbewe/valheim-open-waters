@@ -394,7 +394,8 @@ namespace OpenWaters
                 RemoteSettingsStatus.InvalidPayload => "Server world settings are incompatible.",
                 RemoteSettingsStatus.IncompatibleGenerator =>
                     $"Server uses generator version {settings.GeneratorVersionValue}; " +
-                    $"this mod supports {WorldSettings.SupportedVersionsText}.",
+                    $"this mod supports {WorldSettings.SupportedVersionsText}. Create a new world on the " +
+                    "host, or install an Open Waters version that matches that generator version.",
                 _ => "Server settings are unavailable."
             };
         }
@@ -483,7 +484,7 @@ namespace OpenWaters
             {
                 candidates.Add(entry.candidate);
             }
-            string best = SidecarSelection.PickBest(candidates);
+            string best = SidecarSelection.PickBest(candidates, uid);
             if (best == null)
             {
                 return null;

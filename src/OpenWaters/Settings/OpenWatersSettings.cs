@@ -64,10 +64,6 @@ namespace OpenWaters
         public static float MediumMountainRunestoneAltitude =>
             Clamp(OpenWatersPlugin.MediumMountainRunestoneAltitudeConfig?.Value, 90f, 0f, 500f);
 
-        public static bool AffectsGeneration => Enabled &&
-            (IslandAmount != VanillaIslandAmount || ExcludeMountains || StartBiomeLimit != 0 ||
-             SmallStartIsland);
-
         public static string IslandAmountName
         {
             get
@@ -85,22 +81,6 @@ namespace OpenWaters
                     return "Vanilla";
                 }
                 return "Unknown";
-            }
-        }
-
-        public static float LandFraction
-        {
-            get
-            {
-                if (IslandAmount == FewIslands)
-                {
-                    return FewLandFraction;
-                }
-                if (IslandAmount == MediumIslands)
-                {
-                    return MediumLandFraction;
-                }
-                return 1f;
             }
         }
 

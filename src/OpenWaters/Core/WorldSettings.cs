@@ -161,7 +161,8 @@ namespace OpenWaters
         {
             return $"Sidecar '{path}' uses file version {fileVersion} and generator version " +
                    $"{generatorVersion}; this mod requires file version {WorldSettings.SidecarVersion} " +
-                   $"and generator version {WorldSettings.GeneratorVersion}. Create a new world.";
+                   $"and generator version {WorldSettings.GeneratorVersion}. Create a new world, or install " +
+                   "an Open Waters version that matches this world's generator version.";
         }
 
         public static string Serialize(WorldSettings settings, string seed, bool includeUid = true)
@@ -539,7 +540,7 @@ namespace OpenWaters
             System.Func<string, string> toSidecarPath)
         {
             return SidecarSelection.PickBest(
-                FindCandidates(directories, uid, read, toSidecarPath));
+                FindCandidates(directories, uid, read, toSidecarPath), uid);
         }
 
     }

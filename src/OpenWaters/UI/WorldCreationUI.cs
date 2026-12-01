@@ -57,7 +57,6 @@ namespace OpenWaters
         private Toggle _mountainsToggle;
         private TextMeshProUGUI _mountainsLabel;
         private Toggle _smallIslandToggle;
-        private TextMeshProUGUI _smallIslandLabel;
         private RectTransform _biomeRow;
         private RectTransform _biomeSliderRect;
         private Slider _biomeSlider;
@@ -203,10 +202,10 @@ namespace OpenWaters
                 });
             }
 
-            _smallIslandLabel = CreateText(
+            TextMeshProUGUI smallIslandLabel = CreateText(
                 _mountainsRow, "SmallIslandLabel", "Small island", source, Orange, 16f,
                 TextAlignmentOptions.Left);
-            RectTransform smallLabelRect = _smallIslandLabel.rectTransform;
+            RectTransform smallLabelRect = smallIslandLabel.rectTransform;
             smallLabelRect.anchorMin = new Vector2(0.62f, 0.5f);
             smallLabelRect.anchorMax = new Vector2(0.62f, 0.5f);
             smallLabelRect.pivot = new Vector2(0f, 0.5f);

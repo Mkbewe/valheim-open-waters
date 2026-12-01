@@ -24,17 +24,20 @@ namespace OpenWaters
         public static bool IsMedianBiome(
             Func<float, float, int> biome, int centerBiome, float x, float z, float radius)
         {
+            int matches = 0;
             for (int i = 0; i < 8; i++)
             {
                 double angle = i * Math.PI * 2d / 8d;
                 float sampleX = x + (float)Math.Cos(angle) * radius;
                 float sampleZ = z + (float)Math.Sin(angle) * radius;
-                if (biome(sampleX, sampleZ) != centerBiome)
+                if (biome(sampleX, sampleZ) == centerBiome)
                 {
-                    return false;
+                    matches++;
                 }
             }
-            return true;
+            // A strict 8/8 check turns any shoreline sample into an Edge site.
+            // The median area only needs a clear majority of the circle.
+            return matches >= 5;
         }
     }
 }

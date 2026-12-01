@@ -109,6 +109,10 @@ namespace OpenWaters
                     continue;
                 }
                 int quantity = ReadInt(definition, "m_quantity");
+                if (quantity <= 0 || !ReadBool(definition, "m_enable", true))
+                {
+                    continue;
+                }
                 Add(_possible, LocationNames.Canonical(name), quantity);
             }
         }
@@ -166,6 +170,12 @@ namespace OpenWaters
         {
             FieldInfo info = AccessTools.Field(target.GetType(), field);
             return info == null || !(info.GetValue(target) is int value) ? 0 : value;
+        }
+
+        private static bool ReadBool(object target, string field, bool fallback)
+        {
+            FieldInfo info = AccessTools.Field(target.GetType(), field);
+            return info == null || !(info.GetValue(target) is bool value) ? fallback : value;
         }
 
         private static void Add(Dictionary<string, int> target, string name, int value)

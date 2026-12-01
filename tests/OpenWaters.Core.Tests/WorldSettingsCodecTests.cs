@@ -281,7 +281,8 @@ public class WorldSettingsCodecTests
         Assert.Equal(
             "Sidecar 'worlds/old/OpenWaters.worldSettings' uses file version 1 and " +
             "generator version 1; this mod requires file version 2 and generator version 2. " +
-            "Create a new world.",
+            "Create a new world, or install an Open Waters version that matches this world's " +
+            "generator version.",
             message);
     }
 

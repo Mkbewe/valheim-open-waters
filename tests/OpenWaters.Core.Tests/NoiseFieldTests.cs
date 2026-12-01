@@ -34,4 +34,30 @@ public class NoiseFieldTests
         float edge = field.BaseHeight(10400f, 0f);
         Assert.True(edge < center);
     }
+
+    [Fact]
+    public void SmallStartBiomeRadius_CoversTheBlend()
+    {
+        NoiseField field = new NoiseField(new ConstantNoise(), new NoiseFieldConfig
+        {
+            SmallStartIsland = true,
+            SmallStartScale = 1f
+        });
+
+        Assert.Equal(1000f, field.SmallStartRadius, 3);
+        Assert.Equal(1250f, field.SmallStartBiomeRadius, 3);
+    }
+
+    [Fact]
+    public void SmallStartBiomeRadius_TracksSeedScale()
+    {
+        NoiseField field = new NoiseField(new ConstantNoise(), new NoiseFieldConfig
+        {
+            SmallStartIsland = true,
+            SmallStartScale = 0.5f
+        });
+
+        Assert.Equal(500f, field.SmallStartRadius, 3);
+        Assert.Equal(750f, field.SmallStartBiomeRadius, 3);
+    }
 }

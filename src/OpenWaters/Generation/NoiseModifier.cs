@@ -92,6 +92,9 @@ namespace OpenWaters
             World world = session.World;
             if (world == null || world.m_menu || !settings.AffectsGeneration)
             {
+                // No terrain change means the generated land still matches
+                // vanilla; keep preview and diagnostics from reporting 0%.
+                session.LandVsVanilla = 1f;
                 return;
             }
 
@@ -138,6 +141,7 @@ namespace OpenWaters
             NoiseFieldConfig config = CreateConfig(session);
             NoiseField field = new NoiseField(new UnityNoise(), config);
             session.Field = field;
+            session.SmallStartBiomeRadius = field.SmallStartBiomeRadius;
             float radius = settings.WorldRadius;
 
             if (!session.UsesGlobalNoise)
@@ -165,7 +169,6 @@ namespace OpenWaters
             bool diagnostics = OpenWatersSettings.DebugSelfTest;
             if (diagnostics)
             {
-                calibrator.CacheHeights(field);
                 mountains100 = calibrator.CountAbove(0.45f);
                 mountains200 = calibrator.CountAbove(0.60f);
             }
@@ -176,8 +179,7 @@ namespace OpenWaters
             session.MarkReady();
 
             int startIslandCells = 0;
-            if (settings.ExcludeMountains || settings.StartBiomeLimit != 0 ||
-                settings.SmallStartIsland)
+            if (StartIslandOptions.Apply(settings))
             {
                 IslandAnalysis.Build(generator, radius + 500f);
                 startIslandCells = IslandAnalysis.StartCells;
@@ -187,7 +189,8 @@ namespace OpenWaters
                 OpenWatersPlugin.Log.LogInfo(
                     $"[Gen] Small starting island: replacing centre noise with island field, " +
                     $"scale={SmallStartScale(session):0.00}, sizeScale={settings.StartIslandSizeScale:0.00}, " +
-                    "outer=1000 m, maxHeight~40 m.");
+                    $"outer={field.SmallStartRadius:0} m, " +
+                    $"blend=+{field.SmallStartBiomeRadius - field.SmallStartRadius:0} m, maxHeight~40 m.");
             }
 
             long elapsedMs = (DateTime.UtcNow.Ticks - started) / TimeSpan.TicksPerMillisecond;

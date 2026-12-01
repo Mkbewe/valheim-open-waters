@@ -6,4 +6,5 @@ obj/
 node_modules/
 dist/
 release/staging/
+release-nexus/staging/
 tooling/test-build-counter.txt

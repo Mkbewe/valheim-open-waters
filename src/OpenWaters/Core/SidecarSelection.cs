@@ -24,12 +24,36 @@ namespace OpenWaters
 
     internal static class SidecarSelection
     {
-        public static string PickBest(IReadOnlyList<SidecarCandidate> candidates)
+        public static string PickBest(
+            IReadOnlyList<SidecarCandidate> candidates, string expectedUid = null)
         {
             if (candidates == null)
             {
                 return null;
             }
+
+            if (!string.IsNullOrEmpty(expectedUid))
+            {
+                // A compatible file for the wrong world must not shadow the
+                // correct file. Prefer the UID match even when it is an older
+                // format, so the resolver can report the real incompatibility.
+                foreach (SidecarCandidate candidate in candidates)
+                {
+                    if (candidate.IsCompatible &&
+                        string.Equals(candidate.Uid, expectedUid, System.StringComparison.OrdinalIgnoreCase))
+                    {
+                        return candidate.Path;
+                    }
+                }
+                foreach (SidecarCandidate candidate in candidates)
+                {
+                    if (string.Equals(candidate.Uid, expectedUid, System.StringComparison.OrdinalIgnoreCase))
+                    {
+                        return candidate.Path;
+                    }
+                }
+            }
+
             foreach (SidecarCandidate candidate in candidates)
             {
                 if (candidate.IsCompatible)

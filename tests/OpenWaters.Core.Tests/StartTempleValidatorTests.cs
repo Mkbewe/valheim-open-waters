@@ -20,10 +20,12 @@ public class StartTempleValidatorTests
     }
 
     [Fact]
-    public void MedianBiome_RequiresAllSamplesToMatch()
+    public void MedianBiome_RequiresMajorityOfSamples()
     {
         Assert.True(StartTempleValidator.IsMedianBiome((_, _) => 1, 1, 0f, 0f, 25f));
-        Assert.False(StartTempleValidator.IsMedianBiome(
+        Assert.True(StartTempleValidator.IsMedianBiome(
             (x, _) => x > 20f ? 4 : 1, 1, 0f, 0f, 25f));
+        Assert.False(StartTempleValidator.IsMedianBiome(
+            (x, _) => x > 0f ? 4 : 1, 1, 0f, 0f, 25f));
     }
 }

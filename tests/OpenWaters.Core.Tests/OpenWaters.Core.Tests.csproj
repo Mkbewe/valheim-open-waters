@@ -29,6 +29,7 @@
     <Compile Include="..\..\src\OpenWaters\Core\LandCalibrator.cs" Link="LandCalibrator.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\WorldSettings.cs" Link="WorldSettings.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\StartIslandSelector.cs" Link="StartIslandSelector.cs" />
+    <Compile Include="..\..\src\OpenWaters\Core\StartIslandStreams.cs" Link="StartIslandStreams.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\StartRegionBuilder.cs" Link="StartRegionBuilder.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\StartIslandOptions.cs" Link="StartIslandOptions.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\PeerInfoProtocol.cs" Link="PeerInfoProtocol.cs" />

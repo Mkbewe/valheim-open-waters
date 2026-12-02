@@ -189,8 +189,9 @@ namespace OpenWaters
                 OpenWatersPlugin.Log.LogInfo(
                     $"[Gen] Small starting island: replacing centre noise with island field, " +
                     $"scale={SmallStartScale(session):0.00}, sizeScale={settings.StartIslandSizeScale:0.00}, " +
-                    $"outer={field.SmallStartRadius:0} m, " +
-                    $"blend=+{field.SmallStartBiomeRadius - field.SmallStartRadius:0} m, maxHeight~40 m.");
+                    $"shape={config.SmallStartShape:0.00}, " +
+                    $"island={field.SmallStartRadius:0} m, " +
+                    $"clearance={field.SmallStartClearanceRadius:0} m, maxHeight~36 m.");
             }
 
             long elapsedMs = (DateTime.UtcNow.Ticks - started) / TimeSpan.TicksPerMillisecond;
@@ -207,15 +208,28 @@ namespace OpenWaters
                 $"time={elapsedMs} ms.");
         }
 
-        private static float SmallStartScale(GenerationSession session)
+        // One hash of the world seed drives all seed-derived island
+        // variation: the low bits pick the size, the high bits the shape,
+        // so the two stay independent.
+        private static uint SeedHash(GenerationSession session)
         {
             long seed = session.World != null ? session.World.m_seed : 0L;
             unchecked
             {
                 uint hash = (uint)(seed * 2654435761u);
                 hash ^= hash >> 13;
-                return 0.55f + (hash & 0xFFFF) / 65535f * 0.35f;
+                return hash;
             }
+        }
+
+        private static float SmallStartScale(GenerationSession session)
+        {
+            return 0.55f + (SeedHash(session) & 0xFFFF) / 65535f * 0.35f;
+        }
+
+        private static float SmallStartShape(GenerationSession session)
+        {
+            return ((SeedHash(session) >> 16) & 0xFFFFu) / 65535f;
         }
 
         private static NoiseFieldConfig CreateConfig(GenerationSession session)
@@ -237,6 +251,7 @@ namespace OpenWaters
             config.IslandMaskScale = settings.IslandMaskScale;
             config.SmallStartIsland = settings.SmallStartIsland;
             config.SmallStartScale = SmallStartScale(session);
+            config.SmallStartShape = SmallStartShape(session);
             config.SmallStartSizeScale = settings.StartIslandSizeScale;
             return config;
         }

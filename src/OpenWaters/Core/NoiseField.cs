@@ -21,6 +21,8 @@ namespace OpenWaters
         public bool SmallStartIsland;
         public float SmallStartScale = 1f;
         public float SmallStartSizeScale = 1f;
+        // Seed-derived structure bias. 0.5 is neutral (the old behaviour).
+        public float SmallStartShape = 0.5f;
 
         public NoiseFieldConfig Clone()
         {
@@ -71,14 +73,51 @@ namespace OpenWaters
         private const float HeightRestoreStart = 0.40f;
         private const float HeightRestoreEnd = 0.65f;
         private const float SmallIslandOuterRadius = 1000f;
-        private const float SmallIslandFloor = 0.29f;
+        // 1.6x the island radius: the original terrain is held back out to here,
+        // so the spawn island sits in a wide ring of open water.
+        private const float SmallIslandClearanceRadius = 1600f;
+        // 0.01 of base height is roughly 2 m (height in metres / 200).
+        private const float SmallIslandFloor = 0.27f;
+        // Base height (before the -0.07 offset) of the 30 m waterline.
+        private const float SmallIslandWaterline = 0.22f;
+        // One continuous height field, like vanilla: a shallow, rippled seabed
+        // with a real depth gradient (the map draws its wave contours from it),
+        // then a wide ramp through the waterline up to the land ceiling.
+        private const float SmallIslandShallowWater = 0.10f;
+        private const float SmallIslandWaterSlope = 0.05f;
+        private const float SmallIslandWaterRipple = 0.03f;
+        // Halve the underwater drop: without this the shore has to climb the
+        // whole seabed-to-ceiling span at once and becomes a vertical wall.
+        private const float SmallIslandBeachSlopeFactor = 0.5f;
+        // The shallow, rippled shelf that draws the minimap's wave contours
+        // belongs to the coast only. Beyond this band the seabed is deep and
+        // flat, so waves stop well before the shaped area ends. Fractions of
+        // the clearance radius, so they scale with the island.
+        private const float SmallIslandCoastalStart = 0.70f;
+        private const float SmallIslandCoastalEnd = 0.94f;
         private const float SmallIslandFadeWidth = 250f;
         private const float SmallIslandCoreRadius = 200f;
-        private const float SmallIslandPatternLow = 0.24f;
-        private const float SmallIslandPatternHigh = 0.68f;
-        private const float SmallIslandCliffPatternLow = 0.34f;
-        private const float SmallIslandCliffPatternHigh = 0.62f;
-        private const float SmallIslandCliffChance = 0.82f;
+        // Wide, land-biased ramp: its midpoint sits below the noise mean so a
+        // solid island forms, while the linear slope stays gentle (~17%).
+        private const float SmallIslandPatternLow = 0.10f;
+        private const float SmallIslandPatternHigh = 0.70f;
+        // Narrower ramp = the occasional steep cliff.
+        private const float SmallIslandCliffPatternLow = 0.24f;
+        private const float SmallIslandCliffPatternHigh = 0.52f;
+        // Most shores are beaches; only the rare high-noise spots become cliffs.
+        internal const float SmallIslandCliffChance = 0.90f;
+        // Land height texture only (applied well above the waterline). These
+        // octaves must never decide where land is: crossing the waterline at
+        // 67 m / 22 m scales scatters tiny islets everywhere.
+        private const float SmallIslandCoastDetail = 0.05f;
+        private const float SmallIslandCoastFine = 0.02f;
+        private const float SmallIslandEdgeWarp = 180f;
+        private const float SmallIslandShapeRotation = 2.4f;
+        private const float SmallIslandShapeSpread = 0.12f;
+        // Vanilla's Meadows Perlin relief can lift the shallow coastal water
+        // above the surface and scatter tiny islets. Keep this fraction of it
+        // in water (enough for the map's wave contours), all of it on land.
+        public const float SmallIslandCoastalReliefFactor = 0.2f;
 
         private readonly INoise _noise;
         private readonly NoiseFieldConfig _config;
@@ -93,7 +132,76 @@ namespace OpenWaters
         public float FrequencyScale => _config.FrequencyScale;
         public float DetailDamping => _config.DetailDamping;
         public float SmallStartRadius => SmallIslandOuterRadius * _config.SmallStartScale;
+        public float SmallStartClearanceRadius => SmallIslandClearanceRadius * _config.SmallStartScale;
         public float SmallStartBiomeRadius => SmallStartRadius + SmallIslandFadeWidth;
+
+        // The vanilla river-band carve can cut a deep channel through the
+        // shallow coastal water and turn it back into Ocean. Keep it off the
+        // whole cleared zone, and let it fade in where the open ocean starts.
+        // Streams themselves are thinned at the source.
+        public float SmallStartRiverWeight(float wx, float wy)
+        {
+            if (!_config.SmallStartIsland)
+            {
+                return 1f;
+            }
+            float distance = MathUtil.Sqrt(wx * wx + wy * wy);
+            return MathUtil.SmoothStep(
+                SmallStartClearanceRadius,
+                SmallStartClearanceRadius + SmallIslandFadeWidth,
+                distance);
+        }
+
+        // The whole area the mod reshapes for the small start island (the
+        // island, its islets and the coastal water) is Meadows. A distance
+        // check avoids biome leaks where island analysis missed a separate
+        // islet and left a vanilla Black Forest patch behind. The biome ends
+        // where the height blend ends; ending it at the inner radius left a
+        // perfectly round colour edge on the minimap.
+        public bool IsSmallStartShapedArea(float wx, float wy)
+        {
+            if (!_config.SmallStartIsland)
+            {
+                return false;
+            }
+            float radius = SmallStartClearanceRadius + SmallIslandFadeWidth;
+            return wx * wx + wy * wy <= radius * radius;
+        }
+
+        // 1 near the island, 0 at the end of the height blend. Every height
+        // modification fades with this weight, so the shaped area joins the
+        // vanilla terrain continuously instead of at a hard circle.
+        public float SmallStartShapeWeight(float wx, float wy)
+        {
+            if (!_config.SmallStartIsland)
+            {
+                return 0f;
+            }
+            float distance = MathUtil.Sqrt(wx * wx + wy * wy);
+            float radius = SmallStartClearanceRadius;
+            return 1f - MathUtil.SmoothStep(
+                radius - SmallIslandFadeWidth,
+                radius + SmallIslandFadeWidth,
+                distance);
+        }
+
+        // 1 over the shallow coastal shelf, 0 in the deep open water. The
+        // minimap draws wave contours from height changes, so the deep part
+        // is flat and draws none.
+        public float SmallStartCoastalWeight(float wx, float wy)
+        {
+            if (!_config.SmallStartIsland)
+            {
+                return 0f;
+            }
+            float distance = MathUtil.Sqrt(wx * wx + wy * wy);
+            float radius = SmallStartClearanceRadius;
+            return 1f - MathUtil.SmoothStep(
+                radius * SmallIslandCoastalStart,
+                radius * SmallIslandCoastalEnd,
+                distance);
+        }
+
         public string LandReductionDescription => LandReduction.Describe(_config);
 
         public float Fade(float wx, float wy)
@@ -129,6 +237,50 @@ namespace OpenWaters
         {
             float shape = MathUtil.SmoothStep(0.18f, 0.78f, broad);
             return shape * 0.88f + detail * 0.12f;
+        }
+
+        // Halve the underwater drop towards the waterline. Land is untouched,
+        // so the ceiling and the island outline stay put; the shore just climbs
+        // half as steeply out of the water.
+        public static float SmallIslandBeachSlope(float height)
+        {
+            if (height >= SmallIslandWaterline)
+            {
+                return height;
+            }
+            return SmallIslandWaterline -
+                (SmallIslandWaterline - height) * SmallIslandBeachSlopeFactor;
+        }
+
+        // Damp vanilla's Meadows relief in shallow coastal water (so relief
+        // bumps cannot lift it into tiny islets), then let it return gradually
+        // across the beach. A hard water/land threshold here made the final
+        // height jump by several metres within one terrain sample: a vertical
+        // cliff all along the coast. Both arguments are in METRES, because
+        // GetBiomeHeight returns metres; the waterline is 30 m.
+        public static float SmallIslandCoastalRelief(float baseHeight, float height)
+        {
+            float waterline = LandCalibrator.VisibleLandThreshold * 200f;
+            float weight = SmallIslandCoastalReliefFactor +
+                (1f - SmallIslandCoastalReliefFactor) *
+                MathUtil.SmoothStep(waterline, waterline + 14f, baseHeight);
+            return baseHeight + (height - baseHeight) * weight;
+        }
+
+        // Lowlands: compress the height above the waterline so most of the
+        // island sits just above the sea, with only the rare high spots
+        // reaching the ceiling. The waterline and the ceiling stay put, so
+        // the island's outline and maximum height do not change.
+        public static float SmallIslandLowland(float height)
+        {
+            if (height <= SmallIslandWaterline)
+            {
+                return height;
+            }
+            float span = SmallIslandFloor - SmallIslandWaterline;
+            float t = MathUtil.Clamp01((height - SmallIslandWaterline) / span);
+            // t*t keeps a gentle rise; t*t*t would flatten the island further.
+            return SmallIslandWaterline + span * t * t;
         }
 
         public float BaseHeight(float wx, float wy)
@@ -170,37 +322,122 @@ namespace OpenWaters
 
             if (_config.SmallStartIsland)
             {
-                float radius = SmallIslandOuterRadius * _config.SmallStartScale;
-                if (distance < radius + SmallIslandFadeWidth)
+                float islandRadius = SmallStartRadius;
+                float clearanceRadius = SmallStartClearanceRadius;
+                if (distance < clearanceRadius + SmallIslandFadeWidth)
                 {
-                    // Replace the original height field near the centre with our own
-                    // small-island field instead of carving a hole into the old land.
-                    float broad = _noise.Perlin(
-                        nx * 0.004 + 7.7, ny * 0.004 - 3.1);
-                    float detail = _noise.Perlin(
-                        nx * 0.009 - 2.3, ny * 0.009 + 9.1);
-                    float cliffNoise = _noise.Perlin(
-                        nx * 0.02 + 41.3, ny * 0.02 - 17.9);
-                    float pattern = SmallIslandShape(broad, detail);
-                    float islandScale = Math.Max(
-                        0.5f, Math.Min(2f, _config.SmallStartSizeScale));
-                    float coreRadius = SmallIslandCoreRadius *
-                        _config.SmallStartScale * islandScale;
-                    float core = 1f - MathUtil.SmoothStep(0f, coreRadius, distance);
-                    float shift = (islandScale - 1f) * 0.10f;
-                    float low = Math.Max(0.05f, Math.Min(0.95f,
-                        (cliffNoise > SmallIslandCliffChance
-                            ? SmallIslandCliffPatternLow
-                            : SmallIslandPatternLow) - shift));
-                    float high = Math.Max(low + 0.05f, Math.Min(0.98f,
-                        (cliffNoise > SmallIslandCliffChance
-                            ? SmallIslandCliffPatternHigh
-                            : SmallIslandPatternHigh) - shift));
-                    float land = MathUtil.LerpStep(low, high, pattern);
-                    float elevation = SmallIslandFloor * (0.80f + 0.20f * pattern);
-                    float synthetic = Math.Max(core, land) * elevation;
-                    synthetic *= 1f - MathUtil.SmoothStep(radius * 0.55f, radius, distance);
-                    value = ShapeSmallCluster(value, synthetic, distance, radius);
+                    // One seed-derived value rotates the noise domain and varies
+                    // the island's structure, so worlds are not all variations
+                    // of the same geometric rosette. 0.5 keeps the old layout.
+                    float shape = _config.SmallStartShape;
+                    float angle = (shape - 0.5f) * SmallIslandShapeRotation;
+                    float cosA = (float)Math.Cos(angle);
+                    float sinA = (float)Math.Sin(angle);
+                    double sx = (double)wx * cosA - (double)wy * sinA +
+                        100000.0 + _config.Offset0;
+                    double sy = (double)wx * sinA + (double)wy * cosA +
+                        100000.0 + _config.Offset1;
+
+                    // Vanilla builds ONE continuous height field: deep water
+                    // far from land, a gentle slope through the waterline, low
+                    // land above it. A flat shelf squeezed onto the waterline
+                    // lets every relief bump become an islet, and a hard max()
+                    // between shelf and land makes a steep bank. Mimic vanilla:
+                    // one ramp from a seabed that deepens outward to the ceiling.
+                    float ripple = _noise.Perlin(
+                        sx * 0.0018 + 17.1, sy * 0.0018 - 9.4);
+                    float outward = MathUtil.SmoothStep(
+                        islandRadius * 0.5f, clearanceRadius, distance);
+                    // Clamp only the floor so the water never becomes Ocean
+                    // biome. The minimap draws its wave contours from these
+                    // height changes, so they belong to the coast only.
+                    float shelf = SmallIslandShallowWater +
+                        SmallIslandWaterSlope * (1f - outward) +
+                        (ripple - 0.5f) * SmallIslandWaterRipple;
+                    float waterFloor = Math.Max(SmallIslandShallowWater, shelf);
+                    // Beyond the coastal band the seabed is deep and flat: no
+                    // gradient, no ripple, no wave contours, and no visible
+                    // circular edge where the shaped water ends.
+                    float coastalWeight = SmallStartCoastalWeight(wx, wy);
+                    float synthetic = MathUtil.Lerp(
+                        SmallIslandShallowWater, waterFloor, coastalWeight);
+                    if (distance < islandRadius)
+                    {
+                        // Replace the original height field near the centre with
+                        // our own field. The land/water mask uses only low
+                        // frequencies; fine noise is kept as height texture on
+                        // land so it cannot break the coast into tiny islets.
+                        float broad = _noise.Perlin(
+                            sx * 0.004 + 7.7, sy * 0.004 - 3.1);
+                        float detail = _noise.Perlin(
+                            sx * 0.009 - 2.3, sy * 0.009 + 9.1);
+                        float coast = _noise.Perlin(
+                            sx * 0.015 + 31.7, sy * 0.015 - 6.4);
+                        float fine = _noise.Perlin(
+                            sx * 0.045 - 14.2, sy * 0.045 + 3.8);
+                        float edgeWarp = _noise.Perlin(
+                            sx * 0.0032 - 27.3, sy * 0.0032 + 8.6);
+                        float cliffNoise = _noise.Perlin(
+                            sx * 0.02 + 41.3, sy * 0.02 - 17.9);
+                        bool cliff = cliffNoise > SmallIslandCliffChance;
+                        // Coastline from low-frequency noise only (vanilla uses
+                        // 0.001-0.01/m). Its level set is a clean contour, not
+                        // a scatter of tiny islets.
+                        float coastField = MathUtil.Clamp01(
+                            SmallIslandShape(broad, detail));
+                        float islandScale = Math.Max(
+                            0.5f, Math.Min(2f, _config.SmallStartSizeScale));
+                        float shift = (islandScale - 1f) * 0.10f +
+                            (shape - 0.5f) * SmallIslandShapeSpread;
+                        float low = Math.Max(0.05f, Math.Min(0.95f,
+                            (cliff ? SmallIslandCliffPatternLow
+                                : SmallIslandPatternLow) - shift));
+                        float high = Math.Max(low + 0.05f, Math.Min(0.98f,
+                            (cliff ? SmallIslandCliffPatternHigh
+                                : SmallIslandPatternHigh) - shift));
+                        float land = MathUtil.LerpStep(low, high, coastField);
+                        float coreRadius = SmallIslandCoreRadius *
+                            _config.SmallStartScale * islandScale *
+                            (0.7f + shape * 0.6f);
+                        float core = 1f - MathUtil.SmoothStep(0f, coreRadius, distance);
+                        float warpedDistance = distance +
+                            (edgeWarp - 0.5f) * SmallIslandEdgeWarp *
+                            (0.7f + shape * 0.6f);
+                        // End the land mask on distance itself too: the edge
+                        // warp can otherwise leave a step exactly at the island
+                        // radius, which showed up as a round cut in the seabed.
+                        float radial = (1f - MathUtil.SmoothStep(
+                            islandRadius * (0.45f + shape * 0.2f),
+                            islandRadius, warpedDistance)) *
+                            (1f - MathUtil.SmoothStep(
+                                islandRadius - 150f, islandRadius, distance));
+                        // 0 = open water, 1 = solid land. One smooth signal.
+                        float landAmount = Math.Max(core, land) * radial;
+                        // Single continuous ramp from seabed to ceiling. The
+                        // waterline is crossed once, gently: no hard max()
+                        // crease, no compression of the whole field onto it.
+                        synthetic = MathUtil.Lerp(
+                            waterFloor, SmallIslandFloor, landAmount);
+                        // Fine noise is only height texture on established
+                        // land: it must never decide land vs water.
+                        float fineGate = MathUtil.SmoothStep(
+                            SmallIslandWaterline + 0.02f,
+                            SmallIslandWaterline + 0.05f, synthetic);
+                        synthetic += ((coast - 0.5f) * SmallIslandCoastDetail +
+                            (fine - 0.5f) * SmallIslandCoastFine) * fineGate;
+                        synthetic = Math.Min(synthetic, SmallIslandFloor);
+                        // Vanilla-style flattening keeps the island a lowland
+                        // and makes the beach just above the water wide.
+                        synthetic = SmallIslandLowland(synthetic);
+                    }
+                    // The beach slope belongs to the coast too: keep the open
+                    // water genuinely deep instead of lifting the whole cleared
+                    // ring towards the surface (which covered it in waves).
+                    synthetic = MathUtil.Lerp(
+                        synthetic, SmallIslandBeachSlope(synthetic), coastalWeight);
+                    // Blend the original terrain back in only beyond the clearance
+                    // radius, leaving a wide ring of open water around the island.
+                    value = ShapeSmallCluster(value, synthetic, distance, clearanceRadius);
                 }
             }
 
@@ -215,6 +452,9 @@ namespace OpenWaters
             float band = 1f - MathUtil.LerpStep(
                 0.02f, 0.12f, Math.Abs(firstBand - secondBand));
             band *= MathUtil.SmoothStep(744f, 1000f, distance);
+            // The vanilla river band can cut a deep channel right at the shore;
+            // keep it off the start island.
+            band *= SmallStartRiverWeight(wx, wy);
             value *= 1f - band;
 
             if (distance > OceanEdgeStart)

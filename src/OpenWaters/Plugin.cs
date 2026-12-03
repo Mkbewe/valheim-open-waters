@@ -62,7 +62,7 @@ namespace OpenWaters
                 1f,
                 0.5f,
                 2f,
-                "Size multiplier for the generated starting island: 0.5 halves it, 2 doubles it.");
+                "How much of the seed-shaped start-island outline becomes land: lower values leave more water and a thinner core, higher values fill the outline. Only used with Small island.");
 
             FewLandFractionConfig = BindFloat(
                 "3 Few",
@@ -113,14 +113,14 @@ namespace OpenWaters
                 0f,
                 4f,
                 "Noise power exponent for land reduction. 0 derives it from the target land " +
-                "fraction; higher values remove more land. Used by mode 1.");
+                "fraction; higher values remove more land. Used by Few and Medium.");
             IslandMaskStrengthConfig = BindFloat(
                 "2 Generation",
                 "IslandMaskStrength",
                 0.20f,
                 0f,
                 1f,
-                "Strength of the slow island mask in mode 1. Higher values make a stronger " +
+                "Strength of the slow island mask for Few and Medium. Higher values make a stronger " +
                 "mix of large continents and small archipelagos.");
             IslandMaskScaleConfig = BindFloat(
                 "2 Generation",
@@ -128,7 +128,7 @@ namespace OpenWaters
                 0.7f,
                 0.2f,
                 2f,
-                "Size of the mask regions in mode 1. Lower values create larger regions.");
+                "Size of the mask regions for Few and Medium. Lower values create larger regions.");
 
             FewDragonqueenAltitudeConfig = BindFloat(
                 "3 Few", "DragonqueenMinAltitude", 80f, 0f, 500f,

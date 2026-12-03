@@ -24,8 +24,14 @@ const pluginPath = path.join(repoRoot, 'src', 'OpenWaters', 'Plugin.cs');
 const readmePath = path.join(repoRoot, 'README.md');
 const storeChangelogPath = path.join(repoRoot, 'docs', 'CHANGELOG-STORE.md');
 const releaseItPath = path.join(repoRoot, 'node_modules', 'release-it', 'bin', 'release-it.js');
-const buildScriptPath = path.join(repoRoot, 'tooling', 'build-release.ps1');
+const buildScriptPath = path.join(repoRoot, 'tooling', 'build-thunderstore.ps1');
+const buildNexusScriptPath = path.join(repoRoot, 'tooling', 'build-nexus.ps1');
+const testProjectPath = path.join(repoRoot, 'tests', 'OpenWaters.Core.Tests', 'OpenWaters.Core.Tests.csproj');
+const dotnetPath = process.env.USERPROFILE
+  ? path.join(process.env.USERPROFILE, '.dotnet', 'dotnet.exe')
+  : 'dotnet';
 const releaseDir = path.join(repoRoot, 'release');
+const nexusDir = path.join(repoRoot, 'release-nexus');
 
 function capture(command, commandArgs, options = {}) {
   return execFileSync(command, commandArgs, {
@@ -45,6 +51,14 @@ function run(command, commandArgs) {
 function fail(message) {
   console.error(message);
   process.exit(1);
+}
+
+function powershellScriptArgs(scriptPath, extra = []) {
+  const args = ['-NoProfile'];
+  if (process.platform === 'win32') {
+    args.push('-ExecutionPolicy', 'Bypass');
+  }
+  return [...args, '-File', scriptPath, ...extra];
 }
 
 function assertStoreChangelog(version) {
@@ -185,6 +199,15 @@ if (capture('git', ['branch', '--list', releaseBranch])) {
   fail(`Branch ${releaseBranch} already exists.`);
 }
 
+console.log('Running core tests...');
+try {
+  run(dotnetPath, [
+    'test', testProjectPath, '--nologo', '--verbosity', 'minimal',
+  ]);
+} catch {
+  fail('Core tests failed; the release branch was not created.');
+}
+
 run('git', ['switch', '-c', releaseBranch]);
 
 try {
@@ -202,11 +225,8 @@ try {
 syncVersions(nextVersion);
 
 const powershell = process.platform === 'win32' ? 'powershell' : 'pwsh';
-const powershellArgs = ['-NoProfile'];
-if (process.platform === 'win32') {
-  powershellArgs.push('-ExecutionPolicy', 'Bypass');
-}
-powershellArgs.push('-File', buildScriptPath, '-OutputDir', 'release');
+const powershellArgs = powershellScriptArgs(
+  buildScriptPath, ['-OutputDir', 'release']);
 
 try {
   run(powershell, powershellArgs);
@@ -219,6 +239,18 @@ if (!existsSync(packageZip)) {
   fail(`Release ZIP not found at ${packageZip}.`);
 }
 
+try {
+  run(powershell, powershellScriptArgs(
+    buildNexusScriptPath, ['-OutputDir', 'release-nexus']));
+} catch {
+  fail(`Nexus build failed. Branch ${releaseBranch} was left in place for inspection.`);
+}
+
+const nexusZip = path.join(nexusDir, `OpenWaters-${nextVersion}-nexus.zip`);
+if (!existsSync(nexusZip)) {
+  fail(`Nexus ZIP not found at ${nexusZip}.`);
+}
+
 const files = [
   'package.json',
   'package-lock.json',
@@ -228,6 +260,7 @@ const files = [
   'README.md',
   'docs/CHANGELOG-STORE.md',
   path.relative(repoRoot, packageZip).replaceAll('\\', '/'),
+  path.relative(repoRoot, nexusZip).replaceAll('\\', '/'),
 ].filter((file) => existsSync(path.join(repoRoot, file)));
 
 run('git', ['add', ...files]);
@@ -240,7 +273,8 @@ run('git', ['commit', '-m', `chore(release): v${nextVersion}`]);
 
 console.log('');
 console.log(`Created ${releaseBranch} with chore(release): v${nextVersion}.`);
-console.log(`Included release ZIP: ${path.relative(repoRoot, packageZip)}`);
+console.log(`Included Thunderstore ZIP: ${path.relative(repoRoot, packageZip)}`);
+console.log(`Included Nexus ZIP: ${path.relative(repoRoot, nexusZip)} (upload to Nexus Mods manually)`);
 console.log('No tag or push was created.');
 console.log(`Next: git push -u origin ${releaseBranch}`);
 console.log('After merge, run the Publish Release workflow manually and type "release" to confirm.');

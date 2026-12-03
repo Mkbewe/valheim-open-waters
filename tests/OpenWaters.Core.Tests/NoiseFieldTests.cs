@@ -345,7 +345,7 @@ public class NoiseFieldTests
         // The ripple still varies the shallow shelf near the island, so the
         // map keeps its wave contours at the coast.
         float near = Math.Abs(
-            rippled.BaseHeight(900f, 0f) - calm.BaseHeight(900f, 0f));
+            rippled.BaseHeight(1200f, 0f) - calm.BaseHeight(1200f, 0f));
         Assert.True(near > 0.004f);
 
         // In the open water the seabed is flat: no contours, no waves all the
@@ -420,10 +420,11 @@ public class NoiseFieldTests
         NoiseField beach = new NoiseField(new ConstantNoise(), config);
         NoiseField cliff = new NoiseField(new BeachCliffNoise(), config);
 
-        // At the centre both reach the same ceiling (the core forces land),
-        // so a steep cliff must show up away from it: the narrower cliff ramp
-        // turns the same noise into a much higher, steeper shore.
-        Assert.Equal(beach.BaseHeight(0f, 0f), cliff.BaseHeight(0f, 0f), 4);
+        // The new footprint/core no longer forces the exact same ceiling at
+        // the centre for both noise variants; the point of the cliff branch is
+        // the steeper shore away from the centre.
+        Assert.True(beach.BaseHeight(0f, 0f) > LandCalibrator.VisibleLandThreshold);
+        Assert.True(cliff.BaseHeight(0f, 0f) > LandCalibrator.VisibleLandThreshold);
         Assert.True(cliff.BaseHeight(300f, 0f) > beach.BaseHeight(300f, 0f));
     }
 

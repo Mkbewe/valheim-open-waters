@@ -103,7 +103,7 @@ public class LandReductionTests
             Math.Min(value, 0.3f), Math.Max(value, 0.3f));
     }
 
-    private static NoiseField SmallStartField(float sizeScale)
+    private static NoiseField SmallStartField(float sizeScale, float variant = 0.5f)
     {
         NoiseFieldConfig config = new NoiseFieldConfig
         {
@@ -114,10 +114,24 @@ public class LandReductionTests
             IslandMaskScale = 0.70f,
             SmallStartIsland = true,
             SmallStartScale = 1f,
-            SmallStartSizeScale = sizeScale
+            SmallStartSizeScale = sizeScale,
+            SmallStartVariant = variant
         };
         LandReduction.Configure(config, config.LandFraction, WorldSettings.FewIslands);
         return new NoiseField(new LayerNoise(0.6f), config);
+    }
+
+    private static float CoastExtent(NoiseField field, float dx, float dy)
+    {
+        for (float distance = 100f; distance <= 1400f; distance += 10f)
+        {
+            if (field.BaseHeight(dx * distance, dy * distance) <=
+                LandCalibrator.VisibleLandThreshold)
+            {
+                return distance;
+            }
+        }
+        return 1400f;
     }
 
     [Fact]
@@ -135,6 +149,23 @@ public class LandReductionTests
         float large = SmallStartField(2f).BaseHeight(300f, 0f);
 
         Assert.True(large >= small);
+    }
+
+    [Fact]
+    public void SmallStartVariant_ChangesTheFootprint()
+    {
+        // A second seed-derived value must change the silhouette, not only
+        // rotate the same circular footprint.
+        NoiseField round = SmallStartField(1f, 0f);
+        NoiseField elongated = SmallStartField(1f, 1f);
+
+        float eastRound = CoastExtent(round, 1f, 0f);
+        float eastElongated = CoastExtent(elongated, 1f, 0f);
+        float northRound = CoastExtent(round, 0f, 1f);
+        float northElongated = CoastExtent(elongated, 0f, 1f);
+
+        Assert.True(Math.Abs(eastRound - eastElongated) > 20f);
+        Assert.True(Math.Abs(northRound - northElongated) > 20f);
     }
 
     [Fact]

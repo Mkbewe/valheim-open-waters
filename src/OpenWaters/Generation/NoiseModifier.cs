@@ -189,9 +189,9 @@ namespace OpenWaters
                 OpenWatersPlugin.Log.LogInfo(
                     $"[Gen] Small starting island: replacing centre noise with island field, " +
                     $"scale={SmallStartScale(session):0.00}, sizeScale={settings.StartIslandSizeScale:0.00}, " +
-                    $"shape={config.SmallStartShape:0.00}, " +
+                    $"shape={config.SmallStartShape:0.00}, variant={config.SmallStartVariant:0.00}, " +
                     $"island={field.SmallStartRadius:0} m, " +
-                    $"clearance={field.SmallStartClearanceRadius:0} m, maxHeight~36 m.");
+                    $"clearance={field.SmallStartClearanceRadius:0} m, maxHeight~40 m.");
             }
 
             long elapsedMs = (DateTime.UtcNow.Ticks - started) / TimeSpan.TicksPerMillisecond;
@@ -208,9 +208,9 @@ namespace OpenWaters
                 $"time={elapsedMs} ms.");
         }
 
-        // One hash of the world seed drives all seed-derived island
-        // variation: the low bits pick the size, the high bits the shape,
-        // so the two stay independent.
+        // One hash of the world seed drives size and land-pattern shape; a
+        // second hash derives the footprint variant (elongation, orientation,
+        // core strength and land warp), so the two stay independent.
         private static uint SeedHash(GenerationSession session)
         {
             long seed = session.World != null ? session.World.m_seed : 0L;
@@ -232,6 +232,17 @@ namespace OpenWaters
             return ((SeedHash(session) >> 16) & 0xFFFFu) / 65535f;
         }
 
+        private static float SmallStartVariant(GenerationSession session)
+        {
+            unchecked
+            {
+                uint hash = SeedHash(session) ^ 0x9E3779B9u;
+                hash *= 0x85EBCA6Bu;
+                hash ^= hash >> 13;
+                return (hash & 0xFFFFu) / 65535f;
+            }
+        }
+
         private static NoiseFieldConfig CreateConfig(GenerationSession session)
         {
             WorldSettings settings = session.Settings;
@@ -244,14 +255,18 @@ namespace OpenWaters
                 Offset1 = session.Offset1,
                 MinMountainDistance = session.MinMountainDistance
             };
+            // Vanilla keeps the vanilla field outside the start island:
+            // FrequencyScale, DetailDamping and LandFraction resolve to 1 and
+            // the effective mask/power are 0, so only the island block changes.
             LandReduction.Configure(
                 config, settings.LandFraction, settings.IslandAmount,
-                settings.NoisePowerOverride);
-            config.IslandMaskStrength = settings.IslandMaskStrength;
+                settings.EffectiveNoisePowerOverride);
+            config.IslandMaskStrength = settings.EffectiveIslandMaskStrength;
             config.IslandMaskScale = settings.IslandMaskScale;
             config.SmallStartIsland = settings.SmallStartIsland;
             config.SmallStartScale = SmallStartScale(session);
             config.SmallStartShape = SmallStartShape(session);
+            config.SmallStartVariant = SmallStartVariant(session);
             config.SmallStartSizeScale = settings.StartIslandSizeScale;
             return config;
         }

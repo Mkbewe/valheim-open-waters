@@ -48,7 +48,7 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Verify release ZIP
+      - name: Verify release ZIPs
         id: package
         if: steps.version.outputs.exists == 'false'
         shell: bash
@@ -56,9 +56,15 @@ jobs:
           VERSION: ${{ steps.version.outputs.value }}
         run: |
           ZIP="release/MkbewePP-OpenWaters-$VERSION.zip"
+          NEXUS_ZIP="release-nexus/OpenWaters-$VERSION-nexus.zip"
 
           if [ ! -f "$ZIP" ]; then
             echo "::error::Missing release ZIP: $ZIP"
+            exit 1
+          fi
+
+          if [ ! -f "$NEXUS_ZIP" ]; then
+            echo "::error::Missing Nexus ZIP: $NEXUS_ZIP"
             exit 1
           fi
 
@@ -73,7 +79,13 @@ jobs:
             }
           '
 
+          if ! unzip -l "$NEXUS_ZIP" | grep -q "BepInEx/plugins/OpenWaters/OpenWaters.dll"; then
+            echo "::error::Nexus ZIP has no BepInEx/plugins/OpenWaters/OpenWaters.dll"
+            exit 1
+          fi
+
           echo "path=$ZIP" >> "$GITHUB_OUTPUT"
+          echo "nexus=$NEXUS_ZIP" >> "$GITHUB_OUTPUT"
 
       - name: Extract release notes
         if: steps.version.outputs.exists == 'false'
@@ -102,6 +114,7 @@ jobs:
         run: |
           gh release create "${{ steps.version.outputs.tag }}" \
             "${{ steps.package.outputs.path }}" \
+            "${{ steps.package.outputs.nexus }}" \
             --target "$GITHUB_SHA" \
             --title "Open Waters ${{ steps.version.outputs.tag }}" \
             --notes-file /tmp/release-notes.md

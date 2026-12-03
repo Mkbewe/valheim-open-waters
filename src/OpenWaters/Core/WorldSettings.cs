@@ -141,10 +141,21 @@ namespace OpenWaters
             IslandAmount == MediumIslands ? MediumLandFraction : 1f;
 
         public float FrequencyScale =>
-            IslandAmount == FewIslands ? FewFrequencyScale : MediumFrequencyScale;
+            IslandAmount == FewIslands ? FewFrequencyScale :
+            IslandAmount == MediumIslands ? MediumFrequencyScale : 1f;
 
         public float DetailDamping =>
-            IslandAmount == FewIslands ? FewDetailDamping : MediumDetailDamping;
+            IslandAmount == FewIslands ? FewDetailDamping :
+            IslandAmount == MediumIslands ? MediumDetailDamping : 1f;
+
+        // Vanilla must stay vanilla outside the start area: the preset noise,
+        // the advanced island mask and the power override apply only to Few
+        // and Medium. The start island itself has its own fixed field.
+        public float EffectiveIslandMaskStrength =>
+            IslandAmount == VanillaIslands ? 0f : IslandMaskStrength;
+
+        public float EffectiveNoisePowerOverride =>
+            IslandAmount == VanillaIslands ? 0f : NoisePowerOverride;
 
         public float MountainCaveMinAltitude => IslandAmount == FewIslands
             ? FewMountainCaveAltitude

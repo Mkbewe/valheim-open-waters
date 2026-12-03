@@ -23,6 +23,10 @@ namespace OpenWaters
         public float SmallStartSizeScale = 1f;
         // Seed-derived structure bias. 0.5 is neutral (the old behaviour).
         public float SmallStartShape = 0.5f;
+        // Independent seed-derived silhouette bias: elongation/orientation,
+        // core strength and land warp. Shape drives the land pattern; variant
+        // drives the footprint, so worlds do not all share one round blueprint.
+        public float SmallStartVariant = 0.5f;
 
         public NoiseFieldConfig Clone()
         {
@@ -32,6 +36,8 @@ namespace OpenWaters
 
     internal static class MathUtil
     {
+        public const float TwoPi = 6.28318530718f;
+
         public static float Clamp01(float value)
         {
             return value < 0f ? 0f : value > 1f ? 1f : value;
@@ -326,9 +332,9 @@ namespace OpenWaters
                 float clearanceRadius = SmallStartClearanceRadius;
                 if (distance < clearanceRadius + SmallIslandFadeWidth)
                 {
-                    // One seed-derived value rotates the noise domain and varies
-                    // the island's structure, so worlds are not all variations
-                    // of the same geometric rosette. 0.5 keeps the old layout.
+                    // Shape drives the land pattern; variant drives the
+                    // footprint (elongation, orientation, core strength, warp).
+                    // 0.5 is the neutral value for both.
                     float shape = _config.SmallStartShape;
                     float angle = (shape - 0.5f) * SmallIslandShapeRotation;
                     float cosA = (float)Math.Cos(angle);
@@ -337,6 +343,24 @@ namespace OpenWaters
                         100000.0 + _config.Offset0;
                     double sy = (double)wx * sinA + (double)wy * cosA +
                         100000.0 + _config.Offset1;
+
+                    // The footprint must not be one circle for every seed.
+                    // Shape drives the land pattern; variant drives the
+                    // silhouette: elongation, orientation, core strength and
+                    // the low-frequency warp of the coastline.
+                    float variant = _config.SmallStartVariant;
+                    float bearing = (float)Math.Atan2(wy, wx);
+                    float elongation = 0.06f + variant * 0.18f;
+                    float lobe = 0.03f + shape * 0.04f;
+                    float orientation = variant * MathUtil.TwoPi;
+                    float footprint = 1f +
+                        elongation * (float)Math.Cos(2.0 * (bearing - orientation)) +
+                        lobe * (float)Math.Cos(
+                            3.0 * (bearing - orientation) + shape * MathUtil.TwoPi);
+                    float outerRadius = islandRadius * footprint;
+                    float maxOuter = islandRadius * (1f + elongation + lobe);
+                    float coreStrength = 0.40f + (1f - variant) * 0.60f;
+                    float warpAmplitude = 100f + variant * 150f;
 
                     // Vanilla builds ONE continuous height field: deep water
                     // far from land, a gentle slope through the waterline, low
@@ -361,16 +385,25 @@ namespace OpenWaters
                     float coastalWeight = SmallStartCoastalWeight(wx, wy);
                     float synthetic = MathUtil.Lerp(
                         SmallIslandShallowWater, waterFloor, coastalWeight);
-                    if (distance < islandRadius)
+                    if (distance < maxOuter)
                     {
                         // Replace the original height field near the centre with
                         // our own field. The land/water mask uses only low
                         // frequencies; fine noise is kept as height texture on
                         // land so it cannot break the coast into tiny islets.
+                        // A slow warp bends bays and promontories without
+                        // introducing the high-frequency islets the old fix
+                        // removed.
+                        float warpX = (_noise.Perlin(
+                            sx * 0.0022 - 11.7, sy * 0.0022 + 5.2) - 0.5f) * warpAmplitude;
+                        float warpY = (_noise.Perlin(
+                            sx * 0.0022 + 19.4, sy * 0.0022 - 8.1) - 0.5f) * warpAmplitude;
+                        double bx = sx + warpX;
+                        double by = sy + warpY;
                         float broad = _noise.Perlin(
-                            sx * 0.004 + 7.7, sy * 0.004 - 3.1);
+                            bx * 0.004 + 7.7, by * 0.004 - 3.1);
                         float detail = _noise.Perlin(
-                            sx * 0.009 - 2.3, sy * 0.009 + 9.1);
+                            bx * 0.009 - 2.3, by * 0.009 + 9.1);
                         float coast = _noise.Perlin(
                             sx * 0.015 + 31.7, sy * 0.015 - 6.4);
                         float fine = _noise.Perlin(
@@ -399,18 +432,17 @@ namespace OpenWaters
                         float coreRadius = SmallIslandCoreRadius *
                             _config.SmallStartScale * islandScale *
                             (0.7f + shape * 0.6f);
-                        float core = 1f - MathUtil.SmoothStep(0f, coreRadius, distance);
+                        float core = coreStrength *
+                            (1f - MathUtil.SmoothStep(0f, coreRadius, distance));
                         float warpedDistance = distance +
                             (edgeWarp - 0.5f) * SmallIslandEdgeWarp *
                             (0.7f + shape * 0.6f);
-                        // End the land mask on distance itself too: the edge
-                        // warp can otherwise leave a step exactly at the island
-                        // radius, which showed up as a round cut in the seabed.
-                        float radial = (1f - MathUtil.SmoothStep(
-                            islandRadius * (0.45f + shape * 0.2f),
-                            islandRadius, warpedDistance)) *
-                            (1f - MathUtil.SmoothStep(
-                                islandRadius - 150f, islandRadius, distance));
+                        // The footprint itself is the seed-derived angular
+                        // radius. A second circular cap would cut every
+                        // elongated or lobed silhouette back into a disc.
+                        float radial = 1f - MathUtil.SmoothStep(
+                            outerRadius * (0.45f + shape * 0.2f),
+                            outerRadius, warpedDistance);
                         // 0 = open water, 1 = solid land. One smooth signal.
                         float landAmount = Math.Max(core, land) * radial;
                         // Single continuous ramp from seabed to ceiling. The
@@ -421,11 +453,19 @@ namespace OpenWaters
                         // Fine noise is only height texture on established
                         // land: it must never decide land vs water.
                         float fineGate = MathUtil.SmoothStep(
-                            SmallIslandWaterline + 0.02f,
-                            SmallIslandWaterline + 0.05f, synthetic);
-                        synthetic += ((coast - 0.5f) * SmallIslandCoastDetail +
+                            SmallIslandWaterline + 0.005f,
+                            SmallIslandWaterline + 0.02f, synthetic);
+                        float texture = ((coast - 0.5f) * SmallIslandCoastDetail +
                             (fine - 0.5f) * SmallIslandCoastFine) * fineGate;
-                        synthetic = Math.Min(synthetic, SmallIslandFloor);
+                        // Texture may not flip the land/water decision: keep
+                        // established land a metre above the waterline.
+                        float textured = synthetic + texture;
+                        if (synthetic > SmallIslandWaterline)
+                        {
+                            textured = Math.Max(
+                                textured, SmallIslandWaterline + 0.005f);
+                        }
+                        synthetic = Math.Min(textured, SmallIslandFloor);
                         // Vanilla-style flattening keeps the island a lowland
                         // and makes the beach just above the water wide.
                         synthetic = SmallIslandLowland(synthetic);

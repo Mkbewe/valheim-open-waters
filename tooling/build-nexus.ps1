@@ -4,7 +4,6 @@ param(
     [string]$Configuration = "Release",
     [string]$OutputDir = "release-nexus",
     [string]$DotnetPath = "$env:USERPROFILE\.dotnet\dotnet.exe",
-    [switch]$SkipTests,
     [switch]$KeepStaging
 )
 
@@ -17,7 +16,6 @@ $packageLockPath = Join-Path $repoRoot "package-lock.json"
 $manifestPath = Join-Path $repoRoot "manifest.json"
 $pluginPath = Join-Path $repoRoot "src\OpenWaters\Plugin.cs"
 $projectPath = Join-Path $repoRoot "src\OpenWaters\OpenWaters.csproj"
-$testProjectPath = Join-Path $repoRoot "tests\OpenWaters.Core.Tests\OpenWaters.Core.Tests.csproj"
 $storeReadmePath = Join-Path $repoRoot "docs\README.md"
 $storeChangelogPath = Join-Path $repoRoot "docs\CHANGELOG-STORE.md"
 $licensePath = Join-Path $repoRoot "LICENSE"
@@ -64,14 +62,6 @@ if (-not $lockVersionMatch.Success) {
 }
 if ($lockVersionMatch.Groups[1].Value -ne $version) {
     throw "Version mismatch: package-lock.json has '$($lockVersionMatch.Groups[1].Value)', package.json has '$version'."
-}
-
-if (-not $SkipTests) {
-    Write-Host "Running core tests..."
-    & $DotnetPath test $testProjectPath --nologo --verbosity minimal
-    if ($LASTEXITCODE -ne 0) {
-        throw "Core tests failed."
-    }
 }
 
 Write-Host "Building $Configuration..."

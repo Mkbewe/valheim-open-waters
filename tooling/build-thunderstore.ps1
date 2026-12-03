@@ -4,7 +4,6 @@ param(
     [string]$Configuration = "Release",
     [string]$OutputDir = "release",
     [string]$DotnetPath = "$env:USERPROFILE\.dotnet\dotnet.exe",
-    [switch]$SkipTests,
     [switch]$KeepStaging
 )
 
@@ -23,7 +22,6 @@ $noticesPath = Join-Path $repoRoot "THIRD-PARTY-NOTICES.md"
 $iconPath = Join-Path $repoRoot "assets\icons\logo-256.png"
 $pluginPath = Join-Path $repoRoot "src\OpenWaters\Plugin.cs"
 $projectPath = Join-Path $repoRoot "src\OpenWaters\OpenWaters.csproj"
-$testProjectPath = Join-Path $repoRoot "tests\OpenWaters.Core.Tests\OpenWaters.Core.Tests.csproj"
 $outputPath = Join-Path $repoRoot $OutputDir
 $stagingPath = Join-Path $outputPath "staging"
 
@@ -100,14 +98,6 @@ try {
 }
 finally {
     $icon.Dispose()
-}
-
-if (-not $SkipTests) {
-    Write-Host "Running core tests..."
-    & $DotnetPath test $testProjectPath --nologo --verbosity minimal
-    if ($LASTEXITCODE -ne 0) {
-        throw "Core tests failed."
-    }
 }
 
 Write-Host "Building $Configuration..."

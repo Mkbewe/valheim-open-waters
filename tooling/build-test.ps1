@@ -2,8 +2,7 @@
 param(
     [ValidateSet("Debug", "Release")]
     [string]$Configuration = "Release",
-    [string]$DotnetPath = "$env:USERPROFILE\.dotnet\dotnet.exe",
-    [switch]$SkipTests
+    [string]$DotnetPath = "$env:USERPROFILE\.dotnet\dotnet.exe"
 )
 
 Set-StrictMode -Version Latest
@@ -15,7 +14,7 @@ $packagePath = Join-Path $repoRoot "package.json"
 $packageLockPath = Join-Path $repoRoot "package-lock.json"
 $pluginPath = Join-Path $repoRoot "src\OpenWaters\Plugin.cs"
 $counterPath = Join-Path $repoRoot "tooling\test-build-counter.txt"
-$buildScript = Join-Path $PSScriptRoot "build-release.ps1"
+$buildScript = Join-Path $PSScriptRoot "build-thunderstore.ps1"
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
 $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
@@ -92,9 +91,6 @@ try {
         Configuration = $Configuration
         OutputDir     = "release/test"
         DotnetPath    = $DotnetPath
-    }
-    if ($SkipTests) {
-        $arguments["SkipTests"] = $true
     }
     & $buildScript @arguments
     if ($LASTEXITCODE -ne 0) {

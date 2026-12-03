@@ -18,7 +18,7 @@ Valheim 1.0.x mod for BepInEx that increases open ocean and reduces the number o
 - Target: `netstandard2.1`
 - Game: Valheim 1.0.x, BepInEx 5.4.x
 - License: MIT
-- Distribution: early alpha; published on Thunderstore
+- Distribution: early alpha; published on Thunderstore and Nexus Mods.
 
 ## Features
 
@@ -27,13 +27,13 @@ Valheim 1.0.x mod for BepInEx that increases open ocean and reduces the number o
 - Island presets: `Few`, `Medium`, `Vanilla` (default).
 - Few and Medium re-implement the vanilla noise stack and reduce land with a noise-power transform. The reduction fades out above the mountain band, so high terrain stays close to its vanilla height; Few removes more land than Medium.
 - A slow island mask varies land density between regions, so some areas form large islands and others small islets. The noise-power reduction is blended back toward the original height above the mountain band, preserving high terrain and keeping mountain slopes natural.
-- `Vanilla` changes nothing unless `Remove mountains`, `Max biomes` or `Small island` is set.
+- `Vanilla` changes nothing unless `Remove mountains`, `Max biomes` or `Small island` is set. With `Small island`, only the start area is replaced; the rest of the world keeps vanilla terrain and biomes.
 - With `Few` and `Medium`, mountain locations are easier to place: the mod lowers altitude requirements for the Dragonqueen altar, frost caves, Hildir's cave and mountain runestones, and sets frost-cave spacing. The generator log lists placed counts and warns when an audited location type falls below its minimum.
 
 ### Starting island
 
 - The starting island is detected from a height sample near the world centre. The mod places the spawn temple on that island before vanilla generates other locations, so the options below apply where the player actually starts.
-- `Small island` (default off): start on a small, low island or a handful of islets instead of a big landmass, so you'll be sailing early for resources. Expect sandy beaches, occasional cliffs and a few ravines, shallow bays you can sail into, and open sea beyond — with a different island in every world. `StartIslandSizeScale` in the config makes it bigger or smaller (`1.0` default, `0.5` halves it, `2.0` doubles it). The starting region is Meadows regardless of `Max biomes`; land beyond it keeps its own biomes.
+- `Small island` (default off): start on a small, low island or a handful of islets instead of a big landmass, so you'll be sailing early for resources. Expect sandy beaches, occasional cliffs and a few ravines, shallow bays you can sail into, and open sea beyond — with a different island in every world. `StartIslandSizeScale` in the config controls how much of the seed-shaped outline becomes land (`1.0` default; lower values leave more water and a thinner core, higher values fill the outline). The starting region is Meadows regardless of `Max biomes`; land beyond it keeps its vanilla terrain and biomes.
 - `Remove mountains` (default off): suppresses high peaks on the starting island; also active with Vanilla.
 - `Max biomes` (default `Vanilla`): `1` turns the counted starting-island biomes into Meadows; `2` keeps native Meadows/BlackForest, keeps a safe spawn area and maps other counted biomes to Meadows/BlackForest. Mountains do not count toward the limit.
 
@@ -70,6 +70,8 @@ Install **Open Waters** from [Thunderstore](https://thunderstore.io/c/valheim/p/
 2. Copy `OpenWaters.dll` to `<VALHEIM_DIR>/BepInEx/plugins/OpenWaters/`.
 3. Set the Open Waters options on the New World screen.
 
+Install from Nexus Mods with Vortex, or extract `OpenWaters-<version>-nexus.zip` into `<VALHEIM_DIR>` so `BepInEx/plugins/OpenWaters/OpenWaters.dll` is preserved.
+
 ## Build
 
 The SDK is under `~/.dotnet`; the game directory is set in `Directory.Build.props` (override with `-p:ValheimDir=...`). A successful build copies the DLL to `BepInEx/plugins/OpenWaters/`:
@@ -88,7 +90,17 @@ npm run build
 
 The Thunderstore package uses `docs/README.md` as its page. The repository `README.md` is for GitHub. The changelog shipped in the package comes from `docs/CHANGELOG-STORE.md`, which is written by hand in player-facing language; the generated `CHANGELOG.md` stays in the repository for GitHub Release notes. Add a section for the next version and commit it before running the release; the release script refuses to start without it.
 
-The script validates the version in `manifest.json`, `package.json`, `package-lock.json` and `Plugin.cs`, checks the 256x256 icon, runs the core tests, builds `Release`, and writes `release/MkbewePP-OpenWaters-<version>.zip`. The package contains the DLL, manifest, icon, README, changelog and license files. It deliberately excludes `valheim.openwaters.cfg` and `OpenWaters.worldSettings`.
+The script validates the version in `manifest.json`, `package.json`, `package-lock.json` and `Plugin.cs`, checks the 256x256 icon, builds `Release`, and writes `release/MkbewePP-OpenWaters-<version>.zip`. The package contains the DLL, manifest, icon, README, changelog and license files. It deliberately excludes `valheim.openwaters.cfg` and `OpenWaters.worldSettings`.
+
+The build scripts only build and package. Run the core tests separately:
+
+```powershell
+& "$env:USERPROFILE\.dotnet\dotnet.exe" test tests/OpenWaters.Core.Tests/OpenWaters.Core.Tests.csproj --nologo
+```
+
+`npm run release` runs these tests first, before it creates the release branch.
+
+To build only the Nexus/Vortex ZIP, run `npm run build:nexus`; the output is `release-nexus/OpenWaters-<version>-nexus.zip`.
 
 For repeatable test packages use:
 
@@ -102,7 +114,7 @@ The package is written to `release/test/MkbewePP-OpenWaters-<version>.zip`, then
 
 ## Releases
 
-Release changelog, versions and the release ZIP are built locally. Preview the next release:
+Release changelog, versions and both release ZIPs are built locally. Preview the next release:
 
 ```powershell
 npm run release:dry
@@ -117,9 +129,9 @@ npm run release
 # npm run release:major
 ```
 
-The script requires a clean `main`, creates `release/v<version>`, updates `package.json`, `package-lock.json`, `manifest.json`, `CHANGELOG.md`, `Plugin.cs` and README, builds `release/MkbewePP-OpenWaters-<version>.zip`, and creates one release commit. It does not tag or push.
+The script requires a clean `main`, runs the core tests, creates `release/v<version>`, updates `package.json`, `package-lock.json`, `manifest.json`, `CHANGELOG.md`, `Plugin.cs` and README, builds the Thunderstore ZIP (`release/MkbewePP-OpenWaters-<version>.zip`) and the Nexus/Vortex ZIP (`release-nexus/OpenWaters-<version>-nexus.zip`), and creates one release commit. Both ZIPs are committed. It does not tag or push.
 
-Push the release branch and merge the PR. After merge, run the `Publish Release` workflow manually from GitHub Actions; type `release` in the `confirm` input to continue. It creates the Git tag and GitHub Release, attaches the ZIP and publishes the same ZIP to Thunderstore. CI does not build the mod. Thunderstore publishing requires the `TCLI_AUTH_TOKEN` repository secret.
+Push the release branch and merge the PR. After merge, run the `Publish Release` workflow manually from GitHub Actions; type `release` in the `confirm` input to continue. It creates the Git tag and GitHub Release, attaches both ZIPs, and publishes the Thunderstore ZIP to Thunderstore. CI does not build the mod or upload the Nexus package to Nexus Mods; upload `release-nexus/OpenWaters-<version>-nexus.zip` to the Nexus page manually. Thunderstore publishing requires the `TCLI_AUTH_TOKEN` repository secret.
 
 If there is no previous `v*` tag, the first changelog includes the full history; create a baseline `v0.1.0` tag first. Do not edit `CHANGELOG.md` manually for new releases.
 
@@ -153,13 +165,22 @@ If there is no previous `v*` tag, the first changelog includes the full history;
 | 4 Medium | `HildirCaveMinAltitude` | `150` |
 | 4 Medium | `MountainRunestoneMinAltitude` | `90` |
 
-`LandFraction` is relative to vanilla land for the same seed, not a percentage of the world. `NoisePowerOverride`, `IslandMaskStrength` and `IslandMaskScale` in `[2 Generation]` are advanced terrain tuning: `NoisePowerOverride` replaces the derived noise-power exponent (`0` derives it from `LandFraction`; values between 0 and 1 are treated as 0), `IslandMaskStrength` controls how strongly the slow mask varies land density between regions, and `IslandMaskScale` controls the size of those regions (lower values make larger regions). They are used by Few and Medium; Vanilla ignores them, except when the `Small island` option is enabled — then Vanilla uses the global noise path and these keys can affect Vanilla worlds too. `StartIslandSizeScale` is also in `[2 Generation]`, but it only matters when `Small island` is enabled. Older `LandReductionMode`, `PeakProtection` and mountain-compression keys are no longer used and can be removed from the config file.
+`LandFraction` is relative to vanilla land for the same seed, not a percentage of the world. Lower values mean less land; lower `FrequencyScale` means larger islands.
+
+- `NoisePowerOverride`: `0` = automatic; higher values remove more land.
+- `IslandMaskStrength`: regional land-density variation.
+- `IslandMaskScale`: region size; lower values make larger regions.
+- `StartIslandSizeScale`: how much of the seed-shaped start-island outline becomes land (`1.0` default; lower values leave more water and a thinner core, higher values fill the outline). Only used with `Small island`.
+
+`NoisePowerOverride`, `IslandMaskStrength` and `IslandMaskScale` only affect Few and Medium. Vanilla ignores them, even with `Small island`: only the start area changes, the rest stays vanilla.
+
+`LandReductionMode`, `PeakProtection` and mountain-compression keys are no longer used.
 
 ## Development
 
 Commit messages follow Conventional Commits (lowercase type/scope/subject, max 72 characters); Husky `commit-msg` enforces it. Run `npm install` once after cloning. Pull request titles are checked by `.github/workflows/pr-title-check.yml`.
 
-Remaining work is tracked on the [Open Waters Board](https://github.com/users/Mkbewe/projects/6).
+Remaining work is tracked on the [Open Waters Board](https://github.com/users/Mkbewe/projects/6). Internal design notes and future plans live in [`design/`](design/).
 
 ## License
 

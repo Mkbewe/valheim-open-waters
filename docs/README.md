@@ -84,6 +84,10 @@ Previews are generated from the current seed and settings; the header reports th
 2. Install **Open Waters** from Thunderstore or r2modman.
 3. Start the game through **Start modded**.
 
+### Nexus Mods / Vortex
+
+Install **Open Waters** from Nexus Mods with Vortex, or extract the Nexus/Vortex ZIP into `<VALHEIM_DIR>` so `BepInEx/plugins/OpenWaters/OpenWaters.dll` is preserved.
+
 ### Manual installation
 
 1. Install BepInExPack Valheim.
@@ -138,11 +142,18 @@ BepInEx/config/valheim.openwaters.cfg
 | 4 Medium | `HildirCaveMinAltitude` | `150` |
 | 4 Medium | `MountainRunestoneMinAltitude` | `90` |
 
-`LandFraction` is relative to vanilla land for the same seed, not a percentage of the world. Lower `FrequencyScale` creates larger islands; the other keys fine-tune land shape and density. `NoisePowerOverride` (`0` derives the exponent, higher values remove more land), `IslandMaskStrength` (regional land-density variation) and `IslandMaskScale` (size of those regions) in `[2 Generation]` are advanced terrain tuning for Few and Medium. Vanilla ignores them, except when the `Small island` option is enabled — then Vanilla uses the global noise path and these keys can affect Vanilla worlds too. `StartIslandSizeScale` is also in `[2 Generation]`, but it only changes the generated island and has no effect while `Small island` is off.
+`LandFraction` is relative to vanilla land for the same seed, not a percentage of the world. Lower values mean less land; lower `FrequencyScale` means larger islands.
+
+- `NoisePowerOverride`: `0` = automatic; higher values remove more land.
+- `IslandMaskStrength`: regional land-density variation.
+- `IslandMaskScale`: region size; lower values make larger regions.
+- `StartIslandSizeScale`: how much of the seed-shaped start-island outline becomes land (`1.0` default; lower values leave more water and a thinner core, higher values fill the outline). Only used with `Small island`.
+
+`NoisePowerOverride`, `IslandMaskStrength` and `IslandMaskScale` only affect Few and Medium. Vanilla ignores them, even with `Small island`: only the start area changes, the rest stays vanilla.
 
 The `[3 Few]` and `[4 Medium]` sections also tune mountain-location placement. These settings apply only to Few and Medium; Vanilla ignores them, but starting-island options still apply. Older `LandReductionMode`, `PeakProtection` and mountain-compression settings are no longer used.
 
-The `Small island` option starts you on a small, low island or a few islets instead of a large landmass, with the spawn temple placed there. You'll be sailing early for resources. Expect sandy beaches, occasional cliffs and a few ravines, shallow bays you can sail into, and open sea beyond — and a different island in every world. `StartIslandSizeScale` makes it bigger or smaller (`1.0` default, `0.5` halves it, `2.0` doubles it). The starting region is Meadows regardless of `Max biomes`; land beyond it keeps its own biomes.
+The `Small island` option starts you on a small, low island or a few islets instead of a large landmass, with the spawn temple placed there. You'll be sailing early for resources. Expect sandy beaches, occasional cliffs and a few ravines, shallow bays you can sail into, and open sea beyond — and a different island in every world. `StartIslandSizeScale` controls how much of the seed-shaped outline becomes land (`1.0` default; lower values leave more water and a thinner core, higher values fill the outline). The starting region is Meadows regardless of `Max biomes`; land beyond it keeps its vanilla terrain and biomes.
 
 `DebugSelfTest` is a diagnostic switch; leave it off for normal play. `LocalSidecarFallback` lets a client use a manually copied settings file when the host does not provide compatible settings; leave it off for normal play.
 
@@ -181,6 +192,7 @@ No compatibility is guaranteed. Avoid combining it with other mods that replace 
 - **Settings-file matching uses the world UID.** When joining a hosted world the client uses the settings received from the host. If those settings are unavailable, a manually copied settings file is matched by the world UID when `LocalSidecarFallback` is enabled. There is no seed fallback.
 - **Worlds from older Open Waters versions are not compatible.** The settings file format and generator version must match this build; otherwise the world is blocked with a message. Back up old saves and create a new world.
 - **Preview generation can briefly freeze the game.**
+- **The preview samples the height field, not the generated world.** It uses the same seed and settings, but it does not run the game's river carving, so rivers and some terrain details can differ from the world you create.
 - **Starting-island detection is still heuristic**, especially on Vanilla worlds with many islands close together. The biome limit covers the detected island, its coastal water and nearby small islets, but stops at other large islands. Small pieces cut off by rivers are now absorbed when they touch the detected island; larger or more distant pieces can still be left out. `Remove mountains` can shift rivers and change the island's final shape.
 - **Spawn alignment is best-effort.** If no valid spot for the spawn temple is found on the detected island, vanilla placement is kept and the starting-island options can affect a different island. Check `[Gen] StartTemple injection` in `BepInEx/LogOutput.log`.
 - **Fewer and Medium worlds can reduce available resources.** Because land area is reduced relative to vanilla, the number of resource locations is also lower. On some seeds a location type can fail to generate entirely. This affects crypts, caves, runestones and other resource sites, not just scenery.

@@ -1,5 +1,92 @@
 # Changelog
 
+## [0.3.0](https://github.com/Mkbewe/valheim-open-waters/compare/v0.2.1...v0.3.0) (2026-12-03)
+
+### Features
+
+* **44:** add small starting island option ([#86](https://github.com/Mkbewe/valheim-open-waters/issues/86)) ([ca55c78](https://github.com/Mkbewe/valheim-open-waters/commit/ca55c78d2e7fe2f3adf288b96a8f39441ac16850))
+
+  - Add a Small starting island toggle next to Remove mountains.
+  - Add StartIslandSizeScale config (0.5-2.0, default 1.0) to scale the island.
+  - Replace the height field near the centre with a small island or cluster within about 1000 m.
+  - Place StartTemple on the generated island before vanilla generates locations.
+  - Force the start region to Meadows so the spawn always has a valid biome.
+  - Store the option and size scale in the sidecar and preview cache key.
+  - Make Vanilla use the global noise path when the option is on.
+  - Document that advanced Generation keys can affect Vanilla with this option on.
+  - Add tests for island height, size scale bounds and the forced Meadows rule.
+* **49:** align spawn with starting island ([#83](https://github.com/Mkbewe/valheim-open-waters/issues/83)) ([790a199](https://github.com/Mkbewe/valheim-open-waters/commit/790a199a631d24d5a11d8ab5384a0d9f4c2bcb81))
+
+  - Place the spawn temple on the selected island before vanilla generates locations.
+  - Apply starting-island biome and height options where the player actually spawns.
+  - Validate temple candidates with biome, altitude, slope, forest and zone rules.
+  - Verify the spawn point deterministically for the host and every client.
+  - Log location-generation RNG state and spawn alignment for debugging.
+  - Keep existing worlds and their spawn points unchanged.
+* **61:** rework land reduction and world compatibility ([#81](https://github.com/Mkbewe/valheim-open-waters/issues/81)) ([8c04f88](https://github.com/Mkbewe/valheim-open-waters/commit/8c04f8870d92266799627a032ec486589043f754))
+
+  - Few now keeps about 35% of vanilla land and Medium about 50%, tuned per preset.
+  - Mountain ranges widen as land reduction fades out above the mountain band.
+  - Frost caves, Hildir's cave, Dragonqueen altar and runestones need lower altitude.
+  - The log lists generated locations and warns when an audited type is below its minimum.
+  - Old or damaged world settings now show a clear error instead of silently going vanilla.
+  - Compatible settings win when several files share a UID; migrate saves only after validation.
+* **preview:** show land share beside island count ([#82](https://github.com/Mkbewe/valheim-open-waters/issues/82)) ([5964172](https://github.com/Mkbewe/valheim-open-waters/commit/5964172c1f5f23b3009029efafbb029c1c33cb76))
+
+  * feat(preview): show land share beside island count
+
+  - Show world land coverage and the share relative to vanilla in the preview title
+  - Log the vanilla-relative land share for preview generation
+
+  * fix(preview): display land percentages correctly
+
+  - Show land coverage and the vanilla-relative share as percentages in the preview title.
+
+### Bug Fixes
+
+* **48:** stop coastal biome leaks ([#84](https://github.com/Mkbewe/valheim-open-waters/issues/84)) ([c633799](https://github.com/Mkbewe/valheim-open-waters/commit/c633799bf92cf4bfa2c17570486dd225b9659aa0))
+
+  - Extend the starting-island biome region to shallow water and nearby small islets.
+  - Keep nearby large islands excluded so biome limits do not spread across the world.
+  - Override mountain and northern biomes inside the region while leaving ocean unchanged.
+  - Log region size and radius so a seed can be verified from the generator log.
+* **start-island:** gentle shores, fewer offshore waves, no visible ring ([#88](https://github.com/Mkbewe/valheim-open-waters/issues/88)) ([47c8826](https://github.com/Mkbewe/valheim-open-waters/commit/47c8826a03d23f719f9eeee0f6eeb72b22fccc36))
+
+  - Gentle beaches replace the steep cliffs that ran along most shores.
+  - Bays and coastal water stay shallow Meadows water, with wave lines on the map near the shore.
+  - Waves fade out offshore instead of covering the whole area around the island.
+  - The island blends into the open sea with no visible ring or cut in the seabed.
+  - No scatter of tiny islets, and each world gets a different coastline.
+  - The island stays low, with a few ravines and occasional cliffs.
+  - The README and Thunderstore page now describe the current island.
+* vary the island and keep the world vanilla ([#89](https://github.com/Mkbewe/valheim-open-waters/issues/89)) ([f0feb1b](https://github.com/Mkbewe/valheim-open-waters/commit/f0feb1b6b10f415c0e406326c5e5fc6e28308040))
+
+  - Starting islands now vary by seed: compact, elongated or archipelagic
+    shapes with different orientations and bays.
+  - `Vanilla` with `Small island` replaces only the start area; terrain and
+    biomes beyond it stay vanilla.
+  - Beach detail stays on the beach without turning the coast into a scatter
+    of tiny islets.
+  - `StartIslandSizeScale` now describes land coverage inside the seed-shaped
+    outline instead of a linear size multiplier.
+  - The release script runs the core tests first, then builds both
+    Thunderstore and Nexus packages.
+  - The GitHub Release carries both ZIPs; the release workflow publishes
+    Thunderstore, while the Nexus ZIP is uploaded manually.
+  - Docs cover the Nexus install, the island variants and the preview's
+    terrain differences.
+
+### Documentation
+
+* **85:** refresh README and Thunderstore screenshots ([#87](https://github.com/Mkbewe/valheim-open-waters/issues/87)) ([203f1b0](https://github.com/Mkbewe/valheim-open-waters/commit/203f1b0b6a31444ca3859eedd51d25f8c4c08acb))
+
+  - replace stale New World, preview and generated-world screenshots
+  - keep README and the Thunderstore page as the only player-facing docs
+  - remove the duplicate user guide and stale image links
+  - group settings into numbered config sections and keep Small island in the panel
+  - stop release tooling from updating the removed guide
+  - code refactor
+
 ## [0.2.1](https://github.com/Mkbewe/valheim-open-waters/compare/v0.2.0...v0.2.1) (2026-11-27)
 
 ### Features

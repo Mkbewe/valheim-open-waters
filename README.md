@@ -12,7 +12,7 @@ Valheim 1.0.x mod for BepInEx that increases open ocean and reduces the number o
 
 ## Facts
 
-- Version: `0.2.1`
+- Version: `0.3.0`
 - Plugin GUID: `valheim.openwaters`
 - Assembly / namespace: `OpenWaters`
 - Target: `netstandard2.1`

@@ -11,6 +11,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot "zip-package.ps1")
 $packagePath = Join-Path $repoRoot "package.json"
 $packageLockPath = Join-Path $repoRoot "package-lock.json"
 $manifestPath = Join-Path $repoRoot "manifest.json"
@@ -99,7 +100,7 @@ if (Test-Path -LiteralPath $zipPath) {
     Remove-Item -LiteralPath $zipPath -Force
 }
 
-Compress-Archive -Path (Join-Path $stagingPath "*") -DestinationPath $zipPath -CompressionLevel Optimal
+New-ZipPackage -SourceDirectory $stagingPath -DestinationPath $zipPath
 if (-not $KeepStaging) {
     Remove-Item -LiteralPath $stagingPath -Recurse -Force
 }

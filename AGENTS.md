@@ -3,6 +3,7 @@
 ## Git operations
 
 - Never run `git commit`, `git commit --amend`, `git rebase`, `git reset` that moves HEAD, `git push`, or any other command that creates or rewrites history unless the user explicitly requests that exact action in the current message.
+- A request for a commit message ("daj commita", "chcę commita", "give me a commit") means provide the message only. It is not permission to run `git commit`. Run `git commit` only when the user explicitly tells you to execute that exact command in the current message.
 - Do not stage, unstage, or otherwise modify the index unless the user explicitly asks.
 - Permission for one git action never extends to another action, another file, or a later step; ask again every time.
 - If a git command fails, report the error and stop. Do not retry with different flags, `--no-verify`, `--force`, or a rewritten command.

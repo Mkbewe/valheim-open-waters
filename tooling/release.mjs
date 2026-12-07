@@ -22,10 +22,12 @@ const packageLockPath = path.join(repoRoot, 'package-lock.json');
 const manifestPath = path.join(repoRoot, 'manifest.json');
 const pluginPath = path.join(repoRoot, 'src', 'OpenWaters', 'Plugin.cs');
 const readmePath = path.join(repoRoot, 'README.md');
-const storeChangelogPath = path.join(repoRoot, 'docs', 'CHANGELOG-STORE.md');
+const storeChangelogPath = path.join(repoRoot, 'docs', 'thunderstore', 'CHANGELOG.md');
 const releaseItPath = path.join(repoRoot, 'node_modules', 'release-it', 'bin', 'release-it.js');
 const buildScriptPath = path.join(repoRoot, 'tooling', 'build-thunderstore.ps1');
 const buildNexusScriptPath = path.join(repoRoot, 'tooling', 'build-nexus.ps1');
+const nexusDocsPath = path.join(repoRoot, 'tooling', 'docs-nexus.mjs');
+const thunderstoreDocsPath = path.join(repoRoot, 'tooling', 'docs-thunderstore.mjs');
 const testProjectPath = path.join(repoRoot, 'tests', 'OpenWaters.Core.Tests', 'OpenWaters.Core.Tests.csproj');
 const dotnetPath = process.env.USERPROFILE
   ? path.join(process.env.USERPROFILE, '.dotnet', 'dotnet.exe')
@@ -63,14 +65,14 @@ function powershellScriptArgs(scriptPath, extra = []) {
 
 function assertStoreChangelog(version) {
   if (!existsSync(storeChangelogPath)) {
-    fail('docs/CHANGELOG-STORE.md not found.');
+    fail('docs/thunderstore/CHANGELOG.md not found.');
   }
 
   const text = readFileSync(storeChangelogPath, 'utf8');
   const escapedVersion = version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   if (!new RegExp(`^##\\s+${escapedVersion}(?:\\s|$)`, 'm').test(text)) {
     fail(
-      `docs/CHANGELOG-STORE.md has no section for ${version}. ` +
+      `docs/thunderstore/CHANGELOG.md has no section for ${version}. ` +
         'Add a player-facing entry and commit it before releasing.'
     );
   }
@@ -224,6 +226,14 @@ try {
 
 syncVersions(nextVersion);
 
+console.log('Validating platform docs...');
+try {
+  run(process.execPath, [nexusDocsPath, '--check']);
+  run(process.execPath, [thunderstoreDocsPath, '--check']);
+} catch {
+  fail(`Platform docs validation failed. Branch ${releaseBranch} was left in place for inspection.`);
+}
+
 const powershell = process.platform === 'win32' ? 'powershell' : 'pwsh';
 const powershellArgs = powershellScriptArgs(
   buildScriptPath, ['-OutputDir', 'release']);
@@ -258,7 +268,7 @@ const files = [
   'CHANGELOG.md',
   'src/OpenWaters/Plugin.cs',
   'README.md',
-  'docs/CHANGELOG-STORE.md',
+  'docs/thunderstore/CHANGELOG.md',
   path.relative(repoRoot, packageZip).replaceAll('\\', '/'),
   path.relative(repoRoot, nexusZip).replaceAll('\\', '/'),
 ].filter((file) => existsSync(path.join(repoRoot, file)));

@@ -2,7 +2,7 @@
   "name": "OpenWaters",
   "version_number": "0.3.0",
   "website_url": "https://github.com/Mkbewe/valheim-open-waters",
-  "description": "More open ocean, fewer islands for Valheim, with a new-world preview and starting-island controls. Early-alpha world generation mod for hosted worlds.",
+  "description": "More open ocean, fewer islands for Valheim, with a new-world preview and starting-island controls. Alpha world generation mod for hosted worlds.",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2360"
   ]

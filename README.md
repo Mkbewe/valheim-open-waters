@@ -199,7 +199,7 @@ Platform docs are generated or validated from the curated sources:
 
 ## Development
 
-Commit messages follow Conventional Commits (lowercase type/scope/subject, max 72 characters); Husky `commit-msg` enforces it. Run `npm install` once after cloning. Pull request titles are checked by `.github/workflows/pr-title-check.yml`.
+Commit messages follow Conventional Commits: lowercase type/scope, subject starts lowercase, header max 72 characters, body bullets max 100 characters. Husky `commit-msg` enforces it. Run `npm install` once after cloning. Pull request titles are checked by `.github/workflows/pr-title-check.yml`.
 
 Remaining work is tracked on the [Open Waters Board](https://github.com/users/Mkbewe/projects/6). Internal design notes and future plans live in [`design/`](design/).
 

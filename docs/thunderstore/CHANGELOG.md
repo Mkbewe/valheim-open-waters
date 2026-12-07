@@ -2,7 +2,7 @@
 
 Historical entries describe the build at the time. Current behavior is documented in the README.
 
-## 0.3.0
+## 0.3.0 (2026-12-03)
 
 ### Breaking changes
 
@@ -52,7 +52,7 @@ Historical entries describe the build at the time. Current behavior is documente
 - Joining a hosted world now finds the matching settings by seed when the world name is not available.
 - Mountains no longer count toward the starting-island biome limit.
 
-## 0.1.0
+## 0.1.0 (2026-11-19)
 
 - First alpha release.
 - Few and Medium island presets with configurable terrain tuning.

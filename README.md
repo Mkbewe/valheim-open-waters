@@ -4,9 +4,9 @@
 
 # Open Waters
 
-Valheim 1.0.x mod for BepInEx that increases open ocean and reduces the number of islands by changing how the world's terrain is generated.
+Valheim 1.0.x mod for BepInEx that adds more water, increases open ocean and reduces the number of islands by changing how the world's terrain is generated.
 
-> **Early alpha:** hosted worlds are supported; the host and every client need the same mod version when the host uses custom settings. Dedicated-server support is still planned, and settings or world compatibility may change between builds.
+> **Alpha:** hosted worlds are supported; the host and every client need the same mod version when the host uses custom settings. Dedicated-server support is still planned, and settings or world compatibility may change between builds.
 
 [![Release downloads](https://img.shields.io/github/downloads/Mkbewe/valheim-open-waters/total?style=flat-square&label=release%20downloads)](https://github.com/Mkbewe/valheim-open-waters/releases)
 
@@ -18,7 +18,7 @@ Valheim 1.0.x mod for BepInEx that increases open ocean and reduces the number o
 - Target: `netstandard2.1`
 - Game: Valheim 1.0.x, BepInEx 5.4.x
 - License: MIT
-- Distribution: early alpha; published on Thunderstore and Nexus Mods.
+- Distribution: alpha; published on [Thunderstore](https://thunderstore.io/c/valheim/p/MkbewePP/OpenWaters/) and [Nexus Mods](https://www.nexusmods.com/valheim/mods/5104).
 
 ## Features
 
@@ -64,13 +64,15 @@ Valheim 1.0.x mod for BepInEx that increases open ocean and reduces the number o
 
 ## Install
 
-Install **Open Waters** from [Thunderstore](https://thunderstore.io/c/valheim/p/MkbewePP/OpenWaters/) or r2modman. For a manual install:
+Install **Open Waters** from [Thunderstore](https://thunderstore.io/c/valheim/p/MkbewePP/OpenWaters/) or [Nexus Mods](https://www.nexusmods.com/valheim/mods/5104), or with r2modman/Vortex. For a manual install:
 
 1. Install BepInExPack Valheim.
 2. Copy `OpenWaters.dll` to `<VALHEIM_DIR>/BepInEx/plugins/OpenWaters/`.
 3. Set the Open Waters options on the New World screen.
 
-Install from Nexus Mods with Vortex, or extract `OpenWaters-<version>-nexus.zip` into `<VALHEIM_DIR>` so `BepInEx/plugins/OpenWaters/OpenWaters.dll` is preserved.
+For Nexus/Vortex, install from the [Nexus page](https://www.nexusmods.com/valheim/mods/5104) or extract `OpenWaters-<version>-nexus.zip` into `<VALHEIM_DIR>` so `BepInEx/plugins/OpenWaters/OpenWaters.dll` is preserved.
+
+Feedback and discussion: [Nexus posts](https://www.nexusmods.com/valheim/mods/5104?tab=posts) or [GitHub issues](https://github.com/Mkbewe/valheim-open-waters/issues).
 
 ## Build
 
@@ -85,10 +87,19 @@ Use `-p:SkipPluginCopy=true` when the game is running and the DLL is locked.
 To build a release package locally:
 
 ```powershell
-npm run build
+npm run build:thunderstore
+npm run build:nexus
 ```
 
-The Thunderstore package uses `docs/README.md` as its page. The repository `README.md` is for GitHub. The changelog shipped in the package comes from `docs/CHANGELOG-STORE.md`, which is written by hand in player-facing language; the generated `CHANGELOG.md` stays in the repository for GitHub Release notes. Add a section for the next version and commit it before running the release; the release script refuses to start without it.
+`npm run build` is an alias for `build:thunderstore`.
+
+Docs layout:
+
+- `docs/nexus/` - Nexus description and generated changelog
+- `docs/thunderstore/` - Thunderstore page and curated changelog
+- `docs/images/` - shared screenshots
+
+The Thunderstore package uses `docs/thunderstore/README.md` as its page. The repository `README.md` is for GitHub. The changelog shipped in the package comes from `docs/thunderstore/CHANGELOG.md`, which is written by hand in player-facing language; the generated `CHANGELOG.md` stays in the repository for GitHub Release notes. Add a section for the next version and commit it before running the release; the release script refuses to start without it.
 
 The script validates the version in `manifest.json`, `package.json`, `package-lock.json` and `Plugin.cs`, checks the 256x256 icon, builds `Release`, and writes `release/MkbewePP-OpenWaters-<version>.zip`. The package contains the DLL, manifest, icon, README, changelog and license files. It deliberately excludes `valheim.openwaters.cfg` and `OpenWaters.worldSettings`.
 
@@ -135,6 +146,16 @@ Push the release branch and merge the PR. After merge, run the `Publish Release`
 
 If there is no previous `v*` tag, the first changelog includes the full history; create a baseline `v0.1.0` tag first. Do not edit `CHANGELOG.md` manually for new releases.
 
+Platform docs are generated or validated from the curated sources:
+
+- The player-facing `docs/thunderstore/CHANGELOG.md` is the source of truth for both stores. Add a `## <version> (YYYY-MM-DD)` section before releasing.
+- `npm run docs:nexus` reformats that section into `docs/nexus/CHANGELOG.txt` and validates `docs/nexus/DESCRIPTION.bbcode`. It never reads the technical `CHANGELOG.md`.
+- `npm run docs:nexus:check` verifies the generated changelog is up to date without writing it.
+- `npm run docs:thunderstore` validates `docs/thunderstore/README.md` and `docs/thunderstore/CHANGELOG.md` (version section, links and images).
+- `npm run docs:thunderstore:check` is the CI form of the Thunderstore check.
+- The release script only validates both docs; run `docs:nexus` manually and commit the result before releasing.
+- Paste `docs/nexus/CHANGELOG.txt` into the Nexus changelog entry and `docs/nexus/DESCRIPTION.bbcode` into the description source mode when the page changes.
+
 ## Configuration
 
 `BepInEx/config/valheim.openwaters.cfg`:
@@ -178,7 +199,7 @@ If there is no previous `v*` tag, the first changelog includes the full history;
 
 ## Development
 
-Commit messages follow Conventional Commits (lowercase type/scope/subject, max 72 characters); Husky `commit-msg` enforces it. Run `npm install` once after cloning. Pull request titles are checked by `.github/workflows/pr-title-check.yml`.
+Commit messages follow Conventional Commits: lowercase type/scope, subject starts lowercase, header max 72 characters, body bullets max 100 characters. Husky `commit-msg` enforces it. Run `npm install` once after cloning. Pull request titles are checked by `.github/workflows/pr-title-check.yml`.
 
 Remaining work is tracked on the [Open Waters Board](https://github.com/users/Mkbewe/projects/6). Internal design notes and future plans live in [`design/`](design/).
 

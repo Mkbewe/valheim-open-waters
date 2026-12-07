@@ -4,9 +4,9 @@
 
 # Open Waters
 
-**Early alpha:** Open Waters is a **Valheim world generation mod** that creates more open ocean, fewer islands, and a more deliberate sailing experience for Valheim 1.0.x. Preview a world seed before creating it, then adjust the starting island.
+**Alpha:** Open Waters is a **Valheim world generation mod** that creates more water, more open ocean, fewer islands, and a more deliberate sailing experience for Valheim 1.0.x. Preview a world seed before creating it, then adjust the starting island.
 
-Open Waters changes how Valheim generates its terrain, creating more open ocean and fewer islands. It works in **hosted worlds**, with settings synchronized from the host to every client. Dedicated-server support is planned for a future release.
+Open Waters changes how Valheim generates its terrain, creating more water, more open ocean and fewer islands. It works in **hosted worlds**, with settings synchronized from the host to every client. Dedicated-server support is planned for a future release.
 
 [Report a problem](https://github.com/Mkbewe/valheim-open-waters/issues)
 
@@ -14,7 +14,7 @@ Open Waters changes how Valheim generates its terrain, creating more open ocean 
 
 Open Waters is for players who want more open ocean, fewer islands, more sailing, and a more exploration-focused Valheim world.
 
-- **More open ocean, fewer islands:** choose the `Few` or `Medium` island preset.
+- **More open ocean, fewer islands, straighter routes:** choose the `Few` or `Medium` island preset; fewer landmasses mean less island-hopping and more direct sailing.
 - **New-world preview:** compare land and biomes for a seed before creating the world.
 - **Starting-island controls:** generate a small starting island or cluster, remove high mountains and limit the biomes on the starting island; the mod places the spawn temple there before vanilla generates locations.
 - **Per-world settings:** `OpenWaters.worldSettings` records the options and UID beside the world save, so the same seed can have different worlds.
@@ -86,7 +86,7 @@ Previews are generated from the current seed and settings; the header reports th
 
 ### Nexus Mods / Vortex
 
-Install **Open Waters** from Nexus Mods with Vortex, or extract the Nexus/Vortex ZIP into `<VALHEIM_DIR>` so `BepInEx/plugins/OpenWaters/OpenWaters.dll` is preserved.
+Install **Open Waters** from [Nexus Mods](https://www.nexusmods.com/valheim/mods/5104) with Vortex, or extract the Nexus/Vortex ZIP into `<VALHEIM_DIR>` so `BepInEx/plugins/OpenWaters/OpenWaters.dll` is preserved.
 
 ### Manual installation
 
@@ -202,9 +202,12 @@ No compatibility is guaranteed. Avoid combining it with other mods that replace 
 
 ## Links
 
+- [Nexus Mods](https://www.nexusmods.com/valheim/mods/5104)
+- [Nexus posts and discussion](https://www.nexusmods.com/valheim/mods/5104?tab=posts)
+- [Thunderstore](https://thunderstore.io/c/valheim/p/MkbewePP/OpenWaters/)
 - [Source code](https://github.com/Mkbewe/valheim-open-waters)
 - [Issues and feedback](https://github.com/Mkbewe/valheim-open-waters/issues)
-- [Changelog](https://github.com/Mkbewe/valheim-open-waters/blob/main/docs/CHANGELOG-STORE.md)
+- [Changelog](https://github.com/Mkbewe/valheim-open-waters/blob/main/docs/thunderstore/CHANGELOG.md)
 
 ## AI disclosure
 

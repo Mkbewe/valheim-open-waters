@@ -3,6 +3,7 @@
 ## Git operations
 
 - Never run `git commit`, `git commit --amend`, `git rebase`, `git reset` that moves HEAD, `git push`, or any other command that creates or rewrites history unless the user explicitly requests that exact action in the current message.
+- A request for a commit message ("daj commita", "chcę commita", "give me a commit") means provide the message only. It is not permission to run `git commit`. Run `git commit` only when the user explicitly tells you to execute that exact command in the current message.
 - Do not stage, unstage, or otherwise modify the index unless the user explicitly asks.
 - Permission for one git action never extends to another action, another file, or a later step; ask again every time.
 - If a git command fails, report the error and stop. Do not retry with different flags, `--no-verify`, `--force`, or a rewritten command.
@@ -10,12 +11,16 @@
 
 ## Commit messages
 
-- Use Conventional Commits.
-- Write the body as bullet points, not prose paragraphs.
+- Use Conventional Commits: `<type>(<scope>): <subject>`.
+- Allowed types: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`.
+- Keep the header at most **72 characters**. Type and scope are lowercase; the subject starts lowercase and has no trailing period. Keep acronyms and product names as-is.
+- Leave one blank line after the header. Write the body as `- ` bullet points, not prose paragraphs.
+- Keep every body and footer line at most **100 characters**. Wrap long bullets instead of exceeding the limit.
 - Describe changes from the player's or application user's perspective.
 - Focus on what was added, changed or fixed, not on internal implementation details.
 - Mention technical details only when they are needed to understand user-facing behavior.
 - Keep each bullet concise and outcome-focused.
+- `tooling/commitlint.config.cjs` and `@commitlint/config-conventional` enforce these rules.
 
 ## GitHub
 

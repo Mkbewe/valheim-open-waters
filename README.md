@@ -155,6 +155,9 @@ Platform docs are generated or validated from the curated sources:
 - `npm run docs:thunderstore:check` is the CI form of the Thunderstore check.
 - The release script only validates both docs; run `docs:nexus` manually and commit the result before releasing.
 - Paste `docs/nexus/CHANGELOG.txt` into the Nexus changelog entry and `docs/nexus/DESCRIPTION.bbcode` into the description source mode when the page changes.
+- Published pages must not track `main`: `build-thunderstore.ps1` rewrites image URLs in the packaged `README.md` from `/main/docs/images/` to `/v<version>/docs/images/`. The curated `docs/thunderstore/README.md` keeps `/main/` so GitHub previews work before the tag exists.
+- Before pasting `docs/nexus/DESCRIPTION.bbcode` into the Nexus description, replace `/main/docs/images/` with `/v<version>/docs/images/`. Images stay on GitHub; no gallery upload or API key is needed.
+- Do not keep old image files for backwards compatibility. A short gap with missing images on the previously published page until the new release is live is expected.
 
 ## Configuration
 

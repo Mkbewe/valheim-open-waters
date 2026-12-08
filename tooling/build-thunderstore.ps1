@@ -124,7 +124,17 @@ New-Item -ItemType Directory -Force -Path $pluginPackageDir | Out-Null
 
 Copy-Item -LiteralPath $manifestPath -Destination $stagingPath
 Copy-Item -LiteralPath $storeChangelogPath -Destination (Join-Path $stagingPath "CHANGELOG.md")
-Copy-Item -LiteralPath $packageReadmePath -Destination (Join-Path $stagingPath "README.md")
+# Published pages must not depend on the mutable main branch. Pin image URLs
+# in the packaged README to this release's immutable tag; the curated source
+# keeps /main/ so GitHub previews work before the tag exists.
+$packagedReadme = Join-Path $stagingPath "README.md"
+Copy-Item -LiteralPath $packageReadmePath -Destination $packagedReadme
+$readmeText = [System.IO.File]::ReadAllText($packagedReadme)
+$readmeText = $readmeText.Replace(
+    "/valheim-open-waters/main/docs/images/",
+    "/valheim-open-waters/v$version/docs/images/")
+[System.IO.File]::WriteAllText(
+    $packagedReadme, $readmeText, (New-Object System.Text.UTF8Encoding($false)))
 Copy-Item -LiteralPath $licensePath -Destination $stagingPath
 Copy-Item -LiteralPath $noticesPath -Destination $stagingPath
 Copy-Item -LiteralPath $iconPath -Destination (Join-Path $stagingPath "icon.png")

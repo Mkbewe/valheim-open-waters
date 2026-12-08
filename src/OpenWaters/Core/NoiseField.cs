@@ -117,6 +117,12 @@ namespace OpenWaters
         // 67 m / 22 m scales scatters tiny islets everywhere.
         private const float SmallIslandCoastDetail = 0.05f;
         private const float SmallIslandCoastFine = 0.02f;
+        // Mid-frequency domain warp: bends the land-mask sampling coordinates
+        // and the radial edge so the shoreline is not a ruler-straight level
+        // set. It moves where the smooth field is sampled, not its height, so
+        // the coast stays one curve and cannot scatter islets.
+        private const float SmallIslandCoastWarpFrequency = 0.010f;
+        private const float SmallIslandCoastWarpAmplitude = 35f;
         private const float SmallIslandEdgeWarp = 180f;
         private const float SmallIslandShapeRotation = 2.4f;
         private const float SmallIslandShapeSpread = 0.12f;
@@ -398,8 +404,23 @@ namespace OpenWaters
                             sx * 0.0022 - 11.7, sy * 0.0022 + 5.2) - 0.5f) * warpAmplitude;
                         float warpY = (_noise.Perlin(
                             sx * 0.0022 + 19.4, sy * 0.0022 - 8.1) - 0.5f) * warpAmplitude;
-                        double bx = sx + warpX;
-                        double by = sy + warpY;
+                        // A second, finer warp bends the coastline itself.
+                        // Warping coordinates (not height) keeps a single
+                        // connected contour, so no tiny islets appear.
+                        float coastWarpX = (_noise.Perlin(
+                            sx * SmallIslandCoastWarpFrequency + 73.1,
+                            sy * SmallIslandCoastWarpFrequency - 28.6) - 0.5f) *
+                            SmallIslandCoastWarpAmplitude;
+                        float coastWarpY = (_noise.Perlin(
+                            sx * SmallIslandCoastWarpFrequency - 51.9,
+                            sy * SmallIslandCoastWarpFrequency + 64.2) - 0.5f) *
+                            SmallIslandCoastWarpAmplitude;
+                        float coastWarpDistance = (_noise.Perlin(
+                            sx * SmallIslandCoastWarpFrequency + 13.3,
+                            sy * SmallIslandCoastWarpFrequency - 47.8) - 0.5f) *
+                            SmallIslandCoastWarpAmplitude;
+                        double bx = sx + warpX + coastWarpX;
+                        double by = sy + warpY + coastWarpY;
                         float broad = _noise.Perlin(
                             bx * 0.004 + 7.7, by * 0.004 - 3.1);
                         float detail = _noise.Perlin(
@@ -436,7 +457,7 @@ namespace OpenWaters
                             (1f - MathUtil.SmoothStep(0f, coreRadius, distance));
                         float warpedDistance = distance +
                             (edgeWarp - 0.5f) * SmallIslandEdgeWarp *
-                            (0.7f + shape * 0.6f);
+                            (0.7f + shape * 0.6f) + coastWarpDistance;
                         // The footprint itself is the seed-derived angular
                         // radius. A second circular cap would cut every
                         // elongated or lobed silhouette back into a disc.

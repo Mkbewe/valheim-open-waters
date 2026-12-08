@@ -528,6 +528,66 @@ public class NoiseFieldTests
         Assert.True(textureApplied);
     }
 
+    private sealed class CoastGradientNoise : INoise
+    {
+        // A gentle spatial gradient for the land mask; the coast-warp band
+        // stays calm, giving an unwarped shoreline.
+        public float Perlin(double x, double y) =>
+            x > 390d && x < 420d ? 0.20f + (float)(x - 390d) * 0.02f : 0.5f;
+    }
+
+    private sealed class CoastWarpNoise : INoise
+    {
+        // Same gradient, but the mid-frequency coast-warp band oscillates.
+        public float Perlin(double x, double y) =>
+            x > 390d && x < 420d ? 0.20f + (float)(x - 390d) * 0.02f :
+            x > 980d && x < 1100d ? 0.5f + 0.5f * (float)Math.Sin(x * 0.15d) : 0.5f;
+    }
+
+    [Fact]
+    public void SmallStartIsland_CoastWarpBendsTheShoreWithoutIslets()
+    {
+        NoiseFieldConfig config = new NoiseFieldConfig
+        {
+            SmallStartIsland = true,
+            SmallStartScale = 1f
+        };
+        NoiseField straight = new NoiseField(new CoastGradientNoise(), config);
+        NoiseField bent = new NoiseField(new CoastWarpNoise(), config);
+
+        float difference = 0f;
+        int straightCrossings = 0;
+        int bentCrossings = 0;
+        bool straightLand = straight.BaseHeight(0f, 0f) >
+            LandCalibrator.VisibleLandThreshold;
+        bool bentLand = bent.BaseHeight(0f, 0f) >
+            LandCalibrator.VisibleLandThreshold;
+        for (float wx = 10f; wx <= 900f; wx += 10f)
+        {
+            float a = straight.BaseHeight(wx, 0f);
+            float b = bent.BaseHeight(wx, 0f);
+            difference = Math.Max(difference, Math.Abs(a - b));
+            bool nowStraight = a > LandCalibrator.VisibleLandThreshold;
+            bool nowBent = b > LandCalibrator.VisibleLandThreshold;
+            if (nowStraight != straightLand)
+            {
+                straightCrossings++;
+                straightLand = nowStraight;
+            }
+            if (nowBent != bentLand)
+            {
+                bentCrossings++;
+                bentLand = nowBent;
+            }
+        }
+
+        // The warp actually bends the height field near the coast...
+        Assert.True(difference > 0.0001f);
+        // ...without breaking the shore into extra islands.
+        Assert.InRange(straightCrossings, 0, 2);
+        Assert.InRange(bentCrossings, 0, 2);
+    }
+
     [Fact]
     public void SmallStartShape_ChangesTheIslandStructure()
     {

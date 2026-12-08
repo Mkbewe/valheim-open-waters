@@ -18,12 +18,15 @@ namespace OpenWaters
             Append(key, settings.NoisePowerOverride);
             Append(key, settings.IslandMaskStrength);
             Append(key, settings.IslandMaskScale);
-            Append(key, settings.FewLandFraction);
-            Append(key, settings.FewFrequencyScale);
-            Append(key, settings.FewDetailDamping);
+            Append(key, settings.LowLandFraction);
+            Append(key, settings.LowFrequencyScale);
+            Append(key, settings.LowDetailDamping);
             Append(key, settings.MediumLandFraction);
             Append(key, settings.MediumFrequencyScale);
             Append(key, settings.MediumDetailDamping);
+            Append(key, settings.HighLandFraction);
+            Append(key, settings.HighFrequencyScale);
+            Append(key, settings.HighDetailDamping);
             return key.ToString();
         }
 

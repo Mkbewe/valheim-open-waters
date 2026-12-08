@@ -25,16 +25,23 @@ namespace OpenWaters
             new LocationTarget { Name = "Queen", Minimum = _ => 1 },
             new LocationTarget { Name = "Fader", Minimum = _ => 1 },
             new LocationTarget { Name = "Hildir_cave", Minimum = _ => 1 },
-            new LocationTarget
-            {
-                Name = "MountainCave02",
-                Minimum = amount => amount == WorldSettings.MediumIslands ? 40 : 20
-            },
+            new LocationTarget { Name = "MountainCave02", Minimum = MountainCaveMinimum },
             new LocationTarget { Name = "Crypt2", Minimum = _ => 1 },
             new LocationTarget { Name = "Crypt3", Minimum = _ => 1 },
             new LocationTarget { Name = "SunkenCrypt4", Minimum = _ => 1 },
             new LocationTarget { Name = "TrollCave02", Minimum = _ => 1 }
         };
+
+        // Frost caves scale with land, so denser presets get a higher warning floor.
+        private static int MountainCaveMinimum(int islandAmount)
+        {
+            return islandAmount switch
+            {
+                WorldSettings.HighIslands => 60,
+                WorldSettings.MediumIslands => 40,
+                _ => 20
+            };
+        }
 
         private static readonly Dictionary<string, int> _possible =
             new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);

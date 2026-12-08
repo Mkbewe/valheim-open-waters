@@ -6,7 +6,7 @@ public class SidecarSelectionTests
     public void PrefersCompatibleCandidateOverOlderMatch()
     {
         SidecarCandidate old = new SidecarCandidate("worlds/old", 1, 1, "uid-a");
-        SidecarCandidate current = new SidecarCandidate("worlds/current", 2, 2, "uid-a");
+        SidecarCandidate current = new SidecarCandidate("worlds/current", 3, 3, "uid-a");
 
         Assert.Equal(
             "worlds/current",
@@ -16,8 +16,8 @@ public class SidecarSelectionTests
     [Fact]
     public void PrefersMatchingUidOverEarlierCompatibleCandidate()
     {
-        SidecarCandidate stale = new SidecarCandidate("worlds/stale", 2, 2, "uid-b");
-        SidecarCandidate correct = new SidecarCandidate("worlds/correct", 2, 2, "uid-a");
+        SidecarCandidate stale = new SidecarCandidate("worlds/stale", 3, 3, "uid-b");
+        SidecarCandidate correct = new SidecarCandidate("worlds/correct", 3, 3, "uid-a");
 
         Assert.Equal(
             "worlds/correct",
@@ -27,7 +27,7 @@ public class SidecarSelectionTests
     [Fact]
     public void MatchingOlderUidWinsOverCompatibleWrongUid()
     {
-        SidecarCandidate compatibleWrongUid = new SidecarCandidate("worlds/stale", 2, 2, "uid-b");
+        SidecarCandidate compatibleWrongUid = new SidecarCandidate("worlds/stale", 3, 3, "uid-b");
         SidecarCandidate olderCorrectUid = new SidecarCandidate("worlds/correct", 1, 1, "uid-a");
 
         Assert.Equal(

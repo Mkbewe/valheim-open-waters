@@ -25,11 +25,11 @@ public class StartIslandOptionsTests
     public void SmallStartIsland_ForcesMeadowsRegardlessOfMaxBiomes()
     {
         WorldSettings smallWithTwoBiomes = new WorldSettings(
-            WorldSettings.FewIslands, 10000, 0, 2, false, smallStartIsland: true);
+            WorldSettings.LowIslands, 10000, 0, 2, false, smallStartIsland: true);
         WorldSettings smallWithoutLimit = new WorldSettings(
-            WorldSettings.FewIslands, 10000, 0, 0, false, smallStartIsland: true);
+            WorldSettings.LowIslands, 10000, 0, 0, false, smallStartIsland: true);
         WorldSettings noSmall = new WorldSettings(
-            WorldSettings.FewIslands, 10000, 0, 2, false);
+            WorldSettings.LowIslands, 10000, 0, 2, false);
 
         Assert.True(StartIslandOptions.ForceMeadows(smallWithTwoBiomes));
         Assert.True(StartIslandOptions.ForceMeadows(smallWithoutLimit));

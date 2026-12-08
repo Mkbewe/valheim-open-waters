@@ -7,14 +7,23 @@ namespace OpenWaters
 {
     internal sealed class WorldSettings
     {
-        public const int SidecarVersion = 2;
-        public const int GeneratorVersion = 2;
+        public const int SidecarVersion = 3;
+        public const int GeneratorVersion = 3;
         private static readonly int[] _supportedGeneratorVersions = { GeneratorVersion };
         public static string SupportedVersionsText => string.Join(", ", _supportedGeneratorVersions);
 
-        public const int FewIslands = 0;
+        public const int LowIslands = 0;
         public const int MediumIslands = 1;
         public const int VanillaIslands = 2;
+        public const int HighIslands = 3;
+        public const float HighLandFractionDefault = 0.70f;
+        public const float HighFrequencyScaleDefault = 0.70f;
+        public const float HighDetailDampingDefault = 0.35f;
+        public const float HighDragonqueenAltitudeDefault = 80f;
+        public const float HighMountainCaveAltitudeDefault = 90f;
+        public const float HighHildirCaveAltitudeDefault = 150f;
+        public const float HighMountainRunestoneAltitudeDefault = 90f;
+        public const float HighMountainCaveDistanceDefault = 150f;
         public const int MinWorldRadius = 6000;
         public const int MaxWorldRadius = 10000;
         public const int DefaultWorldRadius = 10000;
@@ -31,25 +40,33 @@ namespace OpenWaters
         public readonly int GeneratorVersionValue;
         public readonly string Uid;
         public readonly string ModVersion;
-        public readonly float FewLandFraction;
-        public readonly float FewFrequencyScale;
-        public readonly float FewDetailDamping;
+        public readonly float LowLandFraction;
+        public readonly float LowFrequencyScale;
+        public readonly float LowDetailDamping;
         public readonly float MediumLandFraction;
         public readonly float MediumFrequencyScale;
         public readonly float MediumDetailDamping;
+        public readonly float HighLandFraction;
+        public readonly float HighFrequencyScale;
+        public readonly float HighDetailDamping;
         public readonly float NoisePowerOverride;
         public readonly float IslandMaskStrength;
         public readonly float IslandMaskScale;
-        public readonly float FewDragonqueenAltitude;
-        public readonly float FewMountainCaveAltitude;
-        public readonly float FewHildirCaveAltitude;
-        public readonly float FewMountainRunestoneAltitude;
+        public readonly float LowDragonqueenAltitude;
+        public readonly float LowMountainCaveAltitude;
+        public readonly float LowHildirCaveAltitude;
+        public readonly float LowMountainRunestoneAltitude;
         public readonly float MediumDragonqueenAltitude;
         public readonly float MediumMountainCaveAltitude;
         public readonly float MediumHildirCaveAltitude;
         public readonly float MediumMountainRunestoneAltitude;
-        public readonly float FewMountainCaveDistance;
+        public readonly float LowMountainCaveDistance;
         public readonly float MediumMountainCaveDistance;
+        public readonly float HighDragonqueenAltitude;
+        public readonly float HighMountainCaveAltitude;
+        public readonly float HighHildirCaveAltitude;
+        public readonly float HighMountainRunestoneAltitude;
+        public readonly float HighMountainCaveDistance;
 
         public WorldSettings(
             int islandAmount,
@@ -58,9 +75,9 @@ namespace OpenWaters
             int startBiomeLimit,
             bool excludeMountains,
             string modVersion = "0.1.0",
-            float fewLandFraction = 0.35f,
-            float fewFrequencyScale = 0.60f,
-            float fewDetailDamping = 0.35f,
+            float lowLandFraction = 0.35f,
+            float lowFrequencyScale = 0.70f,
+            float lowDetailDamping = 0.35f,
             float mediumLandFraction = 0.50f,
             float mediumFrequencyScale = 0.70f,
             float mediumDetailDamping = 0.35f,
@@ -70,18 +87,26 @@ namespace OpenWaters
             float noisePowerOverride = 0f,
             float islandMaskStrength = 0.20f,
             float islandMaskScale = 0.7f,
-            float fewDragonqueenAltitude = 80f,
-            float fewMountainCaveAltitude = 85f,
-            float fewHildirCaveAltitude = 150f,
-            float fewMountainRunestoneAltitude = 90f,
+            float lowDragonqueenAltitude = 80f,
+            float lowMountainCaveAltitude = 85f,
+            float lowHildirCaveAltitude = 150f,
+            float lowMountainRunestoneAltitude = 90f,
             float mediumDragonqueenAltitude = 80f,
             float mediumMountainCaveAltitude = 90f,
             float mediumHildirCaveAltitude = 150f,
             float mediumMountainRunestoneAltitude = 90f,
-            float fewMountainCaveDistance = 150f,
+            float lowMountainCaveDistance = 150f,
             float mediumMountainCaveDistance = 150f,
             bool smallStartIsland = false,
-            float startIslandSizeScale = 1f)
+            float startIslandSizeScale = 1f,
+            float highLandFraction = HighLandFractionDefault,
+            float highFrequencyScale = HighFrequencyScaleDefault,
+            float highDetailDamping = HighDetailDampingDefault,
+            float highDragonqueenAltitude = HighDragonqueenAltitudeDefault,
+            float highMountainCaveAltitude = HighMountainCaveAltitudeDefault,
+            float highHildirCaveAltitude = HighHildirCaveAltitudeDefault,
+            float highMountainRunestoneAltitude = HighMountainRunestoneAltitudeDefault,
+            float highMountainCaveDistance = HighMountainCaveDistanceDefault)
         {
             IslandAmount = islandAmount;
             WorldRadius = worldRadius;
@@ -91,28 +116,36 @@ namespace OpenWaters
             SmallStartIsland = smallStartIsland;
             StartIslandSizeScale = startIslandSizeScale;
             ModVersion = modVersion;
-            FewLandFraction = fewLandFraction;
-            FewFrequencyScale = fewFrequencyScale;
-            FewDetailDamping = fewDetailDamping;
+            LowLandFraction = lowLandFraction;
+            LowFrequencyScale = lowFrequencyScale;
+            LowDetailDamping = lowDetailDamping;
             MediumLandFraction = mediumLandFraction;
             MediumFrequencyScale = mediumFrequencyScale;
             MediumDetailDamping = mediumDetailDamping;
+            HighLandFraction = highLandFraction;
+            HighFrequencyScale = highFrequencyScale;
+            HighDetailDamping = highDetailDamping;
             SidecarFormatVersion = sidecarFormatVersion;
             GeneratorVersionValue = generatorVersion;
             Uid = uid;
             NoisePowerOverride = LandReduction.NormalizePower(noisePowerOverride);
             IslandMaskStrength = islandMaskStrength;
             IslandMaskScale = islandMaskScale;
-            FewDragonqueenAltitude = fewDragonqueenAltitude;
-            FewMountainCaveAltitude = fewMountainCaveAltitude;
-            FewHildirCaveAltitude = fewHildirCaveAltitude;
-            FewMountainRunestoneAltitude = fewMountainRunestoneAltitude;
+            LowDragonqueenAltitude = lowDragonqueenAltitude;
+            LowMountainCaveAltitude = lowMountainCaveAltitude;
+            LowHildirCaveAltitude = lowHildirCaveAltitude;
+            LowMountainRunestoneAltitude = lowMountainRunestoneAltitude;
             MediumDragonqueenAltitude = mediumDragonqueenAltitude;
             MediumMountainCaveAltitude = mediumMountainCaveAltitude;
             MediumHildirCaveAltitude = mediumHildirCaveAltitude;
             MediumMountainRunestoneAltitude = mediumMountainRunestoneAltitude;
-            FewMountainCaveDistance = fewMountainCaveDistance;
+            LowMountainCaveDistance = lowMountainCaveDistance;
             MediumMountainCaveDistance = mediumMountainCaveDistance;
+            HighDragonqueenAltitude = highDragonqueenAltitude;
+            HighMountainCaveAltitude = highMountainCaveAltitude;
+            HighHildirCaveAltitude = highHildirCaveAltitude;
+            HighMountainRunestoneAltitude = highMountainRunestoneAltitude;
+            HighMountainCaveDistance = highMountainCaveDistance;
         }
 
         public static WorldSettings Vanilla => new WorldSettings(VanillaIslands, DefaultWorldRadius, 0, 0, false);
@@ -137,32 +170,52 @@ namespace OpenWaters
         }
 
         public float LandFraction =>
-            IslandAmount == FewIslands ? FewLandFraction :
-            IslandAmount == MediumIslands ? MediumLandFraction : 1f;
+            IslandAmount == LowIslands ? LowLandFraction :
+            IslandAmount == MediumIslands ? MediumLandFraction :
+            IslandAmount == HighIslands ? HighLandFraction : 1f;
 
         public float FrequencyScale =>
-            IslandAmount == FewIslands ? FewFrequencyScale :
-            IslandAmount == MediumIslands ? MediumFrequencyScale : 1f;
+            IslandAmount == LowIslands ? LowFrequencyScale :
+            IslandAmount == MediumIslands ? MediumFrequencyScale :
+            IslandAmount == HighIslands ? HighFrequencyScale : 1f;
 
         public float DetailDamping =>
-            IslandAmount == FewIslands ? FewDetailDamping :
-            IslandAmount == MediumIslands ? MediumDetailDamping : 1f;
+            IslandAmount == LowIslands ? LowDetailDamping :
+            IslandAmount == MediumIslands ? MediumDetailDamping :
+            IslandAmount == HighIslands ? HighDetailDamping : 1f;
 
         // Vanilla must stay vanilla outside the start area: the preset noise,
-        // the advanced island mask and the power override apply only to Few
-        // and Medium. The start island itself has its own fixed field.
+        // the advanced island mask and the power override apply only to the
+        // reduced presets. The start island itself has its own fixed field.
         public float EffectiveIslandMaskStrength =>
             IslandAmount == VanillaIslands ? 0f : IslandMaskStrength;
 
         public float EffectiveNoisePowerOverride =>
             IslandAmount == VanillaIslands ? 0f : NoisePowerOverride;
 
-        public float MountainCaveMinAltitude => IslandAmount == FewIslands
-            ? FewMountainCaveAltitude
-            : MediumMountainCaveAltitude;
-        public float MountainCaveMinDistance => IslandAmount == FewIslands
-            ? FewMountainCaveDistance
-            : MediumMountainCaveDistance;
+        public float MountainCaveMinAltitude =>
+            IslandAmount == LowIslands ? LowMountainCaveAltitude :
+            IslandAmount == HighIslands ? HighMountainCaveAltitude :
+            MediumMountainCaveAltitude;
+        public float MountainCaveMinDistance =>
+            IslandAmount == LowIslands ? LowMountainCaveDistance :
+            IslandAmount == HighIslands ? HighMountainCaveDistance :
+            MediumMountainCaveDistance;
+
+        public float DragonqueenMinAltitude =>
+            IslandAmount == LowIslands ? LowDragonqueenAltitude :
+            IslandAmount == HighIslands ? HighDragonqueenAltitude :
+            MediumDragonqueenAltitude;
+
+        public float HildirCaveMinAltitude =>
+            IslandAmount == LowIslands ? LowHildirCaveAltitude :
+            IslandAmount == HighIslands ? HighHildirCaveAltitude :
+            MediumHildirCaveAltitude;
+
+        public float MountainRunestoneMinAltitude =>
+            IslandAmount == LowIslands ? LowMountainRunestoneAltitude :
+            IslandAmount == HighIslands ? HighMountainRunestoneAltitude :
+            MediumMountainRunestoneAltitude;
     }
 
     internal static class WorldSettingsCodec
@@ -198,22 +251,30 @@ namespace OpenWaters
             WriteFloat(text, "noisePowerOverride", settings.NoisePowerOverride);
             WriteFloat(text, "islandMaskStrength", settings.IslandMaskStrength);
             WriteFloat(text, "islandMaskScale", settings.IslandMaskScale);
-            WriteFloat(text, "fewDragonqueenAltitude", settings.FewDragonqueenAltitude);
-            WriteFloat(text, "fewMountainCaveAltitude", settings.FewMountainCaveAltitude);
-            WriteFloat(text, "fewHildirCaveAltitude", settings.FewHildirCaveAltitude);
-            WriteFloat(text, "fewMountainRunestoneAltitude", settings.FewMountainRunestoneAltitude);
+            WriteFloat(text, "lowDragonqueenAltitude", settings.LowDragonqueenAltitude);
+            WriteFloat(text, "lowMountainCaveAltitude", settings.LowMountainCaveAltitude);
+            WriteFloat(text, "lowHildirCaveAltitude", settings.LowHildirCaveAltitude);
+            WriteFloat(text, "lowMountainRunestoneAltitude", settings.LowMountainRunestoneAltitude);
             WriteFloat(text, "mediumDragonqueenAltitude", settings.MediumDragonqueenAltitude);
             WriteFloat(text, "mediumMountainCaveAltitude", settings.MediumMountainCaveAltitude);
             WriteFloat(text, "mediumHildirCaveAltitude", settings.MediumHildirCaveAltitude);
             WriteFloat(text, "mediumMountainRunestoneAltitude", settings.MediumMountainRunestoneAltitude);
-            WriteFloat(text, "fewMountainCaveDistance", settings.FewMountainCaveDistance);
+            WriteFloat(text, "lowMountainCaveDistance", settings.LowMountainCaveDistance);
             WriteFloat(text, "mediumMountainCaveDistance", settings.MediumMountainCaveDistance);
-            WriteFloat(text, "fewLandFraction", settings.FewLandFraction);
-            WriteFloat(text, "fewFrequencyScale", settings.FewFrequencyScale);
-            WriteFloat(text, "fewDetailDamping", settings.FewDetailDamping);
+            WriteFloat(text, "lowLandFraction", settings.LowLandFraction);
+            WriteFloat(text, "lowFrequencyScale", settings.LowFrequencyScale);
+            WriteFloat(text, "lowDetailDamping", settings.LowDetailDamping);
             WriteFloat(text, "mediumLandFraction", settings.MediumLandFraction);
             WriteFloat(text, "mediumFrequencyScale", settings.MediumFrequencyScale);
             WriteFloat(text, "mediumDetailDamping", settings.MediumDetailDamping);
+            WriteFloat(text, "highLandFraction", settings.HighLandFraction);
+            WriteFloat(text, "highFrequencyScale", settings.HighFrequencyScale);
+            WriteFloat(text, "highDetailDamping", settings.HighDetailDamping);
+            WriteFloat(text, "highDragonqueenAltitude", settings.HighDragonqueenAltitude);
+            WriteFloat(text, "highMountainCaveAltitude", settings.HighMountainCaveAltitude);
+            WriteFloat(text, "highHildirCaveAltitude", settings.HighHildirCaveAltitude);
+            WriteFloat(text, "highMountainRunestoneAltitude", settings.HighMountainRunestoneAltitude);
+            WriteFloat(text, "highMountainCaveDistance", settings.HighMountainCaveDistance);
             return text.ToString();
         }
 
@@ -342,12 +403,40 @@ namespace OpenWaters
                 !TryGetInt(values, "biomeLimit", out int biomeLimit) ||
                 !TryGetInt(values, "startBiomeLimit", out int startBiomeLimit) ||
                 !TryGetBool(values, "excludeMountains", out bool excludeMountains) ||
-                !TryGetFloat(values, "fewLandFraction", out float fewLandFraction) ||
-                !TryGetFloat(values, "fewFrequencyScale", out float fewFrequencyScale) ||
-                !TryGetFloat(values, "fewDetailDamping", out float fewDetailDamping) ||
+                !TryGetFloat(values, "lowLandFraction", out float lowLandFraction) ||
+                !TryGetFloat(values, "lowFrequencyScale", out float lowFrequencyScale) ||
+                !TryGetFloat(values, "lowDetailDamping", out float lowDetailDamping) ||
                 !TryGetFloat(values, "mediumLandFraction", out float mediumLandFraction) ||
                 !TryGetFloat(values, "mediumFrequencyScale", out float mediumFrequencyScale) ||
                 !TryGetFloat(values, "mediumDetailDamping", out float mediumDetailDamping))
+            {
+                return false;
+            }
+
+            float highLandFraction = WorldSettings.HighLandFractionDefault;
+            float highFrequencyScale = WorldSettings.HighFrequencyScaleDefault;
+            float highDetailDamping = WorldSettings.HighDetailDampingDefault;
+            if (values.TryGetValue("highLandFraction", out string highLandText) &&
+                (!float.TryParse(
+                    highLandText, NumberStyles.Float, CultureInfo.InvariantCulture,
+                    out highLandFraction) ||
+                 !IsInRange(highLandFraction, 0.01f, 1f)))
+            {
+                return false;
+            }
+            if (values.TryGetValue("highFrequencyScale", out string highFrequencyText) &&
+                (!float.TryParse(
+                    highFrequencyText, NumberStyles.Float, CultureInfo.InvariantCulture,
+                    out highFrequencyScale) ||
+                 !IsInRange(highFrequencyScale, 0.10f, 2f)))
+            {
+                return false;
+            }
+            if (values.TryGetValue("highDetailDamping", out string highDetailText) &&
+                (!float.TryParse(
+                    highDetailText, NumberStyles.Float, CultureInfo.InvariantCulture,
+                    out highDetailDamping) ||
+                 !IsInRange(highDetailDamping, 0f, 1f)))
             {
                 return false;
             }
@@ -383,16 +472,21 @@ namespace OpenWaters
             Dictionary<string, (float Fallback, float Min, float Max)> floatFields =
                 new Dictionary<string, (float, float, float)>
                 {
-                    { "fewDragonqueenAltitude", (80f, 0f, 500f) },
-                    { "fewMountainCaveAltitude", (85f, 0f, 500f) },
-                    { "fewHildirCaveAltitude", (150f, 0f, 500f) },
-                    { "fewMountainRunestoneAltitude", (90f, 0f, 500f) },
+                    { "lowDragonqueenAltitude", (80f, 0f, 500f) },
+                    { "lowMountainCaveAltitude", (85f, 0f, 500f) },
+                    { "lowHildirCaveAltitude", (150f, 0f, 500f) },
+                    { "lowMountainRunestoneAltitude", (90f, 0f, 500f) },
                     { "mediumDragonqueenAltitude", (80f, 0f, 500f) },
                     { "mediumMountainCaveAltitude", (90f, 0f, 500f) },
                     { "mediumHildirCaveAltitude", (150f, 0f, 500f) },
                     { "mediumMountainRunestoneAltitude", (90f, 0f, 500f) },
-                    { "fewMountainCaveDistance", (150f, 0f, 1000f) },
-                    { "mediumMountainCaveDistance", (150f, 0f, 1000f) }
+                    { "lowMountainCaveDistance", (150f, 0f, 1000f) },
+                    { "mediumMountainCaveDistance", (150f, 0f, 1000f) },
+                    { "highDragonqueenAltitude", (WorldSettings.HighDragonqueenAltitudeDefault, 0f, 500f) },
+                    { "highMountainCaveAltitude", (WorldSettings.HighMountainCaveAltitudeDefault, 0f, 500f) },
+                    { "highHildirCaveAltitude", (WorldSettings.HighHildirCaveAltitudeDefault, 0f, 500f) },
+                    { "highMountainRunestoneAltitude", (WorldSettings.HighMountainRunestoneAltitudeDefault, 0f, 500f) },
+                    { "highMountainCaveDistance", (WorldSettings.HighMountainCaveDistanceDefault, 0f, 1000f) }
                 };
             Dictionary<string, float> floatValues = new Dictionary<string, float>();
             foreach (KeyValuePair<string, (float Fallback, float Min, float Max)> entry in floatFields)
@@ -408,35 +502,44 @@ namespace OpenWaters
                 floatValues[entry.Key] = value;
             }
 
-            if (islandAmount < WorldSettings.FewIslands ||
-                islandAmount > WorldSettings.VanillaIslands ||
+            if (islandAmount < WorldSettings.LowIslands ||
+                islandAmount > WorldSettings.HighIslands ||
                 worldRadius < WorldSettings.MinWorldRadius ||
                 worldRadius > WorldSettings.MaxWorldRadius ||
                 biomeLimit < 0 || biomeLimit > WorldSettings.MaxBiomeLimit ||
                 startBiomeLimit < 0 || startBiomeLimit > WorldSettings.MaxBiomeLimit ||
-                !IsInRange(fewLandFraction, 0.01f, 1f) ||
-                !IsInRange(fewFrequencyScale, 0.10f, 2f) ||
-                !IsInRange(fewDetailDamping, 0f, 1f) ||
+                !IsInRange(lowLandFraction, 0.01f, 1f) ||
+                !IsInRange(lowFrequencyScale, 0.10f, 2f) ||
+                !IsInRange(lowDetailDamping, 0f, 1f) ||
                 !IsInRange(mediumLandFraction, 0.01f, 1f) ||
                 !IsInRange(mediumFrequencyScale, 0.10f, 2f) ||
-                !IsInRange(mediumDetailDamping, 0f, 1f))
+                !IsInRange(mediumDetailDamping, 0f, 1f) ||
+                !IsInRange(highLandFraction, 0.01f, 1f) ||
+                !IsInRange(highFrequencyScale, 0.10f, 2f) ||
+                !IsInRange(highDetailDamping, 0f, 1f))
             {
                 return false;
             }
 
             settings = new WorldSettings(
                 islandAmount, worldRadius, biomeLimit, startBiomeLimit, excludeMountains,
-                modVersion, fewLandFraction, fewFrequencyScale, fewDetailDamping,
+                modVersion, lowLandFraction, lowFrequencyScale, lowDetailDamping,
                 mediumLandFraction, mediumFrequencyScale, mediumDetailDamping,
                 version, generatorVersion, uid,
                 noisePowerOverride, islandMaskStrength, islandMaskScale,
-                floatValues["fewDragonqueenAltitude"], floatValues["fewMountainCaveAltitude"],
-                floatValues["fewHildirCaveAltitude"], floatValues["fewMountainRunestoneAltitude"],
+                floatValues["lowDragonqueenAltitude"], floatValues["lowMountainCaveAltitude"],
+                floatValues["lowHildirCaveAltitude"], floatValues["lowMountainRunestoneAltitude"],
                 floatValues["mediumDragonqueenAltitude"], floatValues["mediumMountainCaveAltitude"],
                 floatValues["mediumHildirCaveAltitude"], floatValues["mediumMountainRunestoneAltitude"],
-                floatValues["fewMountainCaveDistance"],
+                floatValues["lowMountainCaveDistance"],
                 floatValues["mediumMountainCaveDistance"], smallStartIsland,
-                startIslandSizeScale);
+                startIslandSizeScale,
+                highLandFraction, highFrequencyScale, highDetailDamping,
+                floatValues["highDragonqueenAltitude"],
+                floatValues["highMountainCaveAltitude"],
+                floatValues["highHildirCaveAltitude"],
+                floatValues["highMountainRunestoneAltitude"],
+                floatValues["highMountainCaveDistance"]);
             return true;
         }
 

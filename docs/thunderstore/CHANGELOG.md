@@ -2,6 +2,20 @@
 
 Historical entries describe the build at the time. Current behavior is documented in the README.
 
+## 0.4.0 (2026-12-07)
+
+### Breaking changes
+
+- **Existing worlds:** worlds created before this version are blocked and must be recreated. The settings format and generator version changed, so back up old saves first.
+- **Config file:** the `[3 Few]` section is now `[3 Low]`, and old keys are ignored. Delete `BepInEx/config/valheim.openwaters.cfg` and start the game once to get the new section.
+
+### Changes
+
+- **New High preset:** about 70% of vanilla land, denser than Medium and lighter than Vanilla. High uses fixed values in code and has no config section.
+- **One base map for every preset:** Low, Medium and High now share the same island layout, so a higher preset grows the same islands instead of generating a different world. Low therefore has more, smaller islands than in 0.3.0.
+- **Preset names:** Few is now Low; the slider reads Low / Medium / High / Vanilla and the header is `Land amount`.
+- **Locations on High:** High uses the same adjusted mountain-location limits as Medium, so caves, Hildir's cave and the Dragonqueen altar still spawn.
+
 ## 0.3.0 (2026-12-03)
 
 ### Breaking changes

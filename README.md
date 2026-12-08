@@ -24,11 +24,11 @@ Valheim 1.0.x mod for BepInEx that adds more water, increases open ocean and red
 
 ### Generation
 
-- Island presets: `Few`, `Medium`, `Vanilla` (default).
-- Few and Medium re-implement the vanilla noise stack and reduce land with a noise-power transform. The reduction fades out above the mountain band, so high terrain stays close to its vanilla height; Few removes more land than Medium.
+- Island presets: `Low`, `Medium`, `High`, `Vanilla` (default).
+- Low, Medium and High re-implement the vanilla noise stack and reduce land with a noise-power transform. The reduction fades out above the mountain band, so high terrain stays close to its vanilla height; Low removes more land than Medium, and High removes less than Medium.
 - A slow island mask varies land density between regions, so some areas form large islands and others small islets. The noise-power reduction is blended back toward the original height above the mountain band, preserving high terrain and keeping mountain slopes natural.
 - `Vanilla` changes nothing unless `Remove mountains`, `Max biomes` or `Small island` is set. With `Small island`, only the start area is replaced; the rest of the world keeps vanilla terrain and biomes.
-- With `Few` and `Medium`, mountain locations are easier to place: the mod lowers altitude requirements for the Dragonqueen altar, frost caves, Hildir's cave and mountain runestones, and sets frost-cave spacing. The generator log lists placed counts and warns when an audited location type falls below its minimum.
+- With `Low`, `Medium` and `High`, mountain locations are easier to place: the mod lowers altitude requirements for the Dragonqueen altar, frost caves, Hildir's cave and mountain runestones, and sets frost-cave spacing. The generator log lists placed counts and warns when an audited location type falls below its minimum.
 
 ### Starting island
 
@@ -172,14 +172,14 @@ Platform docs are generated or validated from the curated sources:
 | 2 Generation | `NoisePowerOverride` | `0` |
 | 2 Generation | `IslandMaskStrength` | `0.20` |
 | 2 Generation | `IslandMaskScale` | `0.7` |
-| 3 Few | `LandFraction` | `0.35` |
-| 3 Few | `FrequencyScale` | `0.60` |
-| 3 Few | `DetailDamping` | `0.35` |
-| 3 Few | `DragonqueenMinAltitude` | `80` |
-| 3 Few | `MountainCaveMinAltitude` | `85` |
-| 3 Few | `MountainCaveMinDistance` | `150` |
-| 3 Few | `HildirCaveMinAltitude` | `150` |
-| 3 Few | `MountainRunestoneMinAltitude` | `90` |
+| 3 Low | `LandFraction` | `0.35` |
+| 3 Low | `FrequencyScale` | `0.70` |
+| 3 Low | `DetailDamping` | `0.35` |
+| 3 Low | `DragonqueenMinAltitude` | `80` |
+| 3 Low | `MountainCaveMinAltitude` | `85` |
+| 3 Low | `MountainCaveMinDistance` | `150` |
+| 3 Low | `HildirCaveMinAltitude` | `150` |
+| 3 Low | `MountainRunestoneMinAltitude` | `90` |
 | 4 Medium | `LandFraction` | `0.50` |
 | 4 Medium | `FrequencyScale` | `0.70` |
 | 4 Medium | `DetailDamping` | `0.35` |
@@ -189,14 +189,18 @@ Platform docs are generated or validated from the curated sources:
 | 4 Medium | `HildirCaveMinAltitude` | `150` |
 | 4 Medium | `MountainRunestoneMinAltitude` | `90` |
 
+`[3 Low]` replaces the old `[3 Few]` section. Old `[3 Few]` keys are ignored; delete the old config or recreate it to pick up the new section.
+
 `LandFraction` is relative to vanilla land for the same seed, not a percentage of the world. Lower values mean less land; lower `FrequencyScale` means larger islands.
+
+`High` uses fixed tuning in code and has no config section. The numeric target is `LandFraction = 0.70`, with its frequency, detail and mountain-location values held in the build.
 
 - `NoisePowerOverride`: `0` = automatic; higher values remove more land.
 - `IslandMaskStrength`: regional land-density variation.
 - `IslandMaskScale`: region size; lower values make larger regions.
 - `StartIslandSizeScale`: how much of the seed-shaped start-island outline becomes land (`1.0` default; lower values leave more water and a thinner core, higher values fill the outline). Only used with `Small island`.
 
-`NoisePowerOverride`, `IslandMaskStrength` and `IslandMaskScale` only affect Few and Medium. Vanilla ignores them, even with `Small island`: only the start area changes, the rest stays vanilla.
+`NoisePowerOverride`, `IslandMaskStrength` and `IslandMaskScale` only affect Low, Medium and High. Vanilla ignores them, even with `Small island`: only the start area changes, the rest stays vanilla.
 
 `LandReductionMode`, `PeakProtection` and mountain-compression keys are no longer used.
 

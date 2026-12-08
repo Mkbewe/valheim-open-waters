@@ -5,8 +5,12 @@ namespace OpenWaters
     internal static class LandReduction
     {
         private const float PowerExponent = 1.85f;
-        private const float FewSlope = 1.12f;
+        private const float LowSlope = 1.12f;
         private const float MediumSlope = 1.08f;
+        // Tuned down from 1.04: the old value landed well below the 70% land
+        // target on real seeds. 0.85 derives a power near 1.09, landing just
+        // under the target on average (prefer slightly too little land).
+        private const float HighSlope = 0.85f;
 
         public static float NormalizePower(float value)
         {
@@ -15,7 +19,8 @@ namespace OpenWaters
 
         public static float SlopeFor(int islandAmount)
         {
-            return islandAmount == WorldSettings.FewIslands ? FewSlope : MediumSlope;
+            return islandAmount == WorldSettings.LowIslands ? LowSlope :
+                islandAmount == WorldSettings.HighIslands ? HighSlope : MediumSlope;
         }
 
         public static void Configure(

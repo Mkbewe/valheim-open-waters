@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
@@ -17,26 +19,10 @@ namespace OpenWaters
         internal static ConfigEntry<bool> EnabledConfig;
         internal static ConfigEntry<bool> DebugSelfTestConfig;
         internal static ConfigEntry<bool> LocalSidecarFallbackConfig;
+        internal static ConfigEntry<bool> UseCustomValuesConfig;
         internal static ConfigEntry<float> StartIslandSizeScaleConfig;
-        internal static ConfigEntry<float> LowLandFractionConfig;
-        internal static ConfigEntry<float> LowFrequencyScaleConfig;
-        internal static ConfigEntry<float> LowDetailDampingConfig;
-        internal static ConfigEntry<float> MediumLandFractionConfig;
-        internal static ConfigEntry<float> MediumFrequencyScaleConfig;
-        internal static ConfigEntry<float> MediumDetailDampingConfig;
-        internal static ConfigEntry<float> NoisePowerOverrideConfig;
-        internal static ConfigEntry<float> IslandMaskStrengthConfig;
-        internal static ConfigEntry<float> IslandMaskScaleConfig;
-        internal static ConfigEntry<float> LowDragonqueenAltitudeConfig;
-        internal static ConfigEntry<float> LowMountainCaveAltitudeConfig;
-        internal static ConfigEntry<float> LowMountainCaveDistanceConfig;
-        internal static ConfigEntry<float> LowHildirCaveAltitudeConfig;
-        internal static ConfigEntry<float> LowMountainRunestoneAltitudeConfig;
-        internal static ConfigEntry<float> MediumDragonqueenAltitudeConfig;
-        internal static ConfigEntry<float> MediumMountainCaveAltitudeConfig;
-        internal static ConfigEntry<float> MediumMountainCaveDistanceConfig;
-        internal static ConfigEntry<float> MediumHildirCaveAltitudeConfig;
-        internal static ConfigEntry<float> MediumMountainRunestoneAltitudeConfig;
+        internal static readonly Dictionary<string, ConfigEntry<string>> CustomValueConfigs =
+            new Dictionary<string, ConfigEntry<string>>(StringComparer.OrdinalIgnoreCase);
 
         private void Awake()
         {
@@ -56,6 +42,17 @@ namespace OpenWaters
                 "LocalSidecarFallback",
                 false,
                 "Use a manually copied OpenWaters.worldSettings when the server does not provide compatible settings.");
+            UseCustomValuesConfig = Config.Bind(
+                "1 General",
+                "UseCustomValues",
+                false,
+                "Generate new worlds from the custom overrides in [3 Custom - Generation] and " +
+                "[4 Custom - Locations] instead of the fixed preset values. " +
+                "Off by default. Vanilla worlds never use custom values.\n" +
+                "Config is a template for new worlds: existing worlds keep the values saved with " +
+                "them. Old [3 Low] / [4 Medium] sections are ignored; deleting the cfg file to " +
+                "recreate it is optional. Downgrading a custom world to an older Open Waters " +
+                "build is not supported.");
             StartIslandSizeScaleConfig = BindFloat(
                 "2 Generation",
                 "StartIslandSizeScale",
@@ -64,107 +61,33 @@ namespace OpenWaters
                 2f,
                 "How much of the seed-shaped start-island outline becomes land: lower values leave more water and a thinner core, higher values fill the outline. Only used with Small island.");
 
-            LowLandFractionConfig = BindFloat(
-                "3 Low",
-                "LandFraction",
-                0.35f,
-                0.01f,
-                1f,
-                "Target land fraction for Low (relative to vanilla land).");
-            LowFrequencyScaleConfig = BindFloat(
-                "3 Low",
-                "FrequencyScale",
-                0.70f,
-                0.10f,
-                2f,
-                "Noise frequency multiplier for Low. Lower values create larger islands.");
-            LowDetailDampingConfig = BindFloat(
-                "3 Low",
-                "DetailDamping",
-                0.35f,
-                0f,
-                1f,
-                "Detail noise multiplier for Low.");
-            MediumLandFractionConfig = BindFloat(
-                "4 Medium",
-                "LandFraction",
-                0.50f,
-                0.01f,
-                1f,
-                "Target land fraction for Medium (relative to vanilla land).");
-            MediumFrequencyScaleConfig = BindFloat(
-                "4 Medium",
-                "FrequencyScale",
-                0.70f,
-                0.10f,
-                2f,
-                "Noise frequency multiplier for Medium. Lower values create larger islands.");
-            MediumDetailDampingConfig = BindFloat(
-                "4 Medium",
-                "DetailDamping",
-                0.35f,
-                0f,
-                1f,
-                "Detail noise multiplier for Medium.");
-            NoisePowerOverrideConfig = BindFloat(
-                "2 Generation",
-                "NoisePowerOverride",
-                0f,
-                0f,
-                4f,
-                "Noise power exponent for land reduction. 0 derives it from the target land " +
-                "fraction; higher values remove more land. Used by Low, Medium and High.");
-            IslandMaskStrengthConfig = BindFloat(
-                "2 Generation",
-                "IslandMaskStrength",
-                0.20f,
-                0f,
-                1f,
-                "Strength of the slow island mask for Low, Medium and High. Higher values make a stronger " +
-                "mix of large continents and small archipelagos.");
-            IslandMaskScaleConfig = BindFloat(
-                "2 Generation",
-                "IslandMaskScale",
-                0.7f,
-                0.2f,
-                2f,
-                "Size of the mask regions for Low, Medium and High. Lower values create larger regions.");
-
-            LowDragonqueenAltitudeConfig = BindFloat(
-                "3 Low", "DragonqueenMinAltitude", 80f, 0f, 500f,
-                "Minimum altitude for the Dragonqueen altar with the Low preset.");
-            LowMountainCaveAltitudeConfig = BindFloat(
-                "3 Low", "MountainCaveMinAltitude", 85f, 0f, 500f,
-                "Minimum altitude for mountain caves with the Low preset.");
-            LowMountainCaveDistanceConfig = BindFloat(
-                "3 Low", "MountainCaveMinDistance", 150f, 0f, 1000f,
-                "Minimum distance between mountain caves with the Low preset.");
-            LowHildirCaveAltitudeConfig = BindFloat(
-                "3 Low", "HildirCaveMinAltitude", 150f, 0f, 500f,
-                "Minimum altitude for Hildir's cave with the Low preset.");
-            LowMountainRunestoneAltitudeConfig = BindFloat(
-                "3 Low", "MountainRunestoneMinAltitude", 90f, 0f, 500f,
-                "Minimum altitude for mountain runestones with the Low preset.");
-            MediumDragonqueenAltitudeConfig = BindFloat(
-                "4 Medium", "DragonqueenMinAltitude", 80f, 0f, 500f,
-                "Minimum altitude for the Dragonqueen altar with the Medium preset.");
-            MediumMountainCaveAltitudeConfig = BindFloat(
-                "4 Medium", "MountainCaveMinAltitude", 90f, 0f, 500f,
-                "Minimum altitude for mountain caves with the Medium preset.");
-            MediumMountainCaveDistanceConfig = BindFloat(
-                "4 Medium", "MountainCaveMinDistance", 150f, 0f, 1000f,
-                "Minimum distance between mountain caves with the Medium preset.");
-            MediumHildirCaveAltitudeConfig = BindFloat(
-                "4 Medium", "HildirCaveMinAltitude", 150f, 0f, 500f,
-                "Minimum altitude for Hildir's cave with the Medium preset.");
-            MediumMountainRunestoneAltitudeConfig = BindFloat(
-                "4 Medium", "MountainRunestoneMinAltitude", 90f, 0f, 500f,
-                "Minimum altitude for mountain runestones with the Medium preset.");
+            foreach (CustomTuningField field in CustomTuning.Fields)
+            {
+                string description = field.Description +
+                    $"\nRange: {field.RangeText}. Preset defaults: {field.PresetValuesText}." +
+                    "\n" + CustomTuning.FieldNotes;
+                CustomValueConfigs[field.Key] = Config.Bind(
+                    field.Section, field.Key, "", new ConfigDescription(description));
+            }
 
             OpenWatersSettings.Enabled = EnabledConfig.Value;
             OpenWatersSettings.DebugSelfTest = DebugSelfTestConfig.Value;
             OpenWatersSettings.LocalSidecarFallback = LocalSidecarFallbackConfig.Value;
             OpenWatersSettings.StartIslandSizeScale = StartIslandSizeScaleConfig.Value;
+            OpenWatersSettings.UseCustomValues = UseCustomValuesConfig.Value;
+            OpenWatersSettings.CustomOverrides = CustomTuning.ParseOverrides(
+                key => CustomValueConfigs.TryGetValue(key, out ConfigEntry<string> entry)
+                    ? entry.Value
+                    : null,
+                message =>
+                {
+                    // Values are inert while the flag is off; do not warn about
+                    // overrides the player is not using.
+                    if (OpenWatersSettings.UseCustomValues)
+                    {
+                        Log.LogWarning(message);
+                    }
+                });
 
             new Harmony(PluginGuid).PatchAll();
             if (OpenWatersSettings.DebugSelfTest)

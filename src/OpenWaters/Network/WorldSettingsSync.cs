@@ -417,7 +417,8 @@ namespace OpenWaters
             pkg.Write(Marker + payload);
             OpenWatersPlugin.Log.LogInfo(
                 $"[Network] Sending world settings: world='{world.m_worldName}', seed='{world.m_seedName}', " +
-                $"preset={WorldSettingsStore.GetDisplayName(settings)}, radius={settings.WorldRadius}, " +
+                $"preset={WorldSettingsStore.GetDisplayName(settings)}, custom={settings.UseCustomValues}, " +
+                $"landFraction={settings.LandFraction:0.00}, radius={settings.WorldRadius}, " +
                 $"biomes={settings.StartBiomeLimit}, mountains={settings.ExcludeMountains}, " +
                 $"generatorVersion={settings.GeneratorVersionValue}, modVersion={settings.ModVersion}, " +
                 $"bytes={payload.Length}.");
@@ -516,7 +517,8 @@ namespace OpenWaters
                 WorldSettingsStore.SetRemoteSnapshot(settings, seed);
                 OpenWatersPlugin.Log.LogInfo(
                     $"[Network] Received world settings from server for seed '{seed}': " +
-                    $"preset={WorldSettingsStore.GetDisplayName(settings)}, generatorVersion={settings.GeneratorVersionValue}.");
+                    $"preset={WorldSettingsStore.GetDisplayName(settings)}, custom={settings.UseCustomValues}, " +
+                    $"landFraction={settings.LandFraction:0.00}, generatorVersion={settings.GeneratorVersionValue}.");
             }
             catch (Exception exception)
             {

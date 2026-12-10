@@ -1,11 +1,17 @@
 Released: 2026-12-07
 
 Breaking - Existing worlds: worlds created before this version are blocked and must be recreated. The settings format and generator version changed, so back up old saves first.
-Breaking - Config file: the [3 Few] section is now [3 Low], and old keys are ignored. Delete BepInEx/config/valheim.openwaters.cfg and start the game once to get the new section.
+Breaking - Config file: the per-preset [3 Few] / [3 Low] and [4 Medium] sections are gone. Optional overrides live in [3 Custom - Generation] and [4 Custom - Locations], and UseCustomValues in [1 General] turns them on. Old keys are ignored; deleting BepInEx/config/valheim.openwaters.cfg to recreate it is optional.
 Added - High preset: about 70% of vanilla land, denser than Medium and lighter than Vanilla. High uses fixed values in code and has no config section.
 Changed - One base map for every preset: Low, Medium and High now share the same island layout, so a higher preset grows the same islands instead of generating a different world. Low therefore has more, smaller islands than in 0.3.0.
 Changed - Preset names: Few is now Low; the slider reads Low / Medium / High / Vanilla and the header is Land amount.
 Changed - Locations on High: High uses the same adjusted mountain-location limits as Medium, so caves, Hildir's cave and the Dragonqueen altar still spawn.
+Added - UseCustomValues option: enable the custom overrides in the config. Every entry is empty by default, so only the values you set replace the chosen preset's values; the rest stay at the preset. Vanilla worlds never use custom values.
+Changed - Land targets: LandFraction is now an approximate target derived from the seed's noise distribution, so Low, Medium and High get close to 35%, 50% and 70% of vanilla land. The old NoisePowerSlope calibration and NoisePowerOverride workaround are gone.
+Changed - Preset tuning in code: Low, Medium, High and Vanilla use fixed values in the build. A new world stores one resolved set of generation values, so later config edits do not change existing worlds.
+Fixed - Settings file: stores the resolved generation values alongside the selected options, and hosts and clients receive the same values.
+Changed - Config documentation: comments above each custom key list what it changes, its range and the Low / Medium / High / Vanilla defaults, split into generation and location sections. Old preset keys are ignored and a config reset is optional.
+Changed - Diagnostics: generation, preview and network logs report the effective values and the UseCustomValues flag, so host and client settings can be compared.
 
 0.3.0 (2026-12-03): Land reduction reworked; Few retuned; mountain locations and starting island fixed; Small island option added.
 0.2.1 (2026-11-27): World settings matched by UID; Steam Cloud sidecar; LocalSidecarFallback; clearer hosted-world setup.

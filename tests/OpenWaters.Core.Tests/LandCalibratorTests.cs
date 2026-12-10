@@ -15,7 +15,7 @@ public class LandCalibratorTests
             LandFraction = landFraction,
             DetailDamping = 1f
         };
-        LandReduction.Configure(config, landFraction, WorldSettings.LowIslands);
+        LandReduction.Configure(config, 1f + (float)Math.Pow(1f - landFraction, 1.85f) * 1.12f);
         return new NoiseField(new ConstantNoise(), config);
     }
 

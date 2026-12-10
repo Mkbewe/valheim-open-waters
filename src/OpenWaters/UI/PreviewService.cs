@@ -151,6 +151,7 @@ namespace OpenWaters
             long elapsedMs = (DateTime.UtcNow.Ticks - started) / TimeSpan.TicksPerMillisecond;
             OpenWatersPlugin.Log.LogInfo(
                 $"[Preview] Seed='{seed}', preset={WorldSettingsStore.GetDisplayName(settings)}, " +
+                $"custom={settings.UseCustomValues}, " +
                 $"key='{key}', islands={result.Islands}, " +
                 $"components={result.Components}, land={result.LandPercent:P1}, " +
                 $"landVsVanilla={result.LandVsVanilla:P1}, " +

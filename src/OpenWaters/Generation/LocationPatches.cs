@@ -10,8 +10,7 @@ namespace OpenWaters
         private static void Prefix(ZoneSystem __instance)
         {
             WorldSettings settings = GenerationSession.Current.Settings;
-            if (!settings.AffectsGeneration ||
-                settings.IslandAmount == WorldSettings.VanillaIslands)
+            if (!settings.AffectsGeneration || !settings.AppliesTuning)
             {
                 return;
             }

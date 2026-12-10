@@ -37,46 +37,42 @@ Everything is set on the New World screen before the world is created. Click **N
 | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/panel.png" alt="New World panel with a land preview"> | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/form-with-preview.png" alt="New World panel with a biome preview"> |
 | The `Preview` toggle shows land coverage for this seed. | Press **Biomes** to see biome colours and the island count. |
 
-## Seed previews
+## Worlds preview
 
-Previews are generated from the current seed and settings; the header reports the island count and land share.
+Generated worlds on the same seed show how the presets compare. Vanilla is the baseline; High keeps about 70% of vanilla land, Medium about half, and Low the least.
 
-| Vanilla - Remove mountains | Vanilla - Max biomes: 1 |
+| Vanilla | High |
 | --- | --- |
-| <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/vanilla-no-mountains.png" alt="Vanilla preview with mountains removed"> | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/vanilla-one-biome.png" alt="Vanilla preview with one biome"> |
-| Vanilla biomes with `Remove mountains` enabled. | With `Max biomes: 1`, counted biomes become Meadows. |
+| <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/world-vanilla-0.4.0.png" alt="Generated vanilla Valheim world"> | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/world-high-0.4.0.png" alt="Generated Valheim world with the High preset"> |
+| The vanilla baseline. | Denser islands with about 70% of vanilla land. |
 
-| Low preset | Low - Max biomes: 1 |
+| Medium | Low |
 | --- | --- |
-| <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/low.png" alt="Low preset biome preview"> | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/low-one-biome.png" alt="Low preset with one biome"> |
-| Fewer islands and a much larger ocean. | The biome limit on the Low preset. |
+| <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/world-medium-0.4.0.png" alt="Generated Valheim world with the Medium preset"> | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/world-low-0.4.0.png" alt="Generated Valheim world with the Low preset"> |
+| About half of vanilla land. | Fewer islands and the most open ocean. |
 
-| Medium preset | Medium - Remove mountains | Medium - Max biomes: 1 |
-| --- | --- | --- |
-| <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/medium.png" alt="Medium preset biome preview"> | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/medium-no-mountain.png" alt="Medium preset with mountains removed"> | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/medium-one-biome.png" alt="Medium preset with one biome"> |
-| Between Vanilla and Low in land coverage. | Medium preset with `Remove mountains` enabled. | The biome limit on the Medium preset. |
+## Small island
 
-| Low - Small island | Medium - Small island |
+The `Small island` option replaces the centre of the starting island with a compact island or a handful of islets. The spawn temple is placed there; land beyond the start region keeps the selected preset's terrain and biomes.
+
+| Low - Small island | Low - Small island close-up |
 | --- | --- |
-| <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/low-small-island.png" alt="Low preset with a small starting island"> | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/medium-small-island.png" alt="Medium preset with a small starting island"> |
-| The centre becomes a compact island or cluster. | The same option with the Medium preset. |
+| <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/world-low-small-island-0.4.0.png" alt="Low world with a small starting island"> | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/world-low-small-island-zoom-0.4.0.png" alt="Low small starting island close-up"> |
+| Compact spawn area with open water around it. | Spawn temple on the generated islets. |
 
-## Generated worlds
+## Remove mountains
 
-| Vanilla world | Low world | Medium world |
-| --- | --- | --- |
-| <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/world-vanilla.png" alt="Generated vanilla Valheim world"> | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/world-low.png" alt="Generated Valheim world with the Low preset"> | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/world-medium.png" alt="Generated Valheim world with the Medium preset"> |
-| Vanilla world generation. | More open ocean, fewer islands. | Medium islands, about half the vanilla land. |
+`Remove mountains` suppresses high peaks on the starting island. It also works with the Vanilla preset, where only the start area changes.
 
-| Low - small island | Medium - small island |
+| Vanilla preview | Remove mountains preview |
 | --- | --- |
-| <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/world-low-small-island.png" alt="Low world with a small starting island"> | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/world-medium-small-island.png" alt="Medium world with a small starting island"> |
-| Compact spawn area with open water around it. | Same option with the Medium preset. |
+| <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/preview-vanilla-0.4.0.png" alt="Vanilla preview with the starting island"> | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/preview-vanilla-remove-mountains-0.4.0.png" alt="Vanilla preview with mountains removed"> |
+| The vanilla starting island. | The same seed with high peaks suppressed. |
 
-| Low - small island close-up | Medium - small island close-up |
+| Vanilla - Remove mountains | Close-up |
 | --- | --- |
-| <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/world-low-small-island-zoom.png" alt="Low small starting island close-up"> | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/world-medium-small-island-zoom.png" alt="Medium small starting island close-up"> |
-| Spawn temple on the generated islets. | Spawn temple and nearby sailing water. |
+| <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/world-vanilla-remove-mountains-0.4.0.png" alt="Generated Vanilla world with mountains removed"> | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/world-vanilla-remove-mountains-zoom-0.4.0.png" alt="Vanilla starting island with mountains removed close-up"> |
+| Generated Vanilla world with mountains removed. | The flattened starting island from above. |
 
 ## Installation
 
@@ -123,41 +119,13 @@ BepInEx/config/valheim.openwaters.cfg
 | 1 General | `Enabled` | `true` |
 | 1 General | `DebugSelfTest` | `false` |
 | 1 General | `LocalSidecarFallback` | `false` |
+| 1 General | `UseCustomValues` | `false` |
 | 2 Generation | `StartIslandSizeScale` | `1.0` |
-| 2 Generation | `NoisePowerOverride` | `0` |
-| 2 Generation | `IslandMaskStrength` | `0.20` |
-| 2 Generation | `IslandMaskScale` | `0.7` |
-| 3 Low | `LandFraction` | `0.35` |
-| 3 Low | `FrequencyScale` | `0.70` |
-| 3 Low | `DetailDamping` | `0.35` |
-| 3 Low | `DragonqueenMinAltitude` | `80` |
-| 3 Low | `MountainCaveMinAltitude` | `85` |
-| 3 Low | `MountainCaveMinDistance` | `150` |
-| 3 Low | `HildirCaveMinAltitude` | `150` |
-| 3 Low | `MountainRunestoneMinAltitude` | `90` |
-| 4 Medium | `LandFraction` | `0.50` |
-| 4 Medium | `FrequencyScale` | `0.70` |
-| 4 Medium | `DetailDamping` | `0.35` |
-| 4 Medium | `DragonqueenMinAltitude` | `80` |
-| 4 Medium | `MountainCaveMinAltitude` | `90` |
-| 4 Medium | `MountainCaveMinDistance` | `150` |
-| 4 Medium | `HildirCaveMinAltitude` | `150` |
-| 4 Medium | `MountainRunestoneMinAltitude` | `90` |
 
-`[3 Low]` replaces the old `[3 Few]` section. Old `[3 Few]` keys are ignored; delete the old config or recreate it to pick up the new section.
-
-`LandFraction` is relative to vanilla land for the same seed, not a percentage of the world. Lower values mean less land; lower `FrequencyScale` means larger islands.
-
-`High` uses fixed tuning in code and has no config section. Its land target is `0.70` of vanilla land.
-
-- `NoisePowerOverride`: `0` = automatic; higher values remove more land.
-- `IslandMaskStrength`: regional land-density variation.
-- `IslandMaskScale`: region size; lower values make larger regions.
 - `StartIslandSizeScale`: how much of the seed-shaped start-island outline becomes land (`1.0` default; lower values leave more water and a thinner core, higher values fill the outline). Only used with `Small island`.
+- `UseCustomValues`: turns on the optional `[3 Custom - Generation]` and `[4 Custom - Locations]` overrides for new worlds. Every custom key is empty by default and inherits the selected preset; the generated cfg comments list each key, its range and preset defaults. Vanilla worlds ignore custom values.
 
-`NoisePowerOverride`, `IslandMaskStrength` and `IslandMaskScale` only affect Low, Medium and High. Vanilla ignores them, even with `Small island`: only the start area changes, the rest stays vanilla.
-
-The `[3 Low]` and `[4 Medium]` sections also tune mountain-location placement. These settings apply only to Low and Medium; High uses fixed code values and Vanilla ignores them, but starting-island options still apply. Older `LandReductionMode`, `PeakProtection` and mountain-compression settings are no longer used.
+Old `[3 Low]` and `[4 Medium]` sections are ignored; a config reset is optional. `LandReductionMode`, `PeakProtection` and mountain-compression keys are no longer used.
 
 The `Small island` option starts you on a small, low island or a few islets instead of a large landmass, with the spawn temple placed there. You'll be sailing early for resources. Expect sandy beaches, occasional cliffs and a few ravines, shallow bays you can sail into, and open sea beyond — and a different island in every world. `StartIslandSizeScale` controls how much of the seed-shaped outline becomes land (`1.0` default; lower values leave more water and a thinner core, higher values fill the outline). The starting region is Meadows regardless of `Max biomes`; land beyond it keeps its vanilla terrain and biomes.
 

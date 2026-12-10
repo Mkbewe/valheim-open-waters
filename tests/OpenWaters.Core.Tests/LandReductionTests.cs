@@ -33,6 +33,13 @@ public class LandReductionTests
         }
     }
 
+    // Test fixture: reproduces the powers used before calibration was derived
+    // from the seed's noise, so the NoiseField shaping assertions stay stable.
+    private static float Power(float landFraction, float slope)
+    {
+        return 1f + (float)Math.Pow(1f - landFraction, 1.85f) * slope;
+    }
+
     private static NoiseFieldConfig Config(float landFraction)
     {
         NoiseFieldConfig config = new NoiseFieldConfig
@@ -41,7 +48,7 @@ public class LandReductionTests
             LandFraction = landFraction,
             DetailDamping = 1f
         };
-        LandReduction.Configure(config, landFraction, WorldSettings.LowIslands);
+        LandReduction.Configure(config, Power(landFraction, 1.12f));
         return config;
     }
 
@@ -56,9 +63,9 @@ public class LandReductionTests
         NoiseFieldConfig low = new NoiseFieldConfig();
         NoiseFieldConfig medium = new NoiseFieldConfig();
         NoiseFieldConfig high = new NoiseFieldConfig();
-        LandReduction.Configure(low, 0.35f, WorldSettings.LowIslands);
-        LandReduction.Configure(medium, 0.50f, WorldSettings.MediumIslands);
-        LandReduction.Configure(high, 0.70f, WorldSettings.HighIslands);
+        LandReduction.Configure(low, Power(0.35f, 1.12f));
+        LandReduction.Configure(medium, Power(0.50f, 1.08f));
+        LandReduction.Configure(high, Power(0.70f, 0.85f));
 
         Assert.True(low.NoisePower > medium.NoisePower);
         Assert.True(medium.NoisePower > high.NoisePower);
@@ -66,29 +73,27 @@ public class LandReductionTests
     }
 
     [Fact]
-    public void PowerSlope_IsPerPreset()
+    public void Configure_AppliesAndClampsPower()
     {
         NoiseFieldConfig low = new NoiseFieldConfig();
         NoiseFieldConfig medium = new NoiseFieldConfig();
-        LandReduction.Configure(low, 0.35f, WorldSettings.LowIslands);
-        LandReduction.Configure(medium, 0.50f, WorldSettings.MediumIslands);
+        LandReduction.Configure(low, Power(0.35f, 1.12f));
+        LandReduction.Configure(medium, Power(0.50f, 1.08f));
 
-        Assert.Equal(1.12f, LandReduction.SlopeFor(WorldSettings.LowIslands));
-        Assert.Equal(1.08f, LandReduction.SlopeFor(WorldSettings.MediumIslands));
-        Assert.Equal(0.85f, LandReduction.SlopeFor(WorldSettings.HighIslands));
         Assert.InRange(low.NoisePower, 1.49f, 1.52f);
         Assert.InRange(medium.NoisePower, 1.28f, 1.32f);
-    }
 
-    [Fact]
-    public void PowerOverrideBelowOne_IsIgnored()
-    {
-        Assert.Equal(0f, LandReduction.NormalizePower(0.5f));
-        Assert.Equal(1.8f, LandReduction.NormalizePower(1.8f));
+        NoiseFieldConfig clampedHigh = new NoiseFieldConfig();
+        LandReduction.Configure(clampedHigh, 99f);
+        Assert.Equal(LandReduction.MaxPower, clampedHigh.NoisePower);
 
-        NoiseFieldConfig config = new NoiseFieldConfig();
-        LandReduction.Configure(config, 0.35f, WorldSettings.LowIslands, 0.5f);
-        Assert.InRange(config.NoisePower, 1.49f, 1.52f);
+        NoiseFieldConfig clampedLow = new NoiseFieldConfig();
+        LandReduction.Configure(clampedLow, -3f);
+        Assert.Equal(LandReduction.MinPower, clampedLow.NoisePower);
+
+        NoiseFieldConfig notANumber = new NoiseFieldConfig();
+        LandReduction.Configure(notANumber, float.NaN);
+        Assert.Equal(LandReduction.MinPower, notANumber.NoisePower);
     }
 
     [Fact]
@@ -118,7 +123,7 @@ public class LandReductionTests
             SmallStartSizeScale = sizeScale,
             SmallStartVariant = variant
         };
-        LandReduction.Configure(config, config.LandFraction, WorldSettings.LowIslands);
+        LandReduction.Configure(config, Power(config.LandFraction, 1.12f));
         return new NoiseField(new LayerNoise(0.6f), config);
     }
 
@@ -194,18 +199,9 @@ public class LandReductionTests
     public void FullLand_DisablesTransform()
     {
         NoiseFieldConfig config = new NoiseFieldConfig();
-        LandReduction.Configure(config, 1f, WorldSettings.LowIslands);
+        LandReduction.Configure(config, Power(1f, 1.12f));
 
         Assert.Equal(1f, config.NoisePower);
-    }
-
-    [Fact]
-    public void PowerOverride_ReplacesDerivedExponent()
-    {
-        NoiseFieldConfig config = new NoiseFieldConfig();
-        LandReduction.Configure(config, 0.35f, WorldSettings.LowIslands, 1.8f);
-
-        Assert.Equal(1.8f, config.NoisePower);
     }
 
     [Fact]

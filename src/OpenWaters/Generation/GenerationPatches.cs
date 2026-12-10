@@ -15,6 +15,7 @@ namespace OpenWaters
             OpenWatersPlugin.Log.LogInfo(
                 $"[Gen] Initialize world='{world.m_worldName}' seed='{world.m_seedName}', menu={world.m_menu}, " +
                 $"preset={WorldSettingsStore.GetDisplayName(settings)}, " +
+                $"custom={settings.UseCustomValues}, " +
                 $"generatorVersion={settings.GeneratorVersionValue}, landFraction={settings.LandFraction:P0}");
         }
     }

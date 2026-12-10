@@ -8,7 +8,6 @@ namespace OpenWaters
 {
     internal sealed partial class WorldCreationUI
     {
-        private const float PreviewOffset = 277f;
         private const float PreviewWindowWidth = 440f;
         private const float PreviewWindowHeight = 500f;
         private const float PreviewWindowMargin = 24f;
@@ -43,7 +42,13 @@ namespace OpenWaters
                 return;
             }
 
-            SetAnchor((RectTransform)_previewToggle.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(30f, 30f));
+            const float previewLabelWidth = 90f;
+            const float previewGap = 8f;
+            SetAnchor(
+                (RectTransform)_previewToggle.transform,
+                new Vector2(1f, 0.5f), new Vector2(0f, 0.5f), new Vector2(30f, 30f));
+            ((RectTransform)_previewToggle.transform).anchoredPosition =
+                new Vector2(-(previewLabelWidth + previewGap + 30f), 0f);
             _previewToggle.SetIsOnWithoutNotify(OpenWatersSettings.PreviewEnabled);
             _previewToggle.onValueChanged.AddListener(value =>
             {
@@ -55,11 +60,11 @@ namespace OpenWaters
             TextMeshProUGUI label = CreateText(_previewRow, "Label", "Preview", source, Orange, 16f, TextAlignmentOptions.Left);
             _previewLabel = label;
             RectTransform labelRect = label.rectTransform;
-            labelRect.anchorMin = new Vector2(0f, 0.5f);
-            labelRect.anchorMax = new Vector2(0f, 0.5f);
-            labelRect.pivot = new Vector2(0f, 0.5f);
-            labelRect.sizeDelta = new Vector2(150f, 26f);
-            labelRect.anchoredPosition = new Vector2(38f, 0f);
+            labelRect.anchorMin = new Vector2(1f, 0.5f);
+            labelRect.anchorMax = new Vector2(1f, 0.5f);
+            labelRect.pivot = new Vector2(1f, 0.5f);
+            labelRect.sizeDelta = new Vector2(previewLabelWidth, 26f);
+            labelRect.anchoredPosition = Vector2.zero;
         }
 
         private void CreatePreviewWindow(FejdStartup startup, Transform parent)
@@ -288,38 +293,6 @@ namespace OpenWaters
             if (_slider != null)
             {
                 _slider.interactable = enabled && !_previewGenerating;
-            }
-            if (_sliderHeader != null)
-            {
-                _sliderHeader.gameObject.SetActive(enabled);
-            }
-            if (_sliderRow != null)
-            {
-                _sliderRow.gameObject.SetActive(enabled);
-            }
-            if (_titleRow != null)
-            {
-                _titleRow.gameObject.SetActive(enabled);
-            }
-            if (_startingIslandHeader != null)
-            {
-                _startingIslandHeader.gameObject.SetActive(enabled);
-            }
-            if (_startingIslandRow != null)
-            {
-                _startingIslandRow.gameObject.SetActive(enabled);
-            }
-            if (_mountainsRow != null)
-            {
-                _mountainsRow.gameObject.SetActive(enabled);
-            }
-            if (_biomeRow != null)
-            {
-                _biomeRow.gameObject.SetActive(enabled);
-            }
-            if (_previewRow != null)
-            {
-                _previewRow.gameObject.SetActive(enabled);
             }
             if (_mountainsToggle != null)
             {

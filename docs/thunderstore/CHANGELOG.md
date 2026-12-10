@@ -15,6 +15,7 @@ Historical entries describe the build at the time. Current behavior is documente
 - **One base map for every preset:** Low, Medium and High now shape the same island layout, so a higher preset grows the same islands instead of generating a different world. Low therefore has more, smaller islands than in 0.3.0.
 - **Preset names:** Few is now Low; the slider reads Low / Medium / High / Vanilla and the header is `Land amount`.
 - **More accurate land:** Low, Medium and High now land close to 35%, 50% and 70% of vanilla land. The old manual land-power override is gone.
+- **Clearer New World panel:** `Preview` moved to the top-right of the panel header, the mod toggle is now `Enabled`, and turning it off keeps the controls visible and the panel size stable.
 - **Optional custom tuning:** turn on `UseCustomValues` to override individual generation or location values in the config. Leave a value empty to inherit the selected preset; Vanilla worlds ignore custom tuning.
 - **Settings stay with the world:** a new world stores the values it was created with, so later config changes do not alter it. Hosts and clients receive the same values.
 - **Clearer config:** comments next to each custom key explain what it changes, its range and the Low / Medium / High / Vanilla defaults.

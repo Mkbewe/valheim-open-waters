@@ -25,16 +25,13 @@ Vanilla often builds long, ribbon-like landmasses that force a long detour aroun
 
 ## Controls and preview
 
-Everything is set on the New World screen before the world is created. Click **New**, choose `Amount`, `Remove mountains`, `Small island` and `Max biomes`, then enable `Preview` to inspect the seed.
-
-| Select World | New World options |
-| --- | --- |
-| <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/new-world.png" alt="Select World screen with the New button"> | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/form.png" alt="New World screen with Open Waters options"> |
-| Start a new world with **New**. | `Amount`, `Remove mountains`, `Small island`, `Max biomes` and `Preview`. |
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/open-waters-0.4.0.gif" alt="Open Waters preview and starting-island controls" />
+</p>
 
 | Land preview | Biome preview |
 | --- | --- |
-| <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/panel.png" alt="New World panel with a land preview"> | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/form-with-preview.png" alt="New World panel with a biome preview"> |
+| <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/form-islands.png" alt="New World panel with a land preview"> | <img src="https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/main/docs/images/form-bioms.png" alt="New World panel with a biome preview"> |
 | The `Preview` toggle shows land coverage for this seed. | Press **Biomes** to see biome colours and the island count. |
 
 ## Worlds preview

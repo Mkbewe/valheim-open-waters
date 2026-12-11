@@ -1,5 +1,84 @@
 # Changelog
 
+## [0.4.0](https://github.com/Mkbewe/valheim-open-waters/compare/v0.3.0...v0.4.0) (2026-12-11)
+
+### Features
+
+* **100:** make small island shores less geometric ([#101](https://github.com/Mkbewe/valheim-open-waters/issues/101)) ([4879e4c](https://github.com/Mkbewe/valheim-open-waters/commit/4879e4c5f987e4ad8803ae227e7653d829506dd7))
+
+  - Small island shores gain small bays and promontories instead of a straight edge.
+  - Irregular coastlines do not recreate the scatter of tiny islets.
+  - Beaches, waves, cliffs and shallow coastal water stay as they are.
+* **103:** move Preview above the title bar ([#108](https://github.com/Mkbewe/valheim-open-waters/issues/108)) ([19203fc](https://github.com/Mkbewe/valheim-open-waters/commit/19203fc4e476b60a80fee26e9a77902ac9866c67))
+
+  - Move Preview to the top-right of the New World panel and label the mod
+    toggle Enabled.
+  - Keep the panel and all rows visible when Open Waters is disabled; only
+    controls that need the mod become non-interactable.
+  - Keep the panel height stable and leave the Cancel/Done spacing unchanged.
+  - Hide the preview window while the mod is disabled and restore it when the
+    mod is re-enabled.
+  - Replace the old New World options block with a preview GIF and refreshed
+    land and biome screenshots.
+  - Update the Thunderstore README and 0.4.0 changelog.
+  - Explain how to reset `valheim.openwaters.cfg`.
+  - Document the DiscoveryRadius 1.1.1 PlayFab/crossplay issue and workarounds.
+* **69:** add a High islands preset and rename Few to Low ([#106](https://github.com/Mkbewe/valheim-open-waters/issues/106)) ([e2ad413](https://github.com/Mkbewe/valheim-open-waters/commit/e2ad413b79a9a93e71b1ed27cd3a3a6de82b5a18))
+
+  - Add High: about 70% of vanilla land, denser than Medium and lighter than Vanilla.
+  - Retune Low and Medium so they generate close to their advertised 35% and 50%.
+  - Bump the settings and generator versions to 3.
+  - All presets share one base map: higher presets grow the same islands instead of reshaping them.
+* **93:** add optional custom tuning overrides ([#107](https://github.com/Mkbewe/valheim-open-waters/issues/107)) ([bd0cb9c](https://github.com/Mkbewe/valheim-open-waters/commit/bd0cb9c06b78a4dfb58558b6a4233ba82b120572))
+
+  - Add optional `[3 Custom - Generation]` and `[4 Custom - Locations]` overrides;
+    an empty key inherits the selected preset.
+  - Apply overrides only when `UseCustomValues` is on; Vanilla worlds ignore them
+    and keep untouched terrain.
+  - Bring Low, Medium and High land shares closer to their targets.
+  - Store one effective settings set in the sidecar and sync it between host and
+    clients.
+  - Refresh the Thunderstore screenshots and document the current config keys and
+    release checklist.
+  - Replace deleted screenshot references with the 0.4.0 images.
+  - Document the current config keys, custom overrides and config reset.
+  - Regenerate the Nexus changelog.
+
+### Bug Fixes
+
+* **98:** pin published image URLs to the release tag ([#99](https://github.com/Mkbewe/valheim-open-waters/issues/99)) ([9e7b75e](https://github.com/Mkbewe/valheim-open-waters/commit/9e7b75e1ba364a4d83f3a402a10f29c0a59510ee))
+
+  - Published README uses its release tag, so later image renames cannot break its screenshots.
+  - Nexus description keeps GitHub images; the release tag is substituted before pasting it.
+  - README documents the rule and that old screenshots are not kept for compatibility.
+
+### Documentation
+
+* align the 0.4.0 release documentation ([#109](https://github.com/Mkbewe/valheim-open-waters/issues/109)) ([62d4cb6](https://github.com/Mkbewe/valheim-open-waters/commit/62d4cb60eb1aba189a0e594bf72a43796df21799))
+
+  - Update the main README UI, config, calibration and compatibility notes.
+  - Point Nexus images at v0.4.0 and add the land and biome preview screenshots.
+  - Clarify that existing worlds can stay on the previous version.
+  - Set the 0.4.0 changelog date to 2026-12-11 and regenerate the Nexus changelog.
+* split platform docs and automate the Nexus changelog ([#96](https://github.com/Mkbewe/valheim-open-waters/issues/96)) ([d81e980](https://github.com/Mkbewe/valheim-open-waters/commit/d81e9802ee576a1271945db88f9ae9b8be219b35))
+
+  * docs: split platform docs and automate the Nexus changelog
+
+  - Keep Nexus and Thunderstore pages in separate docs folders.
+  - Generate the Nexus changelog from the player-facing Thunderstore changelog.
+  - Check the Nexus description and Thunderstore page before release.
+  - Catch broken images, links and formatting in both platform docs.
+  - Link the README, Nexus page and Thunderstore page to each other.
+  - Use the shorter alpha wording across the current docs.
+  - Mention more water and straighter sailing routes so players can find the mod.
+
+  * docs: document commit message limits
+
+  * docs: clarify commit requests are message-only
+
+  - Explain that asking for a commit means the commit message, not running git commit.
+  - Require an explicit "run git commit" instruction before any commit is made.
+
 ## [0.3.0](https://github.com/Mkbewe/valheim-open-waters/compare/v0.2.1...v0.3.0) (2026-12-03)
 
 ### Features

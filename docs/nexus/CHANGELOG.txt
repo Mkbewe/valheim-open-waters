@@ -1,6 +1,6 @@
-Released: 2026-12-07
+Released: 2026-12-11
 
-Breaking - Existing worlds: worlds created before this version are blocked and must be recreated. Back up old saves first.
+Breaking - Existing worlds: worlds created before this version are blocked and must be recreated, or stay on the previous Open Waters version. Back up old saves first.
 Breaking - Config file: the old per-preset [3 Low] and [4 Medium] sections are gone. Optional overrides now live in [3 Custom - Generation] and [4 Custom - Locations], and UseCustomValues in [1 General] turns them on. Old keys are ignored. To reset, close the game, delete BepInEx/config/valheim.openwaters.cfg, and launch once; the file is recreated with the new defaults and clears custom overrides.
 Added - High preset: about 70% of vanilla land, denser than Medium and lighter than Vanilla. High uses fixed values in code and has no config section.
 Changed - One base map for every preset: Low, Medium and High now shape the same island layout, so a higher preset grows the same islands instead of generating a different world. Low therefore has more, smaller islands than in 0.3.0.

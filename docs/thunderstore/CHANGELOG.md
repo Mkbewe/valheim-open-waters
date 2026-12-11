@@ -2,11 +2,11 @@
 
 Historical entries describe the build at the time. Current behavior is documented in the README.
 
-## 0.4.0 (2026-12-07)
+## 0.4.0 (2026-12-11)
 
 ### Breaking changes
 
-- **Existing worlds:** worlds created before this version are blocked and must be recreated. Back up old saves first.
+- **Existing worlds:** worlds created before this version are blocked and must be recreated, or stay on the previous Open Waters version. Back up old saves first.
 - **Config file:** the old per-preset `[3 Low]` and `[4 Medium]` sections are gone. Optional overrides now live in `[3 Custom - Generation]` and `[4 Custom - Locations]`, and `UseCustomValues` in `[1 General]` turns them on. Old keys are ignored. To reset, close the game, delete `BepInEx/config/valheim.openwaters.cfg`, and launch once; the file is recreated with the new defaults and clears custom overrides.
 
 ### Changes

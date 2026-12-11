@@ -39,7 +39,7 @@ Valheim 1.0.x mod for BepInEx that adds more water, increases open ocean and red
 
 ### New World UI and preview
 
-- Enable toggle, island preset slider, starting-island section (`Small island`, `Remove mountains`, `Max biomes`), `Preview` toggle.
+- `Enabled` toggle, island preset slider, starting-island section (`Small island`, `Remove mountains`, `Max biomes`), and the `Preview` toggle at the top-right of the panel.
 - `Generate preview` renders a map with `Land` / `Biomes` views, biome colours, separate swamp-water colour and a marker at the world centre.
 - Preview work is split across frames; land and biome textures are cached in memory.
 - New-world settings are saved as `OpenWaters.worldSettings` next to the world save (local or Steam Cloud). The file stores the preset and tuning snapshot and is matched by the world UID. It is immutable, so later config changes do not affect existing worlds. A settings file that cannot be read, has no matching UID, or uses an incompatible format or generator version blocks the load with a message. Hosted clients receive the settings from the host during the handshake.
@@ -56,11 +56,12 @@ Valheim 1.0.x mod for BepInEx that adds more water, increases open ocean and red
 
 - Open Waters changes world generation substantially. Some locations may fail to place correctly, others may be much rarer than in vanilla, and the game can become considerably harder — for example, the starting island may be small with few nearby resources. Check the `[Loc]` lines in `BepInEx/LogOutput.log` before committing to a world.
 - Hosted worlds synchronize their generation settings to clients during the handshake; every client needs the mod when the world uses custom settings. Steam Cloud worlds keep their settings file in the cloud save folder; local worlds keep it in `worlds_local`.
-- Local settings files are matched by the world UID. A file that exists but cannot be read, has no matching UID, or uses an old format blocks the world with a message. Back up old saves and create a new world.
+- Local settings files are matched by the world UID. A file that exists but cannot be read, has no matching UID, or uses an old format blocks the world with a message. Back up old saves and create a new world, or stay on the previous Open Waters version.
 - `LocalSidecarFallback` is off by default; enabling it can change terrain on a vanilla host.
-- Land reduction derives its noise power from the stored `LandFraction`; there is no calibration offset or disk cache. Only preview textures are cached.
+- Land reduction calibrates the noise power for the stored `LandFraction` in memory when a world is generated; it keeps no calibration cache on disk. Only preview textures are cached.
 - The starting island is the only island with biome limits; the general per-island biome limit is stored but not applied yet.
 - Spawn alignment is best-effort: if no valid spot for the spawn temple is found on the detected island, vanilla placement is kept and the starting-island options can affect a different island. Check `[Gen] StartTemple injection` in `BepInEx/LogOutput.log`.
+- DiscoveryRadius 1.1.1 can throw a host-side error on a PlayFab/crossplay join. Host with Crossplay off, update DiscoveryRadius when a fixed version is available, or disable it on the host.
 
 ## Install
 
@@ -156,7 +157,7 @@ Platform docs are generated or validated from the curated sources:
 - The release script only validates both docs; run `docs:nexus` manually and commit the result before releasing.
 - Paste `docs/nexus/CHANGELOG.txt` into the Nexus changelog entry and `docs/nexus/DESCRIPTION.bbcode` into the description source mode when the page changes.
 - Published pages must not track `main`: `build-thunderstore.ps1` rewrites image URLs in the packaged `README.md` from `/main/docs/images/` to `/v<version>/docs/images/`. The curated `docs/thunderstore/README.md` keeps `/main/` so GitHub previews work before the tag exists.
-- Before pasting `docs/nexus/DESCRIPTION.bbcode` into the Nexus description, replace `/main/docs/images/` with `/v<version>/docs/images/`. Images stay on GitHub; no gallery upload or API key is needed.
+- `docs/nexus/DESCRIPTION.bbcode` pins image URLs to the current release tag (`/v0.4.0/`). When preparing the next release, update that tag before pasting the description into Nexus. Images stay on GitHub; no gallery upload or API key is needed.
 - Do not keep old image files for backwards compatibility. A short gap with missing images on the previously published page until the new release is live is expected.
 
 ## Configuration
@@ -168,9 +169,11 @@ Platform docs are generated or validated from the curated sources:
 | 1 General | `Enabled` | `true` |
 | 1 General | `DebugSelfTest` | `false` |
 | 1 General | `LocalSidecarFallback` | `false` |
+| 1 General | `UseCustomValues` | `false` |
 | 2 Generation | `StartIslandSizeScale` | `1.0` |
 
 - `StartIslandSizeScale`: how much of the seed-shaped start-island outline becomes land (`1.0` default; lower values leave more water and a thinner core, higher values fill the outline). Only used with `Small island`.
+- `UseCustomValues`: turns on the optional `[3 Custom - Generation]` and `[4 Custom - Locations]` overrides for new worlds. Empty keys inherit the selected preset; Vanilla worlds ignore custom values.
 
 `LandReductionMode`, `PeakProtection` and mountain-compression keys are no longer used.
 

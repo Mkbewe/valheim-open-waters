@@ -45,3 +45,16 @@
 - The board tracks issues; pull requests are not added as separate cards.
 - New issues are added to the board automatically by the **Auto-add to project**
   workflow
+
+## Releases
+
+- A version bump and player-facing documentation changes are part of the release
+  work, not a follow-up. Finish them before tagging or publishing a release.
+- Before a release, bump `package.json` and `manifest.json`, update both
+  changelogs, and update the Thunderstore and Nexus sources, including the Nexus
+  description when config or player-facing behavior changed.
+- Do not leave version or documentation work as a mental note for later. Create
+  or update a release checklist/issue and complete it in the release branch.
+- Run `npm run docs:nexus`, `npm run docs:nexus:check`,
+  `npm run docs:thunderstore:check` and the full test suite before tagging.
+- Treat stale release docs as a release blocker, not as optional cleanup.

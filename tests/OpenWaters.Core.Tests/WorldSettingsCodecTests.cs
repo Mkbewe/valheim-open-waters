@@ -5,6 +5,23 @@ public class WorldSettingsCodecTests
     private static WorldSettings Sample(string uid = null) =>
         new WorldSettings(WorldSettings.MediumIslands, 8000, 2, 1, true, uid: uid);
 
+    private static GenerationTuning CustomTuningValues()
+    {
+        return new GenerationTuning
+        {
+            LandFraction = 0.31f,
+            FrequencyScale = 0.55f,
+            DetailDamping = 0.44f,
+            DragonqueenMinAltitude = 71f,
+            MountainCaveMinAltitude = 72f,
+            MountainCaveMinDistance = 730f,
+            HildirCaveMinAltitude = 141f,
+            MountainRunestoneMinAltitude = 88f,
+            IslandMaskStrength = 0.55f,
+            IslandMaskScale = 1.4f
+        };
+    }
+
     [Fact]
     public void SmallStartIsland_RoundTripsAndDefaultsToFalse()
     {
@@ -37,7 +54,7 @@ public class WorldSettingsCodecTests
     }
 
     [Fact]
-    public void RoundTrip_PreservesAllFields()
+    public void RoundTrip_PreservesAllFormFields()
     {
         WorldSettings original = Sample();
         string text = WorldSettingsCodec.Serialize(original, "my-seed");
@@ -48,6 +65,9 @@ public class WorldSettingsCodecTests
         Assert.Equal(original.BiomeLimit, parsed.BiomeLimit);
         Assert.Equal(original.StartBiomeLimit, parsed.StartBiomeLimit);
         Assert.Equal(original.ExcludeMountains, parsed.ExcludeMountains);
+        Assert.Equal(original.SmallStartIsland, parsed.SmallStartIsland);
+        Assert.Equal(original.StartIslandSizeScale, parsed.StartIslandSizeScale);
+        Assert.Equal(original.UseCustomValues, parsed.UseCustomValues);
     }
 
     [Fact]
@@ -174,82 +194,93 @@ public class WorldSettingsCodecTests
     public void EffectiveTuningValues_RoundTrip()
     {
         WorldSettings original = new WorldSettings(
-            WorldSettings.LowIslands, 9000, 0, 2, true, "0.4.0",
-            0.31f, 0.55f, 0.44f,
-            0.62f, 0.81f, 0.22f);
+            WorldSettings.LowIslands, 9000, 0, 2, true, "0.4.0", CustomTuningValues(),
+            useCustomValues: true);
         string text = WorldSettingsCodec.Serialize(original, "seed-a");
 
         Assert.True(WorldSettingsCodec.TryParse(text, out WorldSettings parsed));
-        Assert.Equal(0.31f, parsed.LowLandFraction);
-        Assert.Equal(0.55f, parsed.LowFrequencyScale);
-        Assert.Equal(0.44f, parsed.LowDetailDamping);
-        Assert.Equal(0.62f, parsed.MediumLandFraction);
-        Assert.Equal(0.81f, parsed.MediumFrequencyScale);
-        Assert.Equal(0.22f, parsed.MediumDetailDamping);
+        Assert.Equal(0.31f, parsed.LandFraction);
+        Assert.Equal(0.55f, parsed.FrequencyScale);
+        Assert.Equal(0.44f, parsed.DetailDamping);
+        Assert.Equal(71f, parsed.DragonqueenMinAltitude);
+        Assert.Equal(72f, parsed.MountainCaveMinAltitude);
+        Assert.Equal(730f, parsed.MountainCaveMinDistance);
+        Assert.Equal(141f, parsed.HildirCaveMinAltitude);
+        Assert.Equal(88f, parsed.MountainRunestoneMinAltitude);
+        Assert.Equal(0.55f, parsed.IslandMaskStrength);
+        Assert.Equal(1.4f, parsed.IslandMaskScale);
         Assert.Equal("0.4.0", parsed.ModVersion);
+        Assert.True(parsed.UseCustomValues);
     }
 
     [Fact]
-    public void HighPreset_RoundTrips()
+    public void PresetDefaults_AreCopiedIntoTheEffectiveSet()
     {
-        WorldSettings original = new WorldSettings(
-            WorldSettings.HighIslands, 9000, 0, 0, false);
+        foreach (int preset in new[]
+                 {
+                     WorldSettings.LowIslands, WorldSettings.MediumIslands,
+                     WorldSettings.HighIslands, WorldSettings.VanillaIslands
+                 })
+        {
+            WorldSettings settings = new WorldSettings(preset, 9000, 0, 0, false);
+            string text = WorldSettingsCodec.Serialize(settings, "seed-a");
 
-        string text = WorldSettingsCodec.Serialize(original, "seed-a");
+            Assert.True(WorldSettingsCodec.TryParse(text, out WorldSettings parsed));
+            Assert.Equal(PresetTuning.For(preset).LandFraction, parsed.LandFraction);
+            Assert.Equal(PresetTuning.For(preset).MountainCaveMinAltitude,
+                parsed.MountainCaveMinAltitude);
+        }
+    }
 
+    [Fact]
+    public void UseCustomValues_RoundTrips()
+    {
+        WorldSettings custom = new WorldSettings(
+            WorldSettings.HighIslands, 9000, 0, 0, false,
+            useCustomValues: true);
+        string text = WorldSettingsCodec.Serialize(custom, "seed-a");
+
+        Assert.Contains("useCustomValues=true", text);
         Assert.True(WorldSettingsCodec.TryParse(text, out WorldSettings parsed));
+        Assert.True(parsed.UseCustomValues);
         Assert.Equal(WorldSettings.HighIslands, parsed.IslandAmount);
-        Assert.Equal(0.70f, parsed.HighLandFraction);
-        Assert.Equal(0.70f, parsed.HighFrequencyScale);
-        Assert.Equal(0.35f, parsed.HighDetailDamping);
-        Assert.Equal(80f, parsed.HighDragonqueenAltitude);
-        Assert.Equal(90f, parsed.HighMountainCaveAltitude);
-        Assert.Equal(150f, parsed.HighHildirCaveAltitude);
-        Assert.Equal(90f, parsed.HighMountainRunestoneAltitude);
-        Assert.Equal(150f, parsed.HighMountainCaveDistance);
     }
 
     [Fact]
-    public void MissingHighFields_UseDefaults()
-    {
-        WorldSettings original = new WorldSettings(
-            WorldSettings.HighIslands, 9000, 0, 0, false);
-        string text = WorldSettingsCodec.Serialize(original, "seed-a");
-        string withoutHigh = System.Text.RegularExpressions.Regex.Replace(
-            text, @"^high.*\r?\n", string.Empty,
-            System.Text.RegularExpressions.RegexOptions.Multiline);
-
-        Assert.True(WorldSettingsCodec.TryParse(withoutHigh, out WorldSettings parsed));
-        Assert.Equal(WorldSettings.HighIslands, parsed.IslandAmount);
-        Assert.Equal(WorldSettings.HighLandFractionDefault, parsed.HighLandFraction);
-        Assert.Equal(WorldSettings.HighFrequencyScaleDefault, parsed.HighFrequencyScale);
-        Assert.Equal(WorldSettings.HighDetailDampingDefault, parsed.HighDetailDamping);
-    }
-
-    [Fact]
-    public void MissingField_IsRejected()
+    public void SidecarWithoutUseCustomValues_LoadsWithTheFlagOff()
     {
         string text = WorldSettingsCodec.Serialize(Sample(), "seed-a")
-            .Replace("mediumDetailDamping=0.35\n", string.Empty);
+            .Replace("useCustomValues=false\n", string.Empty);
+
+        Assert.True(WorldSettingsCodec.TryParse(text, out WorldSettings parsed));
+        Assert.False(parsed.UseCustomValues);
+        Assert.Equal(PresetTuning.Medium.LandFraction, parsed.LandFraction);
+    }
+
+    [Fact]
+    public void MissingEffectiveField_IsRejected()
+    {
+        string text = WorldSettingsCodec.Serialize(Sample(), "seed-a")
+            .Replace("landFraction=0.5\n", string.Empty);
         Assert.False(WorldSettingsCodec.TryParse(text, out _));
     }
 
     [Fact]
     public void InvalidTuningValues_AreRejected()
     {
+        GenerationTuning notANumber = CustomTuningValues();
+        notANumber.LandFraction = float.NaN;
         WorldSettings invalid = new WorldSettings(
-            WorldSettings.LowIslands, 10000, 0, 0, false, "0.1.0",
-            float.NaN, 0.6f, 0.35f,
-            0.5f, 0.7f, 0.35f);
-        string text = WorldSettingsCodec.Serialize(invalid, "seed-a");
-        Assert.False(WorldSettingsCodec.TryParse(text, out _));
+            WorldSettings.LowIslands, 10000, 0, 0, false, "0.1.0", notANumber);
+        Assert.False(WorldSettingsCodec.TryParse(
+            WorldSettingsCodec.Serialize(invalid, "seed-a"), out _));
 
-        WorldSettings outOfRange = new WorldSettings(
-            WorldSettings.LowIslands, 10000, 0, 0, false, "0.1.0",
-            5f, 0.6f, 0.35f,
-            0.5f, 0.7f, 0.35f);
-        text = WorldSettingsCodec.Serialize(outOfRange, "seed-a");
-        Assert.False(WorldSettingsCodec.TryParse(text, out _));
+        GenerationTuning outOfRange = CustomTuningValues();
+        outOfRange.FrequencyScale = 5f;
+        WorldSettings tooLarge = new WorldSettings(
+            WorldSettings.LowIslands, 10000, 0, 0, false, "0.1.0", outOfRange);
+        Assert.False(WorldSettingsCodec.TryParse(
+            WorldSettingsCodec.Serialize(tooLarge, "seed-a"), out _));
     }
 
     [Fact]
@@ -323,44 +354,27 @@ public class WorldSettingsCodecTests
     public void NoiseTuning_RoundTrips()
     {
         WorldSettings original = new WorldSettings(
-            WorldSettings.LowIslands, 9000, 0, 0, false,
-            noisePowerOverride: 1.85f,
-            islandMaskStrength: 0.55f,
-            islandMaskScale: 1.4f);
+            WorldSettings.LowIslands, 9000, 0, 0, false, tuning: CustomTuningValues());
         string text = WorldSettingsCodec.Serialize(original, "seed-a");
 
         Assert.True(WorldSettingsCodec.TryParse(text, out WorldSettings parsed));
-        Assert.Equal(1.85f, parsed.NoisePowerOverride);
         Assert.Equal(0.55f, parsed.IslandMaskStrength);
         Assert.Equal(1.4f, parsed.IslandMaskScale);
     }
 
     [Fact]
-    public void MountainTuning_RoundTrips()
+    public void EffectiveLocationTuning_RoundTrips()
     {
         WorldSettings original = new WorldSettings(
-            WorldSettings.LowIslands, 9000, 0, 0, false,
-            lowMountainCaveAltitude: 85f,
-            lowMountainCaveDistance: 150f,
-            mediumMountainCaveAltitude: 90f,
-            mediumMountainCaveDistance: 150f);
+            WorldSettings.LowIslands, 9000, 0, 0, false, tuning: CustomTuningValues());
         string text = WorldSettingsCodec.Serialize(original, "seed-a");
 
         Assert.True(WorldSettingsCodec.TryParse(text, out WorldSettings parsed));
-        Assert.Equal(85f, parsed.LowMountainCaveAltitude);
-        Assert.Equal(150f, parsed.LowMountainCaveDistance);
-        Assert.Equal(90f, parsed.MediumMountainCaveAltitude);
-        Assert.Equal(150f, parsed.MediumMountainCaveDistance);
-    }
-
-    [Fact]
-    public void MountainTuning_UsesConfigRanges()
-    {
-        WorldSettings settings = new WorldSettings(
-            WorldSettings.LowIslands, 9000, 0, 0, false,
-            lowMountainCaveDistance: 800f);
-        string text = WorldSettingsCodec.Serialize(settings, "seed-a");
-        Assert.True(WorldSettingsCodec.TryParse(text, out _));
+        Assert.Equal(72f, parsed.MountainCaveMinAltitude);
+        Assert.Equal(730f, parsed.MountainCaveMinDistance);
+        Assert.Equal(141f, parsed.HildirCaveMinAltitude);
+        Assert.Equal(88f, parsed.MountainRunestoneMinAltitude);
+        Assert.Equal(71f, parsed.DragonqueenMinAltitude);
     }
 
     [Fact]
@@ -378,17 +392,12 @@ public class WorldSettingsCodecTests
     }
 
     [Fact]
-    public void MissingNoiseTuning_UsesDefaults()
+    public void MissingNoiseTuningField_IsRejected()
     {
         string text = WorldSettingsCodec.Serialize(Sample(), "seed-a")
-            .Replace("noisePowerOverride=0\n", string.Empty)
-            .Replace("islandMaskStrength=0.2\n", string.Empty)
-            .Replace("islandMaskScale=0.7\n", string.Empty);
+            .Replace("islandMaskStrength=0.2\n", string.Empty);
 
-        Assert.True(WorldSettingsCodec.TryParse(text, out WorldSettings parsed));
-        Assert.Equal(0f, parsed.NoisePowerOverride);
-        Assert.Equal(0.20f, parsed.IslandMaskStrength);
-        Assert.Equal(0.7f, parsed.IslandMaskScale);
+        Assert.False(WorldSettingsCodec.TryParse(text, out _));
     }
 
     [Fact]
@@ -408,5 +417,36 @@ public class WorldSettingsCodecTests
             generatorVersion: WorldSettings.GeneratorVersion);
 
         Assert.True(settings.IsGeneratorCompatible);
+    }
+
+    [Fact]
+    public void VanillaWorld_HasNeutralGlobalTuning()
+    {
+        GenerationTuning tuning = PresetTuning.Medium.Copy();
+        tuning.IslandMaskStrength = 0.9f;
+        WorldSettings settings = new WorldSettings(
+            WorldSettings.VanillaIslands, 10000, 0, 0, false,
+            tuning: tuning, smallStartIsland: true, useCustomValues: true);
+
+        Assert.Equal(1f, settings.LandFraction);
+        Assert.Equal(1f, settings.FrequencyScale);
+        Assert.Equal(1f, settings.DetailDamping);
+        Assert.Equal(0f, settings.IslandMaskStrength);
+        Assert.Equal(0f, settings.Tuning.IslandMaskStrength);
+        Assert.False(settings.UseCustomValues);
+        Assert.False(settings.AppliesTuning);
+        Assert.True(settings.AffectsGeneration);
+    }
+
+    [Fact]
+    public void PresetId_OnlyGatesWhetherTuningApplies()
+    {
+        WorldSettings low = new WorldSettings(WorldSettings.LowIslands, 10000, 0, 0, false);
+        WorldSettings high = new WorldSettings(WorldSettings.HighIslands, 10000, 0, 0, false);
+
+        Assert.True(low.AppliesTuning);
+        Assert.True(high.AppliesTuning);
+        Assert.Equal(PresetTuning.Low.LandFraction, low.LandFraction);
+        Assert.Equal(PresetTuning.High.LandFraction, high.LandFraction);
     }
 }

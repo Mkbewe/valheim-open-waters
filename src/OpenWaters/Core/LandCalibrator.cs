@@ -4,7 +4,7 @@ namespace OpenWaters
 {
     internal sealed class LandCalibrator
     {
-        private const int Samples = 512;
+        private const int DefaultSamples = 512;
         private const float EdgeSize = 500f;
         // Valheim's visible land starts at 30 m; this is the matching normalized
         // height (base height is roughly height in metres / 200).
@@ -12,20 +12,22 @@ namespace OpenWaters
         private const float MountainThreshold = 0.4f;
 
         private readonly float _radius;
+        private readonly int _samples;
 
         public float[] Modified { get; private set; }
         public int VanillaLand { get; private set; }
         public int ReportedTargetLand { get; private set; }
         public int ActualLand { get; private set; }
         public int ActualMountains { get; private set; }
-        public LandCalibrator(float radius)
+        public LandCalibrator(float radius, int samples = DefaultSamples)
         {
             _radius = radius + EdgeSize;
+            _samples = samples;
         }
 
         public void Run(NoiseField field, Func<float, float, bool> isVanillaLand)
         {
-            int size = Samples;
+            int size = _samples;
             float cellSize = 2f * _radius / size;
             Modified = new float[size * size];
             VanillaLand = 0;

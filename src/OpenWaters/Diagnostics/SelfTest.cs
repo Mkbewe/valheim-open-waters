@@ -66,6 +66,20 @@ namespace OpenWaters
                 return state.Resolve("seed-a", out _) == RemoteSettingsStatus.NoSnapshot;
             });
 
+            Check(log, "custom flag and effective values round-trip", ref passed, ref failed, () =>
+            {
+                GenerationTuning tuning = PresetTuning.Medium.Copy();
+                tuning.LandFraction = 0.8f;
+                WorldSettings settings = new WorldSettings(
+                    WorldSettings.MediumIslands, 8000, 0, 1, false, "0.4.0", tuning,
+                    useCustomValues: true);
+                string payload = WorldSettingsCodec.Serialize(settings, "seed-a", includeUid: false);
+                return WorldSettingsCodec.TryParse(payload, out WorldSettings parsed) &&
+                       parsed.UseCustomValues &&
+                       Math.Abs(parsed.LandFraction - 0.8f) < 0.0001f &&
+                       Math.Abs(parsed.FrequencyScale - PresetTuning.Medium.FrequencyScale) < 0.0001f;
+            });
+
             log($"[SelfTest] Done: {passed} passed, {failed} failed.");
         }
 

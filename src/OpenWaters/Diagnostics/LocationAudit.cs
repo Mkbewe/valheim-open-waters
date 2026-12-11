@@ -32,7 +32,9 @@ namespace OpenWaters
             new LocationTarget { Name = "TrollCave02", Minimum = _ => 1 }
         };
 
-        // Frost caves scale with land, so denser presets get a higher warning floor.
+        // Frost caves scale with land, so denser presets get a higher warning
+        // floor. Diagnostics-only exception: this uses the preset stored in the
+        // sidecar, not a generation decision (see #93).
         private static int MountainCaveMinimum(int islandAmount)
         {
             return islandAmount switch

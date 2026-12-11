@@ -58,7 +58,7 @@ Valheim 1.0.x mod for BepInEx that adds more water, increases open ocean and red
 - Hosted worlds synchronize their generation settings to clients during the handshake; every client needs the mod when the world uses custom settings. Steam Cloud worlds keep their settings file in the cloud save folder; local worlds keep it in `worlds_local`.
 - Local settings files are matched by the world UID. A file that exists but cannot be read, has no matching UID, or uses an old format blocks the world with a message. Back up old saves and create a new world.
 - `LocalSidecarFallback` is off by default; enabling it can change terrain on a vanilla host.
-- Land reduction is derived from config on each generation; there is no calibration offset or disk cache. Only preview textures are cached.
+- Land reduction derives its noise power from the stored `LandFraction`; there is no calibration offset or disk cache. Only preview textures are cached.
 - The starting island is the only island with biome limits; the general per-island biome limit is stored but not applied yet.
 - Spawn alignment is best-effort: if no valid spot for the spawn temple is found on the detected island, vanilla placement is kept and the starting-island options can affect a different island. Check `[Gen] StartTemple injection` in `BepInEx/LogOutput.log`.
 
@@ -169,38 +169,8 @@ Platform docs are generated or validated from the curated sources:
 | 1 General | `DebugSelfTest` | `false` |
 | 1 General | `LocalSidecarFallback` | `false` |
 | 2 Generation | `StartIslandSizeScale` | `1.0` |
-| 2 Generation | `NoisePowerOverride` | `0` |
-| 2 Generation | `IslandMaskStrength` | `0.20` |
-| 2 Generation | `IslandMaskScale` | `0.7` |
-| 3 Low | `LandFraction` | `0.35` |
-| 3 Low | `FrequencyScale` | `0.70` |
-| 3 Low | `DetailDamping` | `0.35` |
-| 3 Low | `DragonqueenMinAltitude` | `80` |
-| 3 Low | `MountainCaveMinAltitude` | `85` |
-| 3 Low | `MountainCaveMinDistance` | `150` |
-| 3 Low | `HildirCaveMinAltitude` | `150` |
-| 3 Low | `MountainRunestoneMinAltitude` | `90` |
-| 4 Medium | `LandFraction` | `0.50` |
-| 4 Medium | `FrequencyScale` | `0.70` |
-| 4 Medium | `DetailDamping` | `0.35` |
-| 4 Medium | `DragonqueenMinAltitude` | `80` |
-| 4 Medium | `MountainCaveMinAltitude` | `90` |
-| 4 Medium | `MountainCaveMinDistance` | `150` |
-| 4 Medium | `HildirCaveMinAltitude` | `150` |
-| 4 Medium | `MountainRunestoneMinAltitude` | `90` |
 
-`[3 Low]` replaces the old `[3 Few]` section. Old `[3 Few]` keys are ignored; delete the old config or recreate it to pick up the new section.
-
-`LandFraction` is relative to vanilla land for the same seed, not a percentage of the world. Lower values mean less land; lower `FrequencyScale` means larger islands.
-
-`High` uses fixed tuning in code and has no config section. The numeric target is `LandFraction = 0.70`, with its frequency, detail and mountain-location values held in the build.
-
-- `NoisePowerOverride`: `0` = automatic; higher values remove more land.
-- `IslandMaskStrength`: regional land-density variation.
-- `IslandMaskScale`: region size; lower values make larger regions.
 - `StartIslandSizeScale`: how much of the seed-shaped start-island outline becomes land (`1.0` default; lower values leave more water and a thinner core, higher values fill the outline). Only used with `Small island`.
-
-`NoisePowerOverride`, `IslandMaskStrength` and `IslandMaskScale` only affect Low, Medium and High. Vanilla ignores them, even with `Small island`: only the start area changes, the rest stays vanilla.
 
 `LandReductionMode`, `PeakProtection` and mountain-compression keys are no longer used.
 

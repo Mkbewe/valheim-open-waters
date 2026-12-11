@@ -135,14 +135,30 @@ namespace OpenWaters
                 return;
             }
 
+            // Global noise is driven by the effective values, not the preset id:
+            // a vanilla effective set leaves the world untouched outside the
+            // start island, while any reduced or masked value needs the field.
             session.UsesGlobalNoise =
-                settings.IslandAmount != WorldSettings.VanillaIslands ||
+                settings.LandFraction < 1f ||
+                settings.FrequencyScale != 1f ||
+                settings.DetailDamping != 1f ||
+                settings.IslandMaskStrength > 0f ||
                 settings.SmallStartIsland;
             NoiseFieldConfig config = CreateConfig(session);
+            float radius = settings.WorldRadius;
+            if (session.UsesGlobalNoise)
+            {
+                // Patch vanilla's height pipeline: sample its raw noise once and
+                // derive the power that lands near LandFraction of vanilla land.
+                // The calibrator creates its own start-island-free clone.
+                LandReduction.Configure(config, NoisePowerCalibrator.Calibrate(
+                    config, new UnityNoise(), radius,
+                    (wx, wy) => original(wx, wy, false) > LandCalibrator.VisibleLandThreshold,
+                    settings.LandFraction));
+            }
             NoiseField field = new NoiseField(new UnityNoise(), config);
             session.Field = field;
             session.SmallStartBiomeRadius = field.SmallStartBiomeRadius;
-            float radius = settings.WorldRadius;
 
             if (!session.UsesGlobalNoise)
             {
@@ -197,6 +213,7 @@ namespace OpenWaters
             long elapsedMs = (DateTime.UtcNow.Ticks - started) / TimeSpan.TicksPerMillisecond;
             OpenWatersPlugin.Log.LogInfo(
                 $"[Gen] Noise frequency: preset={WorldSettingsStore.GetDisplayName(settings)}, " +
+                $"custom={settings.UseCustomValues}, " +
                 $"reduction={field.LandReductionDescription}, " +
                 $"scale={field.FrequencyScale:0.00}, detail={field.DetailDamping:0.00}, " +
                 $"vanillaLand={calibrator.VanillaLand}, " +
@@ -256,13 +273,7 @@ namespace OpenWaters
                 Offset1 = session.Offset1,
                 MinMountainDistance = session.MinMountainDistance
             };
-            // Vanilla keeps the vanilla field outside the start island:
-            // FrequencyScale, DetailDamping and LandFraction resolve to 1 and
-            // the effective mask/power are 0, so only the island block changes.
-            LandReduction.Configure(
-                config, settings.LandFraction, settings.IslandAmount,
-                settings.EffectiveNoisePowerOverride);
-            config.IslandMaskStrength = settings.EffectiveIslandMaskStrength;
+            config.IslandMaskStrength = settings.IslandMaskStrength;
             config.IslandMaskScale = settings.IslandMaskScale;
             config.SmallStartIsland = settings.SmallStartIsland;
             config.SmallStartScale = SmallStartScale(session);

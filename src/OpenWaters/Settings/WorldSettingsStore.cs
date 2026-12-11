@@ -68,8 +68,11 @@ namespace OpenWaters
             _remote.Clear();
         }
 
+        // The single resolver: new worlds and the preview world both go through
+        // here, so the effective values are identical for generation and preview.
         public static WorldSettings FromCurrentSettings(string seed, string uid = null)
         {
+            GenerationTuning tuning = OpenWatersSettings.Effective;
             return new WorldSettings(
                 OpenWatersSettings.IslandAmount,
                 OpenWatersSettings.WorldRadius,
@@ -77,28 +80,11 @@ namespace OpenWaters
                 OpenWatersSettings.StartBiomeLimit,
                 OpenWatersSettings.ExcludeMountains,
                 OpenWatersPlugin.PluginVersion,
-                OpenWatersSettings.LowLandFraction,
-                OpenWatersSettings.LowFrequencyScale,
-                OpenWatersSettings.LowDetailDamping,
-                OpenWatersSettings.MediumLandFraction,
-                OpenWatersSettings.MediumFrequencyScale,
-                OpenWatersSettings.MediumDetailDamping,
+                tuning,
                 uid: uid,
-                noisePowerOverride: OpenWatersSettings.NoisePowerOverride,
-                islandMaskStrength: OpenWatersSettings.IslandMaskStrength,
-                islandMaskScale: OpenWatersSettings.IslandMaskScale,
-                lowDragonqueenAltitude: OpenWatersSettings.LowDragonqueenAltitude,
-                lowMountainCaveAltitude: OpenWatersSettings.LowMountainCaveAltitude,
-                lowHildirCaveAltitude: OpenWatersSettings.LowHildirCaveAltitude,
-                lowMountainRunestoneAltitude: OpenWatersSettings.LowMountainRunestoneAltitude,
-                mediumDragonqueenAltitude: OpenWatersSettings.MediumDragonqueenAltitude,
-                mediumMountainCaveAltitude: OpenWatersSettings.MediumMountainCaveAltitude,
-                mediumHildirCaveAltitude: OpenWatersSettings.MediumHildirCaveAltitude,
-                mediumMountainRunestoneAltitude: OpenWatersSettings.MediumMountainRunestoneAltitude,
-                lowMountainCaveDistance: OpenWatersSettings.LowMountainCaveDistance,
-                mediumMountainCaveDistance: OpenWatersSettings.MediumMountainCaveDistance,
                 smallStartIsland: OpenWatersSettings.SmallStartIsland,
-                startIslandSizeScale: OpenWatersSettings.StartIslandSizeScale);
+                startIslandSizeScale: OpenWatersSettings.StartIslandSizeScale,
+                useCustomValues: OpenWatersSettings.UseCustomValues);
         }
 
         public static bool TryWriteForNewWorld(

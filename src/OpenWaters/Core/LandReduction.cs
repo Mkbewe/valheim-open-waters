@@ -4,35 +4,18 @@ namespace OpenWaters
 {
     internal static class LandReduction
     {
-        private const float PowerExponent = 1.85f;
-        private const float LowSlope = 1.12f;
-        private const float MediumSlope = 1.08f;
-        // Tuned down from 1.04: the old value landed well below the 70% land
-        // target on real seeds. 0.85 derives a power near 1.09, landing just
-        // under the target on average (prefer slightly too little land).
-        private const float HighSlope = 0.85f;
+        public const float MinPower = 1f;
+        public const float MaxPower = 4f;
 
-        public static float NormalizePower(float value)
+        // Power is derived from the seed's noise distribution by
+        // NoisePowerCalibrator; the generator only applies it here.
+        public static void Configure(NoiseFieldConfig config, float power)
         {
-            return value > 0f && value < 1f ? 0f : value;
-        }
-
-        public static float SlopeFor(int islandAmount)
-        {
-            return islandAmount == WorldSettings.LowIslands ? LowSlope :
-                islandAmount == WorldSettings.HighIslands ? HighSlope : MediumSlope;
-        }
-
-        public static void Configure(
-            NoiseFieldConfig config, float landFraction, int islandAmount,
-            float powerOverride = 0f)
-        {
-            float fraction = MathUtil.Clamp01(landFraction);
-            float missing = 1f - fraction;
-            float overridePower = NormalizePower(powerOverride);
-            config.NoisePower = overridePower > 0f
-                ? overridePower
-                : 1f + (float)Math.Pow(missing, PowerExponent) * SlopeFor(islandAmount);
+            if (float.IsNaN(power))
+            {
+                power = MinPower;
+            }
+            config.NoisePower = power < MinPower ? MinPower : power > MaxPower ? MaxPower : power;
         }
 
         public static string Describe(NoiseFieldConfig config)

@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -29,7 +30,14 @@ namespace OpenWaters
         private static readonly Color Orange = new Color(1f, 0.714f, 0.361f, 1f);
         private static readonly Color LineColor = new Color(1f, 0.714f, 0.361f, 0.85f);
         private static readonly Color ValueColor = new Color(0.9f, 0.86f, 0.78f, 1f);
-        private static readonly string[] IslandLabels = { "Few", "Medium", "Vanilla" };
+        private static readonly string[] IslandLabels = { "Low", "Medium", "High", "Vanilla" };
+        private static readonly int[] IslandValues =
+        {
+            OpenWatersSettings.LowIslands,
+            OpenWatersSettings.MediumIslands,
+            OpenWatersSettings.HighIslandAmount,
+            OpenWatersSettings.VanillaIslandAmount
+        };
         private static readonly string[] BiomeLimitLabels = { "1", "2", "Vanilla" };
         private RectTransform _section;
         private RectTransform _sliderRow;
@@ -315,9 +323,11 @@ namespace OpenWaters
         private void CreateSliderRow(FejdStartup startup, Transform parent)        {
             TMP_Text titleSource = FindSourceLabel(startup);
             TMP_Text labelSource = FindText(startup, "Seed") ?? titleSource;
-            int initial = Mathf.Clamp(OpenWatersSettings.IslandAmount, 0, IslandLabels.Length - 1);
+            int initial = Mathf.Clamp(
+                Array.IndexOf(IslandValues, OpenWatersSettings.IslandAmount),
+                0, IslandLabels.Length - 1);
 
-            _sliderHeader = CreateText(parent, "Header", "Number of islands", titleSource, Orange, 20f, TextAlignmentOptions.Center);
+            _sliderHeader = CreateText(parent, "Header", "Land amount", titleSource, Orange, 20f, TextAlignmentOptions.Center);
             _sliderHeader.rectTransform.sizeDelta = new Vector2(400f, 22f);
 
             _sliderRow = CreateContainer(parent, "OpenWaters_IslandsRow");
@@ -548,7 +558,7 @@ namespace OpenWaters
         private void OnIslandsChanged(float value)
         {
             int index = Mathf.Clamp(Mathf.RoundToInt(value), 0, IslandLabels.Length - 1);
-            OpenWatersSettings.IslandAmount = index;
+            OpenWatersSettings.IslandAmount = IslandValues[index];
             if (_valueLabel != null)
             {
                 _valueLabel.text = IslandLabels[index];

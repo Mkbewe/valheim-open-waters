@@ -18,20 +18,20 @@ namespace OpenWaters
         internal static ConfigEntry<bool> DebugSelfTestConfig;
         internal static ConfigEntry<bool> LocalSidecarFallbackConfig;
         internal static ConfigEntry<float> StartIslandSizeScaleConfig;
-        internal static ConfigEntry<float> FewLandFractionConfig;
-        internal static ConfigEntry<float> FewFrequencyScaleConfig;
-        internal static ConfigEntry<float> FewDetailDampingConfig;
+        internal static ConfigEntry<float> LowLandFractionConfig;
+        internal static ConfigEntry<float> LowFrequencyScaleConfig;
+        internal static ConfigEntry<float> LowDetailDampingConfig;
         internal static ConfigEntry<float> MediumLandFractionConfig;
         internal static ConfigEntry<float> MediumFrequencyScaleConfig;
         internal static ConfigEntry<float> MediumDetailDampingConfig;
         internal static ConfigEntry<float> NoisePowerOverrideConfig;
         internal static ConfigEntry<float> IslandMaskStrengthConfig;
         internal static ConfigEntry<float> IslandMaskScaleConfig;
-        internal static ConfigEntry<float> FewDragonqueenAltitudeConfig;
-        internal static ConfigEntry<float> FewMountainCaveAltitudeConfig;
-        internal static ConfigEntry<float> FewMountainCaveDistanceConfig;
-        internal static ConfigEntry<float> FewHildirCaveAltitudeConfig;
-        internal static ConfigEntry<float> FewMountainRunestoneAltitudeConfig;
+        internal static ConfigEntry<float> LowDragonqueenAltitudeConfig;
+        internal static ConfigEntry<float> LowMountainCaveAltitudeConfig;
+        internal static ConfigEntry<float> LowMountainCaveDistanceConfig;
+        internal static ConfigEntry<float> LowHildirCaveAltitudeConfig;
+        internal static ConfigEntry<float> LowMountainRunestoneAltitudeConfig;
         internal static ConfigEntry<float> MediumDragonqueenAltitudeConfig;
         internal static ConfigEntry<float> MediumMountainCaveAltitudeConfig;
         internal static ConfigEntry<float> MediumMountainCaveDistanceConfig;
@@ -64,27 +64,27 @@ namespace OpenWaters
                 2f,
                 "How much of the seed-shaped start-island outline becomes land: lower values leave more water and a thinner core, higher values fill the outline. Only used with Small island.");
 
-            FewLandFractionConfig = BindFloat(
-                "3 Few",
+            LowLandFractionConfig = BindFloat(
+                "3 Low",
                 "LandFraction",
                 0.35f,
                 0.01f,
                 1f,
-                "Target land fraction for Few (relative to vanilla land).");
-            FewFrequencyScaleConfig = BindFloat(
-                "3 Few",
+                "Target land fraction for Low (relative to vanilla land).");
+            LowFrequencyScaleConfig = BindFloat(
+                "3 Low",
                 "FrequencyScale",
-                0.60f,
+                0.70f,
                 0.10f,
                 2f,
-                "Noise frequency multiplier for Few. Lower values create larger islands.");
-            FewDetailDampingConfig = BindFloat(
-                "3 Few",
+                "Noise frequency multiplier for Low. Lower values create larger islands.");
+            LowDetailDampingConfig = BindFloat(
+                "3 Low",
                 "DetailDamping",
                 0.35f,
                 0f,
                 1f,
-                "Detail noise multiplier for Few.");
+                "Detail noise multiplier for Low.");
             MediumLandFractionConfig = BindFloat(
                 "4 Medium",
                 "LandFraction",
@@ -113,14 +113,14 @@ namespace OpenWaters
                 0f,
                 4f,
                 "Noise power exponent for land reduction. 0 derives it from the target land " +
-                "fraction; higher values remove more land. Used by Few and Medium.");
+                "fraction; higher values remove more land. Used by Low, Medium and High.");
             IslandMaskStrengthConfig = BindFloat(
                 "2 Generation",
                 "IslandMaskStrength",
                 0.20f,
                 0f,
                 1f,
-                "Strength of the slow island mask for Few and Medium. Higher values make a stronger " +
+                "Strength of the slow island mask for Low, Medium and High. Higher values make a stronger " +
                 "mix of large continents and small archipelagos.");
             IslandMaskScaleConfig = BindFloat(
                 "2 Generation",
@@ -128,23 +128,23 @@ namespace OpenWaters
                 0.7f,
                 0.2f,
                 2f,
-                "Size of the mask regions for Few and Medium. Lower values create larger regions.");
+                "Size of the mask regions for Low, Medium and High. Lower values create larger regions.");
 
-            FewDragonqueenAltitudeConfig = BindFloat(
-                "3 Few", "DragonqueenMinAltitude", 80f, 0f, 500f,
-                "Minimum altitude for the Dragonqueen altar with the Few preset.");
-            FewMountainCaveAltitudeConfig = BindFloat(
-                "3 Few", "MountainCaveMinAltitude", 85f, 0f, 500f,
-                "Minimum altitude for mountain caves with the Few preset.");
-            FewMountainCaveDistanceConfig = BindFloat(
-                "3 Few", "MountainCaveMinDistance", 150f, 0f, 1000f,
-                "Minimum distance between mountain caves with the Few preset.");
-            FewHildirCaveAltitudeConfig = BindFloat(
-                "3 Few", "HildirCaveMinAltitude", 150f, 0f, 500f,
-                "Minimum altitude for Hildir's cave with the Few preset.");
-            FewMountainRunestoneAltitudeConfig = BindFloat(
-                "3 Few", "MountainRunestoneMinAltitude", 90f, 0f, 500f,
-                "Minimum altitude for mountain runestones with the Few preset.");
+            LowDragonqueenAltitudeConfig = BindFloat(
+                "3 Low", "DragonqueenMinAltitude", 80f, 0f, 500f,
+                "Minimum altitude for the Dragonqueen altar with the Low preset.");
+            LowMountainCaveAltitudeConfig = BindFloat(
+                "3 Low", "MountainCaveMinAltitude", 85f, 0f, 500f,
+                "Minimum altitude for mountain caves with the Low preset.");
+            LowMountainCaveDistanceConfig = BindFloat(
+                "3 Low", "MountainCaveMinDistance", 150f, 0f, 1000f,
+                "Minimum distance between mountain caves with the Low preset.");
+            LowHildirCaveAltitudeConfig = BindFloat(
+                "3 Low", "HildirCaveMinAltitude", 150f, 0f, 500f,
+                "Minimum altitude for Hildir's cave with the Low preset.");
+            LowMountainRunestoneAltitudeConfig = BindFloat(
+                "3 Low", "MountainRunestoneMinAltitude", 90f, 0f, 500f,
+                "Minimum altitude for mountain runestones with the Low preset.");
             MediumDragonqueenAltitudeConfig = BindFloat(
                 "4 Medium", "DragonqueenMinAltitude", 80f, 0f, 500f,
                 "Minimum altitude for the Dragonqueen altar with the Medium preset.");

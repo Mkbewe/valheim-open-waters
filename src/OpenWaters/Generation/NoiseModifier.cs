@@ -200,7 +200,8 @@ namespace OpenWaters
                 $"reduction={field.LandReductionDescription}, " +
                 $"scale={field.FrequencyScale:0.00}, detail={field.DetailDamping:0.00}, " +
                 $"vanillaLand={calibrator.VanillaLand}, " +
-                $"target={calibrator.ReportedTargetLand}, actual={calibrator.ActualLand}, " +
+                $"requested={calibrator.ReportedTargetLand}, actual={calibrator.ActualLand} " +
+                $"(share={session.LandVsVanilla:P1}), " +
                 $"mountains={calibrator.ActualMountains} " +
                 $"({(calibrator.ActualLand > 0 ? 100f * calibrator.ActualMountains / calibrator.ActualLand : 0f):0}% of land), " +
                 (diagnostics ? $"mountains100={mountains100}, mountains200={mountains200}, " : "") +

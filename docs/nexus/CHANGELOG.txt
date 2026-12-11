@@ -1,17 +1,13 @@
-Released: 2026-12-03
+Released: 2026-12-07
 
-Breaking - Existing worlds: worlds from older Open Waters versions use an old settings format and are blocked with a message.
-Breaking - Config file: section names and keys changed. Delete BepInEx/config/valheim.openwaters.cfg and start the game once to recreate it with the new defaults. Old custom tuning is not carried over.
-Fixed - Missing mountain locations: a bug could stop frost caves, Hildir's cave, the Dragonqueen altar and mountain runestones from spawning. Lower altitude requirements now make them spawn reliably.
-Added - Location audit: the generator log lists placed locations and warns when a key type is below its audit minimum.
-Changed - Few and Medium retuned: Few now targets 35% of vanilla land (up from 27%), Medium stays around 50%, and the island mix is more varied.
-Changed - Few and Medium generation: land reduction now shapes the terrain noise instead of lowering the finished terrain and compressing mountain peaks. High terrain stays close to vanilla height, mountain areas are wider, and this should reduce conflicts with other Valheim mechanics.
-Changed - Starting island: the spawn temple is placed on the detected starting island before other locations, so Remove mountains, Max biomes and the coastal biome limit apply where you spawn. Placement is deterministic for a seed, and nearby large islands stay excluded.
-Added - Small island option: start on a small, low island or a few islets, with the spawn temple placed there. StartIslandSizeScale controls how much of the seed-shaped outline becomes land; lower values leave more water and a thinner core, higher values fill the outline. The shape varies by seed (round, elongated or archipelagic); the choice is saved with the world.
-Changed - Vanilla + Small island: only the start area changes; the rest of the world keeps vanilla terrain and biomes.
-Added - Nexus Mods: Open Waters is now available on Nexus Mods.
-Fixed - Settings: old or damaged settings show a clear compatibility error instead of loading the world as vanilla.
+Breaking - Existing worlds: worlds created before this version are blocked and must be recreated. The settings format and generator version changed, so back up old saves first.
+Breaking - Config file: the [3 Few] section is now [3 Low], and old keys are ignored. Delete BepInEx/config/valheim.openwaters.cfg and start the game once to get the new section.
+Added - High preset: about 70% of vanilla land, denser than Medium and lighter than Vanilla. High uses fixed values in code and has no config section.
+Changed - One base map for every preset: Low, Medium and High now share the same island layout, so a higher preset grows the same islands instead of generating a different world. Low therefore has more, smaller islands than in 0.3.0.
+Changed - Preset names: Few is now Low; the slider reads Low / Medium / High / Vanilla and the header is Land amount.
+Changed - Locations on High: High uses the same adjusted mountain-location limits as Medium, so caves, Hildir's cave and the Dragonqueen altar still spawn.
 
+0.3.0 (2026-12-03): Land reduction reworked; Few retuned; mountain locations and starting island fixed; Small island option added.
 0.2.1 (2026-11-27): World settings matched by UID; Steam Cloud sidecar; LocalSidecarFallback; clearer hosted-world setup.
 0.2.0 (2026-11-23): Host settings sync; clients without the mod rejected; vanilla hosts stay vanilla.
 0.1.2 (2026-11-21): Thunderstore screenshots and world examples; settings storage and seed-matching docs.

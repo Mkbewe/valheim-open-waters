@@ -7,7 +7,7 @@ public class SidecarLocatorTests
     private static string ToPath(string directory) => directory + "/OpenWaters.worldSettings";
 
     private static WorldSettings Sample(string uid) =>
-        new WorldSettings(WorldSettings.FewIslands, 10000, 0, 1, true, uid: uid);
+        new WorldSettings(WorldSettings.LowIslands, 10000, 0, 1, true, uid: uid);
 
     [Fact]
     public void FindsSidecarByUidWhenWorldNameIsMissing()

@@ -77,9 +77,9 @@ namespace OpenWaters
                 OpenWatersSettings.StartBiomeLimit,
                 OpenWatersSettings.ExcludeMountains,
                 OpenWatersPlugin.PluginVersion,
-                OpenWatersSettings.FewLandFraction,
-                OpenWatersSettings.FewFrequencyScale,
-                OpenWatersSettings.FewDetailDamping,
+                OpenWatersSettings.LowLandFraction,
+                OpenWatersSettings.LowFrequencyScale,
+                OpenWatersSettings.LowDetailDamping,
                 OpenWatersSettings.MediumLandFraction,
                 OpenWatersSettings.MediumFrequencyScale,
                 OpenWatersSettings.MediumDetailDamping,
@@ -87,15 +87,15 @@ namespace OpenWaters
                 noisePowerOverride: OpenWatersSettings.NoisePowerOverride,
                 islandMaskStrength: OpenWatersSettings.IslandMaskStrength,
                 islandMaskScale: OpenWatersSettings.IslandMaskScale,
-                fewDragonqueenAltitude: OpenWatersSettings.FewDragonqueenAltitude,
-                fewMountainCaveAltitude: OpenWatersSettings.FewMountainCaveAltitude,
-                fewHildirCaveAltitude: OpenWatersSettings.FewHildirCaveAltitude,
-                fewMountainRunestoneAltitude: OpenWatersSettings.FewMountainRunestoneAltitude,
+                lowDragonqueenAltitude: OpenWatersSettings.LowDragonqueenAltitude,
+                lowMountainCaveAltitude: OpenWatersSettings.LowMountainCaveAltitude,
+                lowHildirCaveAltitude: OpenWatersSettings.LowHildirCaveAltitude,
+                lowMountainRunestoneAltitude: OpenWatersSettings.LowMountainRunestoneAltitude,
                 mediumDragonqueenAltitude: OpenWatersSettings.MediumDragonqueenAltitude,
                 mediumMountainCaveAltitude: OpenWatersSettings.MediumMountainCaveAltitude,
                 mediumHildirCaveAltitude: OpenWatersSettings.MediumHildirCaveAltitude,
                 mediumMountainRunestoneAltitude: OpenWatersSettings.MediumMountainRunestoneAltitude,
-                fewMountainCaveDistance: OpenWatersSettings.FewMountainCaveDistance,
+                lowMountainCaveDistance: OpenWatersSettings.LowMountainCaveDistance,
                 mediumMountainCaveDistance: OpenWatersSettings.MediumMountainCaveDistance,
                 smallStartIsland: OpenWatersSettings.SmallStartIsland,
                 startIslandSizeScale: OpenWatersSettings.StartIslandSizeScale);
@@ -247,8 +247,9 @@ namespace OpenWaters
 
         public static string GetDisplayName(WorldSettings settings)
         {
-            return settings.IslandAmount == WorldSettings.FewIslands ? "Few" :
-                settings.IslandAmount == WorldSettings.MediumIslands ? "Medium" : "Vanilla";
+            return settings.IslandAmount == WorldSettings.LowIslands ? "Low" :
+                settings.IslandAmount == WorldSettings.MediumIslands ? "Medium" :
+                settings.IslandAmount == WorldSettings.HighIslands ? "High" : "Vanilla";
         }
 
         private static Resolution Resolve(World world)

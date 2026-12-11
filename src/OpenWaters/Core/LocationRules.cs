@@ -16,16 +16,12 @@ namespace OpenWaters
             new LocationRule
             {
                 Name = "Dragonqueen",
-                Altitude = settings => settings.IslandAmount == WorldSettings.FewIslands
-                    ? settings.FewDragonqueenAltitude
-                    : settings.MediumDragonqueenAltitude
+                Altitude = settings => settings.DragonqueenMinAltitude
             },
             new LocationRule
             {
                 Name = "Hildir_cave",
-                Altitude = settings => settings.IslandAmount == WorldSettings.FewIslands
-                    ? settings.FewHildirCaveAltitude
-                    : settings.MediumHildirCaveAltitude
+                Altitude = settings => settings.HildirCaveMinAltitude
             },
             new LocationRule
             {
@@ -36,9 +32,7 @@ namespace OpenWaters
             new LocationRule
             {
                 Name = "Runestone_Mountains",
-                Altitude = settings => settings.IslandAmount == WorldSettings.FewIslands
-                    ? settings.FewMountainRunestoneAltitude
-                    : settings.MediumMountainRunestoneAltitude
+                Altitude = settings => settings.MountainRunestoneMinAltitude
             }
         };
 

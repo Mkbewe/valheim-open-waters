@@ -41,7 +41,7 @@ public class LandReductionTests
             LandFraction = landFraction,
             DetailDamping = 1f
         };
-        LandReduction.Configure(config, landFraction, WorldSettings.FewIslands);
+        LandReduction.Configure(config, landFraction, WorldSettings.LowIslands);
         return config;
     }
 
@@ -53,29 +53,30 @@ public class LandReductionTests
     [Fact]
     public void NoisePower_DerivesFromLandFraction()
     {
-        NoiseFieldConfig few = new NoiseFieldConfig();
+        NoiseFieldConfig low = new NoiseFieldConfig();
         NoiseFieldConfig medium = new NoiseFieldConfig();
-        NoiseFieldConfig many = new NoiseFieldConfig();
-        LandReduction.Configure(few, 0.35f, WorldSettings.FewIslands);
+        NoiseFieldConfig high = new NoiseFieldConfig();
+        LandReduction.Configure(low, 0.35f, WorldSettings.LowIslands);
         LandReduction.Configure(medium, 0.50f, WorldSettings.MediumIslands);
-        LandReduction.Configure(many, 0.70f, WorldSettings.VanillaIslands);
+        LandReduction.Configure(high, 0.70f, WorldSettings.HighIslands);
 
-        Assert.True(few.NoisePower > medium.NoisePower);
-        Assert.True(medium.NoisePower > many.NoisePower);
-        Assert.True(many.NoisePower > 1f);
+        Assert.True(low.NoisePower > medium.NoisePower);
+        Assert.True(medium.NoisePower > high.NoisePower);
+        Assert.InRange(high.NoisePower, 1.09f, 1.10f);
     }
 
     [Fact]
     public void PowerSlope_IsPerPreset()
     {
-        NoiseFieldConfig few = new NoiseFieldConfig();
+        NoiseFieldConfig low = new NoiseFieldConfig();
         NoiseFieldConfig medium = new NoiseFieldConfig();
-        LandReduction.Configure(few, 0.35f, WorldSettings.FewIslands);
+        LandReduction.Configure(low, 0.35f, WorldSettings.LowIslands);
         LandReduction.Configure(medium, 0.50f, WorldSettings.MediumIslands);
 
-        Assert.Equal(1.12f, LandReduction.SlopeFor(WorldSettings.FewIslands));
+        Assert.Equal(1.12f, LandReduction.SlopeFor(WorldSettings.LowIslands));
         Assert.Equal(1.08f, LandReduction.SlopeFor(WorldSettings.MediumIslands));
-        Assert.InRange(few.NoisePower, 1.49f, 1.52f);
+        Assert.Equal(0.85f, LandReduction.SlopeFor(WorldSettings.HighIslands));
+        Assert.InRange(low.NoisePower, 1.49f, 1.52f);
         Assert.InRange(medium.NoisePower, 1.28f, 1.32f);
     }
 
@@ -86,7 +87,7 @@ public class LandReductionTests
         Assert.Equal(1.8f, LandReduction.NormalizePower(1.8f));
 
         NoiseFieldConfig config = new NoiseFieldConfig();
-        LandReduction.Configure(config, 0.35f, WorldSettings.FewIslands, 0.5f);
+        LandReduction.Configure(config, 0.35f, WorldSettings.LowIslands, 0.5f);
         Assert.InRange(config.NoisePower, 1.49f, 1.52f);
     }
 
@@ -117,7 +118,7 @@ public class LandReductionTests
             SmallStartSizeScale = sizeScale,
             SmallStartVariant = variant
         };
-        LandReduction.Configure(config, config.LandFraction, WorldSettings.FewIslands);
+        LandReduction.Configure(config, config.LandFraction, WorldSettings.LowIslands);
         return new NoiseField(new LayerNoise(0.6f), config);
     }
 
@@ -193,7 +194,7 @@ public class LandReductionTests
     public void FullLand_DisablesTransform()
     {
         NoiseFieldConfig config = new NoiseFieldConfig();
-        LandReduction.Configure(config, 1f, WorldSettings.FewIslands);
+        LandReduction.Configure(config, 1f, WorldSettings.LowIslands);
 
         Assert.Equal(1f, config.NoisePower);
     }
@@ -202,7 +203,7 @@ public class LandReductionTests
     public void PowerOverride_ReplacesDerivedExponent()
     {
         NoiseFieldConfig config = new NoiseFieldConfig();
-        LandReduction.Configure(config, 0.35f, WorldSettings.FewIslands, 1.8f);
+        LandReduction.Configure(config, 0.35f, WorldSettings.LowIslands, 1.8f);
 
         Assert.Equal(1.8f, config.NoisePower);
     }

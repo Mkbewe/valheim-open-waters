@@ -12,7 +12,7 @@ Valheim 1.0.x mod for BepInEx that adds more water, increases open ocean and red
 
 ## Facts
 
-- Version: `0.3.0`
+- Version: `0.4.0`
 - Plugin GUID: `valheim.openwaters`
 - Assembly / namespace: `OpenWaters`
 - Target: `netstandard2.1`

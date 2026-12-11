@@ -7,7 +7,7 @@ Historical entries describe the build at the time. Current behavior is documente
 ### Breaking changes
 
 - **Existing worlds:** worlds created before this version are blocked and must be recreated. Back up old saves first.
-- **Config file:** the old per-preset `[3 Low]` and `[4 Medium]` sections are gone. Optional overrides now live in `[3 Custom - Generation]` and `[4 Custom - Locations]`, and `UseCustomValues` in `[1 General]` turns them on. Old keys are ignored; deleting the config file to recreate it is optional.
+- **Config file:** the old per-preset `[3 Low]` and `[4 Medium]` sections are gone. Optional overrides now live in `[3 Custom - Generation]` and `[4 Custom - Locations]`, and `UseCustomValues` in `[1 General]` turns them on. Old keys are ignored. To reset, close the game, delete `BepInEx/config/valheim.openwaters.cfg`, and launch once; the file is recreated with the new defaults and clears custom overrides.
 
 ### Changes
 
@@ -15,12 +15,17 @@ Historical entries describe the build at the time. Current behavior is documente
 - **One base map for every preset:** Low, Medium and High now shape the same island layout, so a higher preset grows the same islands instead of generating a different world. Low therefore has more, smaller islands than in 0.3.0.
 - **Preset names:** Few is now Low; the slider reads Low / Medium / High / Vanilla and the header is `Land amount`.
 - **More accurate land:** Low, Medium and High now land close to 35%, 50% and 70% of vanilla land. The old manual land-power override is gone.
+- **Clearer New World panel:** `Preview` moved to the top-right of the panel header, the mod toggle is now `Enabled`, and turning it off keeps the controls visible and the panel size stable.
 - **Optional custom tuning:** turn on `UseCustomValues` to override individual generation or location values in the config. Leave a value empty to inherit the selected preset; Vanilla worlds ignore custom tuning.
 - **Settings stay with the world:** a new world stores the values it was created with, so later config changes do not alter it. Hosts and clients receive the same values.
 - **Clearer config:** comments next to each custom key explain what it changes, its range and the Low / Medium / High / Vanilla defaults.
 - **Fresh screenshots:** Thunderstore now shows Vanilla, High, Medium and Low worlds, plus Small island and Remove mountains examples.
 - **Better diagnostics:** generation, preview and network logs report the settings used by the world, making host/client problems easier to spot.
 - **Locations on High:** High uses the same adjusted mountain-location limits as Medium, so caves, Hildir's cave and the Dragonqueen altar still spawn.
+
+### Known issues
+
+- **DiscoveryRadius 1.1.1 on Crossplay/PlayFab:** joining a hosted world can throw a host-side error before the world loads. Host with Crossplay off, update DiscoveryRadius when a fixed version is available, or disable it on the host.
 
 ## 0.3.0 (2026-12-03)
 

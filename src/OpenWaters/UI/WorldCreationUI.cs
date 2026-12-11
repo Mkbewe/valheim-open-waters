@@ -8,16 +8,16 @@ namespace OpenWaters
     internal sealed partial class WorldCreationUI : MonoBehaviour
     {
         private const float PanelMargin = 36f;
-        private const float HeaderOffset = 25f;
+        private const float PreviewHeaderOffset = 25f;
         private const float TitleOffset = 61f;
-        private const float SubHeaderOffset = 97f;
-        private const float SliderOffset = 128f;
-        private const float StartingIslandHeaderOffset = 158f;
-        private const float StartingIslandRowOffset = 252f;
-        private const float RemoveMountainsOffset = 186f;
-        private const float BiomeLimitOffset = 219f;
+        private const float EnabledOffset = 97f;
+        private const float SubHeaderOffset = 128f;
+        private const float SliderOffset = 159f;
+        private const float StartingIslandHeaderOffset = 189f;
+        private const float StartingIslandRowOffset = 283f;
+        private const float RemoveMountainsOffset = 217f;
+        private const float BiomeLimitOffset = 250f;
         private const float ButtonsOffset = 305f;
-        private const float CompactButtonsOffset = 65f;
         private const float ExtraPanelHeight = 243f;
         private const float SliderRowHeight = 30f;
         private const float LabelWidth = 110f;
@@ -117,7 +117,7 @@ namespace OpenWaters
                 _enabledToggle.onValueChanged.AddListener(OnEnabledChanged);
             }
 
-            _enabledLabel = CreateText(_section, "Label", "Open Waters", titleSource, Orange, 16f, TextAlignmentOptions.Left);
+            _enabledLabel = CreateText(_section, "Label", "Enabled", titleSource, Orange, 16f, TextAlignmentOptions.Left);
             SetAnchor(_enabledLabel.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(250f, 26f));
             _enabledLabel.rectTransform.anchoredPosition = new Vector2(38f, 0f);
 
@@ -363,12 +363,16 @@ namespace OpenWaters
         {
             RectTransform parent = _section.parent as RectTransform;
             RectTransform seed = startup.m_newWorldSeed.GetComponent<RectTransform>();
-            UpdatePanelLayout(startup, parent, OpenWatersSettings.Enabled);
+            UpdatePanelLayout(startup, parent);
             CenterPanelVertically(parent);
             GetMetrics(parent, seed, out float x, out float seedBottom, out float scale, out float width);
             float z = parent.position.z;
 
-            Place(_section, x, seedBottom - HeaderOffset * scale, width, 30f, z);
+            if (_previewRow != null)
+            {
+                Place(_previewRow, x, seedBottom - PreviewHeaderOffset * scale, width, 30f, z);
+            }
+            Place(_section, x, seedBottom - EnabledOffset * scale, width, 30f, z);
             if (_titleRow != null)
             {
                 Place(_titleRow, x, seedBottom - TitleOffset * scale, width, 26f, z);
@@ -413,10 +417,6 @@ namespace OpenWaters
                 float biomeSliderWidth = Mathf.Max(140f, width - LabelWidth - ValueWidth - Gap * 2f);
                 _biomeSliderRect.sizeDelta = new Vector2(biomeSliderWidth, 20f);
             }
-            if (_previewRow != null)
-            {
-                Place(_previewRow, x, seedBottom - PreviewOffset * scale, width, 30f, z);
-            }
 
             if (_previewWindow != null)
             {
@@ -442,12 +442,11 @@ namespace OpenWaters
             UpdateEnabledState();
 
             PositionButton(startup.m_newWorldDone.GetComponent<RectTransform>(), seed,
-                OpenWatersSettings.Enabled ? ButtonsOffset : CompactButtonsOffset);
+                ButtonsOffset);
             Transform cancel = parent.Find("Cancel");
             if (cancel != null)
             {
-                PositionButton(cancel as RectTransform, seed,
-                    OpenWatersSettings.Enabled ? ButtonsOffset : CompactButtonsOffset);
+                PositionButton(cancel as RectTransform, seed, ButtonsOffset);
             }
         }
 
@@ -473,10 +472,10 @@ namespace OpenWaters
                 OpenWatersPlugin.Log.LogInfo("[UI] Captured new New World panel layout.");
             }
 
-            UpdatePanelLayout(startup, panel, OpenWatersSettings.Enabled);
+            UpdatePanelLayout(startup, panel);
         }
 
-        private void UpdatePanelLayout(FejdStartup startup, RectTransform panel, bool enabled)
+        private void UpdatePanelLayout(FejdStartup startup, RectTransform panel)
         {
             if (!_layoutCaptured || panel == null || panel != _layoutPanel ||
                 startup.m_newWorldName == null || startup.m_newWorldSeed == null)
@@ -484,7 +483,7 @@ namespace OpenWaters
                 return;
             }
 
-            float extraHeight = enabled ? ExtraPanelHeight : 0f;
+            float extraHeight = ExtraPanelHeight;
             _currentExtraHeight = extraHeight;
             panel.sizeDelta = _basePanelSize + new Vector2(0f, extraHeight);
             panel.anchoredPosition = _basePanelPosition - new Vector2(0f, extraHeight * 0.5f);

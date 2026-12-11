@@ -101,6 +101,8 @@ These optional mods increase the discovery radius and make sailing and map explo
 - **[DiscoveryRadius](https://thunderstore.io/c/valheim/p/FixItFelix/DiscoveryRadius/)** - configurable discovery radius on land and at sea, with server-synced settings.
 - **[ShipExploration](https://thunderstore.io/c/valheim/p/GemHunter1/ShipExploration/)** - increases map reveal while sailing; the multiplier depends on the ship type.
 
+**DiscoveryRadius note:** version 1.1.1 can throw a host-side error on **Crossplay/PlayFab** when a client joins. Hosting over Steam with **Crossplay off** works. The problem is in DiscoveryRadius's bundled ServerSync library; update DiscoveryRadius when a fixed version is available, or disable it on the host.
+
 Neither mod is required by Open Waters. Check each mod's multiplayer requirements before installing it.
 
 ## Configuration
@@ -110,6 +112,8 @@ The config file is created at:
 ```text
 BepInEx/config/valheim.openwaters.cfg
 ```
+
+To reset it, close the game, delete that file (in the r2modman profile folder, or in the Valheim folder for a manual install), and start the game once. The file is recreated with the current defaults and comments; this also clears your custom overrides. Old `[3 Low]` and `[4 Medium]` sections are ignored, so a reset is optional, but it gives you a clean file with the `[3 Custom - Generation]` and `[4 Custom - Locations]` keys.
 
 | Section | Key | Default |
 | --- | --- | --- |
@@ -168,6 +172,7 @@ No compatibility is guaranteed. Avoid combining it with other mods that replace 
 
 - **Settings-file matching uses the world UID.** When joining a hosted world the client uses the settings received from the host. If those settings are unavailable, a manually copied settings file is matched by the world UID when `LocalSidecarFallback` is enabled. There is no seed fallback.
 - **Worlds from older Open Waters versions are not compatible.** The settings file format and generator version must match this build; otherwise the world is blocked with a message. Back up old saves and create a new world.
+- **DiscoveryRadius 1.1.1 can throw a host-side error on a PlayFab/crossplay join.** Use Steam hosting with **Crossplay off**, update DiscoveryRadius when a fixed version is available, or disable it on the host. The failure is in DiscoveryRadius's bundled ServerSync library, not in Open Waters.
 - **Preview generation can briefly freeze the game.**
 - **The preview samples the height field, not the generated world.** It uses the same seed and settings, but it does not run the game's river carving, so rivers and some terrain details can differ from the world you create.
 - **Starting-island detection is still heuristic**, especially on Vanilla worlds with many islands close together. The biome limit covers the detected island, its coastal water and nearby small islets, but stops at other large islands. Small pieces cut off by rivers are now absorbed when they touch the detected island; larger or more distant pieces can still be left out. `Remove mountains` can shift rivers and change the island's final shape.

@@ -7,7 +7,7 @@ Historical entries describe the build at the time. Current behavior is documente
 ### Breaking changes
 
 - **Existing worlds:** worlds created before this version are blocked and must be recreated. Back up old saves first.
-- **Config file:** the old per-preset `[3 Low]` and `[4 Medium]` sections are gone. Optional overrides now live in `[3 Custom - Generation]` and `[4 Custom - Locations]`, and `UseCustomValues` in `[1 General]` turns them on. Old keys are ignored; deleting the config file to recreate it is optional.
+- **Config file:** the old per-preset `[3 Low]` and `[4 Medium]` sections are gone. Optional overrides now live in `[3 Custom - Generation]` and `[4 Custom - Locations]`, and `UseCustomValues` in `[1 General]` turns them on. Old keys are ignored. To reset, close the game, delete `BepInEx/config/valheim.openwaters.cfg`, and launch once; the file is recreated with the new defaults and clears custom overrides.
 
 ### Changes
 
@@ -22,6 +22,10 @@ Historical entries describe the build at the time. Current behavior is documente
 - **Fresh screenshots:** Thunderstore now shows Vanilla, High, Medium and Low worlds, plus Small island and Remove mountains examples.
 - **Better diagnostics:** generation, preview and network logs report the settings used by the world, making host/client problems easier to spot.
 - **Locations on High:** High uses the same adjusted mountain-location limits as Medium, so caves, Hildir's cave and the Dragonqueen altar still spawn.
+
+### Known issues
+
+- **DiscoveryRadius 1.1.1 on Crossplay/PlayFab:** joining a hosted world can throw a host-side error before the world loads. Host with Crossplay off, update DiscoveryRadius when a fixed version is available, or disable it on the host.
 
 ## 0.3.0 (2026-12-03)
 

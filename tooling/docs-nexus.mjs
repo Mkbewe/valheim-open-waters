@@ -11,15 +11,6 @@ const checkOnly = process.argv.includes('--check');
 
 const VERSION_RE = /^##\s+([0-9]+\.[0-9]+\.[0-9]+)(?:\s+\((\d{4}-\d{2}-\d{2})\))?\s*$/;
 
-const SUMMARY_OVERRIDES = new Map([
-  ['0.3.0', 'Land reduction reworked; Few retuned; mountain locations and starting island fixed; Small island option added.'],
-  ['0.2.1', 'World settings matched by UID; Steam Cloud sidecar; LocalSidecarFallback; clearer hosted-world setup.'],
-  ['0.2.0', 'Host settings sync; clients without the mod rejected; vanilla hosts stay vanilla.'],
-  ['0.1.2', 'Thunderstore screenshots and world examples; settings storage and seed-matching docs.'],
-  ['0.1.1', 'Settings frozen per world; local settings storage; damaged-settings error; mountains excluded from the biome limit.'],
-  ['0.1.0', 'First alpha; Few/Medium presets; starting-island options; New World preview; per-world settings.'],
-]);
-
 function normalizeNewlines(text) {
   return text.replace(/\r\n/g, '\n');
 }
@@ -137,44 +128,25 @@ function parseStoreChangelog(text) {
   return versions;
 }
 
-function summarize(version) {
-  const override = SUMMARY_OVERRIDES.get(version.version);
-  if (override) {
-    return override;
-  }
-
-  const changes = version.sections.find((section) => /changes/i.test(section.title));
-  const first = (changes || version.sections[0])?.bullets?.[0];
-  if (!first) {
-    return 'See the full changelog for details.';
-  }
-
-  let text = stripMarkdown(first);
-  if (text.length > 150) {
-    text = `${text.slice(0, 147).trimEnd()}...`;
-  }
-  return text;
-}
-
 function buildChangelog(versions) {
   const latest = versions[0];
-  const older = versions.slice(1);
   const lines = [];
 
   lines.push(`Released: ${latest.date}`);
   lines.push('');
 
-  for (const section of latest.sections) {
-    for (const bullet of section.bullets) {
-      lines.push(formatChange(categoryFor(section.title, bullet), bullet));
-    }
-  }
-
-  if (older.length > 0) {
-    lines.push('');
-    for (const version of older) {
+  for (const version of versions) {
+    if (version !== latest) {
       const date = version.date ? ` (${version.date})` : '';
-      lines.push(`${version.version}${date}: ${summarize(version)}`);
+      lines.push('');
+      lines.push(`${version.version}${date}`);
+      lines.push('');
+    }
+
+    for (const section of version.sections) {
+      for (const bullet of section.bullets) {
+        lines.push(formatChange(categoryFor(section.title, bullet), bullet));
+      }
     }
   }
 

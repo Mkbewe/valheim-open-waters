@@ -296,18 +296,22 @@ namespace OpenWaters
 
         private static void ShowError(string message)
         {
-            try
+            // Dedicated servers have no UI stack; only the disconnect/error log applies.
+            if (!OpenWatersPlugin.IsDedicatedServer)
             {
-                UnifiedPopup.Push(new WarningPopup(
-                    "Open Waters: incompatible world settings",
-                    message,
-                    UnifiedPopup.Pop,
-                    localizeText: false));
-            }
-            catch (Exception exception)
-            {
-                OpenWatersPlugin.Log.LogWarning(
-                    $"[Network] Could not show the world settings error: {exception.Message}");
+                try
+                {
+                    UnifiedPopup.Push(new WarningPopup(
+                        "Open Waters: incompatible world settings",
+                        message,
+                        UnifiedPopup.Pop,
+                        localizeText: false));
+                }
+                catch (Exception exception)
+                {
+                    OpenWatersPlugin.Log.LogWarning(
+                        $"[Network] Could not show the world settings error: {exception.Message}");
+                }
             }
             try
             {

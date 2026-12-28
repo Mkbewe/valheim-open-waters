@@ -15,11 +15,58 @@ Changed - Better diagnostics: generation, preview and network logs report the se
 Changed - Locations on High: High uses the same adjusted mountain-location limits as Medium, so caves, Hildir's cave and the Dragonqueen altar still spawn.
 Changed - DiscoveryRadius 1.1.1 on Crossplay/PlayFab: joining a hosted world can throw a host-side error before the world loads. Host with Crossplay off, update DiscoveryRadius when a fixed version is available, or disable it on the host.
 
-0.3.0 (2026-12-03): Land reduction reworked; Few retuned; mountain locations and starting island fixed; Small island option added.
-0.2.1 (2026-11-27): World settings matched by UID; Steam Cloud sidecar; LocalSidecarFallback; clearer hosted-world setup.
-0.2.0 (2026-11-23): Host settings sync; clients without the mod rejected; vanilla hosts stay vanilla.
-0.1.2 (2026-11-21): Thunderstore screenshots and world examples; settings storage and seed-matching docs.
-0.1.1 (2026-11-21): Settings frozen per world; local settings storage; damaged-settings error; mountains excluded from the biome limit.
-0.1.0 (2026-11-19): First alpha; Few/Medium presets; starting-island options; New World preview; per-world settings.
+0.3.0 (2026-12-03)
+
+Breaking - Existing worlds: worlds from older Open Waters versions use an old settings format and are blocked with a message.
+Breaking - Config file: section names and keys changed. Delete BepInEx/config/valheim.openwaters.cfg and start the game once to recreate it with the new defaults. Old custom tuning is not carried over.
+Fixed - Missing mountain locations: a bug could stop frost caves, Hildir's cave, the Dragonqueen altar and mountain runestones from spawning. Lower altitude requirements now make them spawn reliably.
+Added - Location audit: the generator log lists placed locations and warns when a key type is below its audit minimum.
+Changed - Few and Medium retuned: Few now targets 35% of vanilla land (up from 27%), Medium stays around 50%, and the island mix is more varied.
+Changed - Few and Medium generation: land reduction now shapes the terrain noise instead of lowering the finished terrain and compressing mountain peaks. High terrain stays close to vanilla height, mountain areas are wider, and this should reduce conflicts with other Valheim mechanics.
+Changed - Starting island: the spawn temple is placed on the detected starting island before other locations, so Remove mountains, Max biomes and the coastal biome limit apply where you spawn. Placement is deterministic for a seed, and nearby large islands stay excluded.
+Added - Small island option: start on a small, low island or a few islets, with the spawn temple placed there. StartIslandSizeScale controls how much of the seed-shaped outline becomes land; lower values leave more water and a thinner core, higher values fill the outline. The shape varies by seed (round, elongated or archipelagic); the choice is saved with the world.
+Changed - Vanilla + Small island: only the start area changes; the rest of the world keeps vanilla terrain and biomes.
+Added - Nexus Mods: Open Waters is now available on Nexus Mods.
+Fixed - Settings: old or damaged settings show a clear compatibility error instead of loading the world as vanilla.
+
+0.2.1 (2026-11-27)
+
+Changed - World settings are now matched by a world UID instead of the seed, so worlds with the same seed keep separate settings. New worlds save it automatically.
+Changed - Old worlds (0.2.1): load the world once to get its UID from BepInEx/LogOutput.log, then add uid=<id> to OpenWaters.worldSettings. This applied to 0.2.1 only; newer builds require a new world.
+Added - Steam Cloud worlds now keep OpenWaters.worldSettings in the cloud save folder, so the custom terrain travels with the world to another PC. Previously the settings file stayed on the original PC.
+Changed - Local worlds keep their settings in worlds_local. If Steam Cloud is unavailable or full, the settings fall back to local storage with a warning.
+Added - LocalSidecarFallback option lets a client use a manually copied settings file when the host's settings are unavailable. Leave it off for normal play.
+Changed - Hosted worlds work as before: when custom settings are used, every player needs the mod and clients receive the host's settings automatically.
+Docs - Updated the Thunderstore page and User Guide with hosted-world setup and settings-file upgrade steps.
+
+0.2.0 (2026-11-23)
+
+Changed - Hosted worlds now share the host's generation settings with every client, so everyone explores the same islands.
+Changed - Clients without Open Waters can no longer join a world with custom settings; previously they generated different terrain.
+Changed - Joining a vanilla host now always uses vanilla terrain, even if you have custom settings saved locally.
+Changed - Clients with incompatible settings see a clear in-game message and are disconnected instead of silently generating a different world.
+
+0.1.2 (2026-11-21)
+
+Docs - Updated the Thunderstore page with preview screenshots and example worlds.
+Docs - Documented that world settings are stored locally and are not synced through Steam Cloud.
+Docs - Documented how settings are matched by seed when joining a hosted world.
+
+0.1.1 (2026-11-21)
+
+Changed - World settings are now frozen when the world is created, so changing the config later no longer changes existing worlds.
+Changed - World settings are stored in the local worlds folder.
+Changed - Loading a world with damaged or incompatible settings now shows an error instead of silently generating different terrain.
+Changed - Joining a hosted world now finds the matching settings by seed when the world name is not available.
+Changed - Mountains no longer count toward the starting-island biome limit.
+
+0.1.0 (2026-11-19)
+
+Changed - First alpha release.
+Changed - Few and Medium island presets with configurable terrain tuning.
+Changed - Starting-island options: remove mountains and limit biomes.
+Added - World preview with Land and Biomes views.
+Changed - Per-world settings file (now OpenWaters.worldSettings).
+Changed - Manual per-world settings for unsupported multiplayer experiments.
 
 Full changelog: https://github.com/Mkbewe/valheim-open-waters/blob/main/docs/thunderstore/CHANGELOG.md

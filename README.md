@@ -150,7 +150,7 @@ If there is no previous `v*` tag, the first changelog includes the full history;
 Platform docs are generated or validated from the curated sources:
 
 - The player-facing `docs/thunderstore/CHANGELOG.md` is the source of truth for both stores. Add a `## <version> (YYYY-MM-DD)` section before releasing.
-- `npm run docs:nexus` reformats that section into `docs/nexus/CHANGELOG.txt` and validates `docs/nexus/DESCRIPTION.bbcode`. It never reads the technical `CHANGELOG.md`.
+- `npm run docs:nexus` reformats the full changelog into `docs/nexus/CHANGELOG.txt` and validates `docs/nexus/DESCRIPTION.bbcode`. It never reads the technical `CHANGELOG.md`.
 - `npm run docs:nexus:check` verifies the generated changelog is up to date without writing it.
 - `npm run docs:thunderstore` validates `docs/thunderstore/README.md` and `docs/thunderstore/CHANGELOG.md` (version section, links and images).
 - `npm run docs:thunderstore:check` is the CI form of the Thunderstore check.

@@ -40,6 +40,7 @@
     <Compile Include="..\..\src\OpenWaters\Core\SidecarCopier.cs" Link="SidecarCopier.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\SidecarSelection.cs" Link="SidecarSelection.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\StartTempleValidator.cs" Link="StartTempleValidator.cs" />
+    <Compile Include="..\..\src\OpenWaters\Core\ServerEnvironment.cs" Link="ServerEnvironment.cs" />
   </ItemGroup>
 
 </Project>

@@ -8,7 +8,8 @@ using HarmonyLib;
 namespace OpenWaters
 {
     [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
-    [BepInProcess("valheim.exe")]
+    [BepInProcess(ServerEnvironment.ClientProcessFilter)]
+    [BepInProcess(ServerEnvironment.ServerProcessFilter)]
     public class OpenWatersPlugin : BaseUnityPlugin
     {
         public const string PluginGuid = "valheim.openwaters";
@@ -16,6 +17,7 @@ namespace OpenWaters
         public const string PluginVersion = "0.4.0";
 
         internal static ManualLogSource Log;
+        internal static bool IsDedicatedServer { get; private set; }
         internal static ConfigEntry<bool> EnabledConfig;
         internal static ConfigEntry<bool> DebugSelfTestConfig;
         internal static ConfigEntry<bool> LocalSidecarFallbackConfig;
@@ -27,6 +29,7 @@ namespace OpenWaters
         private void Awake()
         {
             Log = Logger;
+            IsDedicatedServer = ServerEnvironment.IsDedicatedServer(Paths.ProcessName);
             EnabledConfig = Config.Bind(
                 "1 General",
                 "Enabled",
@@ -94,8 +97,15 @@ namespace OpenWaters
             {
                 SelfTest.Run(message => Log.LogInfo(message));
             }
-            gameObject.AddComponent<WorldCreationUI>();
-            Log.LogInfo($"Open Waters plugin loaded (enabled={OpenWatersSettings.Enabled}).");
+            // A dedicated server has no FejdStartup scene: the new-world UI and
+            // its preview window must never be created there.
+            if (!IsDedicatedServer)
+            {
+                gameObject.AddComponent<WorldCreationUI>();
+            }
+            Log.LogInfo(
+                $"Open Waters plugin loaded (enabled={OpenWatersSettings.Enabled}, " +
+                $"dedicatedServer={IsDedicatedServer}).");
         }
 
         private void Update()

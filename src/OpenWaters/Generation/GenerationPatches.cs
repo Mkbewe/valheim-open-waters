@@ -11,6 +11,14 @@ namespace OpenWaters
         private static void Prefix(World world)
         {
             WorldSettings settings = WorldSettingsStore.Apply(world);
+            if (WorldSettingsStore.HasFatalError)
+            {
+                string message = WorldSettingsStore.FatalErrorMessage;
+                OpenWatersPlugin.Log.LogError(
+                    $"[Settings] Stopping dedicated server: {message}");
+                UnityEngine.Application.Quit(1);
+                throw new InvalidOperationException(message);
+            }
             NoiseModifier.SetWorld(world, settings);
             OpenWatersPlugin.Log.LogInfo(
                 $"[Gen] Initialize world='{world.m_worldName}' seed='{world.m_seedName}', menu={world.m_menu}, " +

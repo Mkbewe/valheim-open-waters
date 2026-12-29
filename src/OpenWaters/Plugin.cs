@@ -18,6 +18,19 @@ namespace OpenWaters
 
         internal static ManualLogSource Log;
         internal static bool IsDedicatedServer { get; private set; }
+
+        internal static ServerSettingsConfig CreateServerSettingsConfig()
+        {
+            return new ServerSettingsConfig
+            {
+                UseCustomValues = OpenWatersSettings.UseCustomValues,
+                StartIslandSizeScale = OpenWatersSettings.StartIslandSizeScale,
+                ReadCustomValue = key => CustomValueConfigs.TryGetValue(key, out ConfigEntry<string> entry)
+                    ? entry.Value
+                    : null
+            };
+        }
+
         internal static ConfigEntry<bool> EnabledConfig;
         internal static ConfigEntry<bool> DebugSelfTestConfig;
         internal static ConfigEntry<bool> LocalSidecarFallbackConfig;

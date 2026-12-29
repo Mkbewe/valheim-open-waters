@@ -49,6 +49,22 @@ namespace OpenWaters
         }
     }
 
+    [HarmonyPatch(typeof(Game), "OnApplicationQuit")]
+    internal static class GameOnApplicationQuitPatch
+    {
+        [HarmonyPrefix]
+        private static bool Prefix()
+        {
+            if (!WorldSettingsStore.HasFatalError)
+            {
+                return true;
+            }
+            OpenWatersPlugin.Log.LogInfo(
+                "[Settings] Skipping world save during shutdown after a settings error.");
+            return false;
+        }
+    }
+
     [HarmonyPatch(typeof(FejdStartup), nameof(FejdStartup.OnNewWorldDone))]
     internal static class FejdStartupOnNewWorldDonePatch
     {

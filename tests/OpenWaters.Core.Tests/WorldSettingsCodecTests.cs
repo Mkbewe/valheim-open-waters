@@ -160,6 +160,29 @@ public class WorldSettingsCodecTests
             "generatorVersion=3\nuid=world\n", out _, out _, out _));
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void StartBiomeLimit_SupportedValuesRoundTrip(int limit)
+    {
+        WorldSettings settings = new WorldSettings(
+            WorldSettings.LowIslands, 10000, 0, limit, false);
+        string text = WorldSettingsCodec.Serialize(settings, "seed-a");
+        Assert.True(WorldSettingsCodec.TryParse(text, out WorldSettings parsed));
+        Assert.Equal(limit, parsed.StartBiomeLimit);
+    }
+
+    [Fact]
+    public void StartBiomeLimit_ThreeIsRejected()
+    {
+        WorldSettings settings = new WorldSettings(
+            WorldSettings.LowIslands, 10000, 0, 0, false);
+        string text = WorldSettingsCodec.Serialize(settings, "seed-a")
+            .Replace("startBiomeLimit=0", "startBiomeLimit=3");
+        Assert.False(WorldSettingsCodec.TryParse(text, out _));
+    }
+
     [Fact]
     public void OutOfRangeRadius_IsRejected()
     {

@@ -20,6 +20,7 @@ namespace OpenWaters
         public const int MaxWorldRadius = 10000;
         public const int DefaultWorldRadius = 10000;
         public const int MaxBiomeLimit = 3;
+        public const int MaxStartBiomeLimit = 2;
 
         // Form snapshot: what the player selected. Only IslandAmount is used by
         // generation, as the on/off gate; the rest is UI/diagnostic state or
@@ -307,7 +308,7 @@ namespace OpenWaters
                 worldRadius < WorldSettings.MinWorldRadius ||
                 worldRadius > WorldSettings.MaxWorldRadius ||
                 biomeLimit < 0 || biomeLimit > WorldSettings.MaxBiomeLimit ||
-                startBiomeLimit < 0 || startBiomeLimit > WorldSettings.MaxBiomeLimit)
+                startBiomeLimit < 0 || startBiomeLimit > WorldSettings.MaxStartBiomeLimit)
             {
                 return false;
             }

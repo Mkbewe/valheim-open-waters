@@ -164,7 +164,8 @@ namespace OpenWaters
         // preset defaults. General setup stays in the UseCustomValues comment.
         public const string FieldNotes =
             "Leave empty to inherit the selected preset. Invalid or out-of-range " +
-            "values are ignored with a warning.";
+            "values are ignored with a warning in the New World UI; on a dedicated " +
+            "server they stop startup with an error.";
 
         public static Dictionary<string, float> ParseOverrides(
             Func<string, string> read, Action<string> warn)

@@ -41,6 +41,8 @@
     <Compile Include="..\..\src\OpenWaters\Core\SidecarSelection.cs" Link="SidecarSelection.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\StartTempleValidator.cs" Link="StartTempleValidator.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\ServerEnvironment.cs" Link="ServerEnvironment.cs" />
+    <Compile Include="..\..\src\OpenWaters\Core\ServerSettings.cs" Link="ServerSettings.cs" />
+    <Compile Include="..\..\src\OpenWaters\Core\WorldSaveFiles.cs" Link="WorldSaveFiles.cs" />
   </ItemGroup>
 
 </Project>

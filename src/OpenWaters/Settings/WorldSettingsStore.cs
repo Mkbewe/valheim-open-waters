@@ -22,6 +22,8 @@ namespace OpenWaters
 
         public static SidecarStatus LastStatus { get; private set; } = SidecarStatus.Missing;
         public static string LastMessage { get; private set; } = string.Empty;
+        public static bool HasFatalError { get; private set; }
+        public static string FatalErrorMessage { get; private set; } = string.Empty;
         private static readonly RemoteSettingsState _remote = new RemoteSettingsState();
 
         internal static void SetStorage(ISidecarStorage storage)
@@ -87,8 +89,8 @@ namespace OpenWaters
                 useCustomValues: OpenWatersSettings.UseCustomValues);
         }
 
-        public static bool TryWriteForNewWorld(
-            string name, string seed, long uid, FileHelpers.FileSource source, out string error)
+        private static bool ValidateNewWorldTarget(
+            string name, string seed, long uid, out string error)
         {
             error = null;
             if (string.IsNullOrEmpty(name))
@@ -106,6 +108,45 @@ namespace OpenWaters
                 error = "World UID is missing.";
                 return false;
             }
+            return true;
+        }
+
+        public static bool TryWriteForNewWorld(
+            string name, string seed, long uid, FileHelpers.FileSource source, out string error)
+        {
+            if (!ValidateNewWorldTarget(name, seed, uid, out error))
+            {
+                return false;
+            }
+            string uidText = uid.ToString(CultureInfo.InvariantCulture);
+            return TryWriteForNewWorld(
+                name, seed, uid, source, FromCurrentSettings(seed, uidText), out error);
+        }
+
+        public static bool TryWriteForNewWorld(
+            string name,
+            string seed,
+            long uid,
+            FileHelpers.FileSource source,
+            WorldSettings settings,
+            out string error)
+        {
+            if (!ValidateNewWorldTarget(name, seed, uid, out error))
+            {
+                return false;
+            }
+            if (settings == null)
+            {
+                error = "World settings are missing.";
+                return false;
+            }
+
+            string uidText = uid.ToString(CultureInfo.InvariantCulture);
+            if (!string.Equals(settings.Uid, uidText, StringComparison.OrdinalIgnoreCase))
+            {
+                error = "World settings UID does not match the world.";
+                return false;
+            }
 
             source = NormalizeSource(source);
             string path = GetSidecarPath(name, source);
@@ -115,8 +156,7 @@ namespace OpenWaters
                 return false;
             }
 
-            string uidText = uid.ToString(CultureInfo.InvariantCulture);
-            string text = WorldSettingsCodec.Serialize(FromCurrentSettings(seed, uidText), seed);
+            string text = WorldSettingsCodec.Serialize(settings, seed);
 
             if (source == FileHelpers.FileSource.Cloud &&
                 (!FileHelpers.CloudStorageSupportedAndEnabled ||
@@ -200,6 +240,8 @@ namespace OpenWaters
         {
             LastStatus = SidecarStatus.Missing;
             LastMessage = string.Empty;
+            HasFatalError = false;
+            FatalErrorMessage = string.Empty;
 
             if (world == null || world.m_menu)
             {
@@ -260,7 +302,87 @@ namespace OpenWaters
                 return Vanilla(remote, DescribeRemote(remote, remoteSettings));
             }
 
-            return ResolveLocal(world, remote, remoteSettings);
+            Resolution local = ResolveLocal(world, remote, remoteSettings);
+            if (OpenWatersPlugin.IsDedicatedServer)
+            {
+                if (local.Status == SidecarStatus.Invalid)
+                {
+                    return FatalDedicatedError(local.Message);
+                }
+                if (local.Status == SidecarStatus.Missing && IsNewWorld(world))
+                {
+                    return ResolveDedicatedNewWorld(world);
+                }
+            }
+            return local;
+        }
+
+        private static bool IsNewWorld(World world)
+        {
+            if (world == null || world.m_menu || string.IsNullOrEmpty(world.m_worldName))
+            {
+                return false;
+            }
+            try
+            {
+                string root = SaveSystem.GetWorldsSaveRootPath(NormalizeSource(world.m_fileSource));
+                if (string.IsNullOrEmpty(root))
+                {
+                    return false;
+                }
+                return WorldSaveFiles.IsNewWorld(root, world.m_worldName);
+            }
+            catch (Exception exception)
+            {
+                OpenWatersPlugin.Log.LogWarning(
+                    $"[Settings] Could not check whether world '{world.m_worldName}' exists: " +
+                    exception.Message);
+                return false;
+            }
+        }
+
+        private static Resolution ResolveDedicatedNewWorld(World world)
+        {
+            string uid = WorldUid(world);
+            if (uid == null)
+            {
+                return FatalDedicatedError("World UID is unavailable.");
+            }
+            if (!ServerSettings.TryResolve(
+                    Environment.GetCommandLineArgs(),
+                    OpenWatersPlugin.CreateServerSettingsConfig(),
+                    OpenWatersPlugin.PluginVersion,
+                    uid,
+                    out WorldSettings settings,
+                    out string error))
+            {
+                return FatalDedicatedError(error);
+            }
+            if (!TryWriteForNewWorld(
+                    world.m_worldName,
+                    world.m_seedName,
+                    world.m_uid,
+                    world.m_fileSource,
+                    settings,
+                    out string writeError))
+            {
+                return FatalDedicatedError(
+                    $"Could not save Open Waters settings for world '{world.m_worldName}': {writeError}.");
+            }
+            return Ok(
+                settings,
+                $"Created dedicated server sidecar for world '{world.m_worldName}': " +
+                $"preset={GetDisplayName(settings)}, custom={settings.UseCustomValues}, " +
+                $"landFraction={settings.LandFraction:0.00}, biomes={settings.StartBiomeLimit}, " +
+                $"mountains={settings.ExcludeMountains}, smallIsland={settings.SmallStartIsland}.");
+        }
+
+        private static Resolution FatalDedicatedError(string message)
+        {
+            HasFatalError = true;
+            FatalErrorMessage = message;
+            OpenWatersPlugin.Log.LogError($"[Settings] Dedicated server settings error: {message}");
+            return Invalid(message);
         }
 
         private static void TryMigrateSidecar(

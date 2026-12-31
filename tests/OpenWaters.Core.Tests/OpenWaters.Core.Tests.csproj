@@ -25,6 +25,7 @@
     <Compile Include="..\..\src\OpenWaters\Core\NoiseField.cs" Link="NoiseField.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\LandReduction.cs" Link="LandReduction.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\LocationNames.cs" Link="LocationNames.cs" />
+    <Compile Include="..\..\src\OpenWaters\Core\LocationAuditReport.cs" Link="LocationAuditReport.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\LocationRules.cs" Link="LocationRules.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\LandCalibrator.cs" Link="LandCalibrator.cs" />
     <Compile Include="..\..\src\OpenWaters\Core\WorldSettings.cs" Link="WorldSettings.cs" />

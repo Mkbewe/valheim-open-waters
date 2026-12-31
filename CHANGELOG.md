@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.5.0](https://github.com/Mkbewe/valheim-open-waters/compare/v0.4.0...v0.5.0) (2026-12-31)
+
+### Features
+
+* **112:** load plugin on dedicated servers ([#115](https://github.com/Mkbewe/valheim-open-waters/issues/115)) ([bd187bc](https://github.com/Mkbewe/valheim-open-waters/commit/bd187bc2da488ea10c02ec948c1d6d7c8bd628b7))
+
+  - allow Open Waters to run on Valheim dedicated servers as well as the game client
+  - skip client-only UI and error popups on the server so startup stays clean
+  - keep the existing client behavior unchanged
+* **114:** create dedicated-server worlds from CLI and config ([#117](https://github.com/Mkbewe/valheim-open-waters/issues/117)) ([a698eb6](https://github.com/Mkbewe/valheim-open-waters/commit/a698eb6e7baf5ba55bf161880bda64a9cd551f0b))
+
+  - New server worlds read required -ow* arguments and custom config instead of the world UI.
+  - Invalid or missing settings stop startup with a clear error; existing worlds load their
+    saved settings and ignore CLI or config changes.
+  - StartBiomeLimit value 3 is rejected when reading world settings.
+
+### Documentation
+
+* **113:** document dedicated-server setup and update changelogs ([#118](https://github.com/Mkbewe/valheim-open-waters/issues/118)) ([6c7b0d6](https://github.com/Mkbewe/valheim-open-waters/commit/6c7b0d65de4396ce909ed510c1630d05a054ca44))
+
+  - Update the 0.5.0 changelogs and note there are no breaking changes
+  - Recommend VikingOarsmen for sailing
+
 ## [0.4.0](https://github.com/Mkbewe/valheim-open-waters/compare/v0.3.0...v0.4.0) (2026-12-11)
 
 ### Features

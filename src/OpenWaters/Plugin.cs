@@ -14,7 +14,7 @@ namespace OpenWaters
     {
         public const string PluginGuid = "valheim.openwaters";
         public const string PluginName = "Open Waters";
-        public const string PluginVersion = "0.4.0";
+        public const string PluginVersion = "0.5.0";
 
         internal static ManualLogSource Log;
         internal static bool IsDedicatedServer { get; private set; }

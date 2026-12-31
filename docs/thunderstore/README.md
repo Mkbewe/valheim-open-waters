@@ -6,7 +6,7 @@
 
 **Alpha:** Open Waters is a **Valheim world generation mod** that creates more water, more open ocean, fewer islands, and a more deliberate sailing experience for Valheim 1.0.x. Preview a world seed before creating it, then adjust the starting island.
 
-Open Waters changes how Valheim generates its terrain, creating more water, more open ocean and fewer islands. It works in **hosted worlds**, with settings synchronized from the host to every client. Dedicated-server support is planned for a future release.
+Open Waters changes how Valheim generates its terrain, creating more water, more open ocean and fewer islands. It works in **hosted worlds and on dedicated servers**, with settings synchronized from the host or server to every client.
 
 [Report a problem](https://github.com/Mkbewe/valheim-open-waters/issues)
 
@@ -92,18 +92,50 @@ Install **Open Waters** from [Nexus Mods](https://www.nexusmods.com/valheim/mods
    ```
 3. Set the Open Waters options on the New World screen.
 
+## Dedicated servers
+
+Open Waters runs on the Valheim dedicated server (`valheim_server.exe` on Windows and `valheim_server.x86_64` on Linux). The server has no New World screen or preview, so a new world is configured from the server command line. Clients only install the mod; they do not need matching flags or a copy of the settings file.
+
+1. Install **BepInExPack Valheim** 5.4.x in the dedicated server folder and confirm that BepInEx loads by checking `BepInEx/LogOutput.log`.
+2. Copy `OpenWaters.dll` to the server's `BepInEx/plugins/OpenWaters/` folder. Install the **same Open Waters version** on every player's client.
+3. Add all four required flags to the server launch command when creating a new world:
+   - `-owPreset Low|Medium|High|Vanilla`
+   - `-owStartBiomeLimit 0|1|2`
+   - `-owExcludeMountains true|false`
+   - `-owSmallStartIsland true|false`
+
+   Example Windows command:
+
+   ```text
+   valheim_server.exe -nographics -batchmode -name "My Server" -port 2456 -world "MyWorld" -owPreset Medium -owStartBiomeLimit 2 -owExcludeMountains false -owSmallStartIsland false -password "change-me" -public 0 -savedir "C:\valheim-server\ow_save"
+   ```
+
+   On Linux, use `./valheim_server.x86_64` with the same arguments and a Linux save path.
+
+4. Optional: edit `BepInEx/config/valheim.openwaters.cfg` on the server for `StartIslandSizeScale` or custom tuning. `UseCustomValues = true` requires the `Low`, `Medium` or `High` preset; empty custom keys inherit the selected preset.
+5. Start the server and check `BepInEx/LogOutput.log` for `dedicatedServer=True` and `Created dedicated server sidecar`.
+
+Missing, duplicate, unknown or invalid `-ow*` flags, out-of-range config values and invalid custom overrides (with `UseCustomValues = true`) stop startup with a clear error in `BepInEx/LogOutput.log`. A failed startup leaves no playable world; fix the command line and start again.
+
+Clients:
+
+- When the world uses Open Waters, every client needs the same Open Waters version. The server sends the settings during the connection handshake.
+- Clients without Open Waters are rejected before entering a world that uses Open Waters. They see Valheim's generic "incompatible version" error because an unmodded client has no Open Waters code for a custom message.
+- Clients with an incompatible Open Waters settings or generator version see a clear message and are disconnected before entering the world.
+
 ## Recommended mods
 
 Open Waters creates long stretches of open ocean and fewer islands. Vanilla's map reveal radius is small, so sailing across an ocean-heavy world can leave large areas unexplored even when the coastline is already visible.
 
-These optional mods increase the discovery radius and make sailing and map exploration less tedious:
+These optional mods make sailing and map exploration less tedious:
 
 - **[DiscoveryRadius](https://thunderstore.io/c/valheim/p/FixItFelix/DiscoveryRadius/)** - configurable discovery radius on land and at sea, with server-synced settings.
 - **[ShipExploration](https://thunderstore.io/c/valheim/p/GemHunter1/ShipExploration/)** - increases map reveal while sailing; the multiplier depends on the ship type.
+- **[VikingOarsmen](https://thunderstore.io/c/valheim/p/fabenejr/VikingOarsmen/)** - row your ship by hand with your crew: craft an oar, sit on a bench and shift gears with W/S; each rower adds thrust. Requires Jötunn and BepInEx, and works in multiplayer.
 
 **DiscoveryRadius note:** version 1.1.1 can throw a host-side error on **Crossplay/PlayFab** when a client joins. Hosting over Steam with **Crossplay off** works. The problem is in DiscoveryRadius's bundled ServerSync library; update DiscoveryRadius when a fixed version is available, or disable it on the host.
 
-Neither mod is required by Open Waters. Check each mod's multiplayer requirements before installing it.
+None of these mods are required by Open Waters. Check each mod's multiplayer requirements before installing it.
 
 ## Configuration
 
@@ -154,13 +186,13 @@ It is designed around new worlds. Worlds created with an older Open Waters versi
 
 ### Does Open Waters work in multiplayer?
 
-Yes, in **hosted worlds**. To make it work for everyone:
+Yes, in **hosted worlds** and on **dedicated servers**. To make it work for everyone:
 
-1. Install the **same Open Waters version** on the host and on every player.
-2. Create the world on the host and set the island preset and starting-island options there. These settings are saved with the world.
-3. Have everyone join normally. The host sends the world settings to each client during the connection handshake, so all players generate the same terrain. No manual file copying or config matching is needed in normal play.
+1. Install the **same Open Waters version** on the host/server and on every player.
+2. Create the world on the host or configure the new dedicated-server world with the required `-ow*` flags. These settings are saved with the world.
+3. Have everyone join normally. The host or server sends the world settings to each client during the connection handshake, so all players generate the same terrain. No manual file copying or config matching is needed in normal play.
 
-Players without Open Waters cannot join a world that uses custom settings and will see the game's "wrong version" error. Dedicated servers are not supported yet.
+Players without Open Waters cannot join a world that uses Open Waters and see Valheim's generic "incompatible version" error. See [Dedicated servers](#dedicated-servers) for server setup and CLI flags.
 
 ### Is Open Waters compatible with other world-generation mods?
 
@@ -172,6 +204,7 @@ No compatibility is guaranteed. Avoid combining it with other mods that replace 
 
 - **Settings-file matching uses the world UID.** When joining a hosted world the client uses the settings received from the host. If those settings are unavailable, a manually copied settings file is matched by the world UID when `LocalSidecarFallback` is enabled. There is no seed fallback.
 - **Worlds from older Open Waters versions are not compatible.** The settings file format and generator version must match this build; otherwise the world is blocked with a message. Back up old saves and create a new world, or stay on the previous Open Waters version.
+- **Missing-mod clients see a generic error.** They are rejected before entering a world that uses Open Waters, but the unmodded client can only show Valheim's "incompatible version" message because it has no Open Waters code for a detailed error.
 - **DiscoveryRadius 1.1.1 can throw a host-side error on a PlayFab/crossplay join.** Use Steam hosting with **Crossplay off**, update DiscoveryRadius when a fixed version is available, or disable it on the host. The failure is in DiscoveryRadius's bundled ServerSync library, not in Open Waters.
 - **Preview generation can briefly freeze the game.**
 - **The preview samples the height field, not the generated world.** It uses the same seed and settings, but it does not run the game's river carving, so rivers and some terrain details can differ from the world you create.

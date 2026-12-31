@@ -2,6 +2,21 @@
 
 Historical entries describe the build at the time. Current behavior is documented in the README.
 
+## 0.5.0 (2026-12-31)
+
+### Breaking changes
+
+- **None:** existing worlds and settings remain compatible.
+
+### Changes
+
+- **Dedicated servers:** Open Waters now works on Valheim dedicated servers (Windows and Linux) and sends the world settings to every client when connecting. New dedicated worlds require `-owPreset`, `-owStartBiomeLimit`, `-owExcludeMountains` and `-owSmallStartIsland`; `StartIslandSizeScale` and custom tuning still come from the config.
+- **Startup validation:** missing, duplicate, unknown or invalid server flags and config values stop startup with a clear log error instead of creating a mismatched world.
+
+### Fixes
+
+- **Fixed start-island biome limit validation:** unsupported `Max biomes` values above `2` in a settings file are now rejected.
+
 ## 0.4.0 (2026-12-11)
 
 ### Breaking changes

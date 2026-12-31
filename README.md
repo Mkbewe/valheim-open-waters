@@ -6,7 +6,7 @@
 
 Valheim 1.0.x mod for BepInEx that adds more water, increases open ocean and reduces the number of islands by changing how the world's terrain is generated.
 
-> **Alpha:** hosted worlds are supported; the host and every client need the same mod version when the host uses custom settings. Dedicated-server support is still planned, and settings or world compatibility may change between builds.
+> **Alpha:** hosted worlds and dedicated servers are supported; every player needs the same mod version when the world uses Open Waters. Settings or world compatibility may change between builds.
 
 [![Release downloads](https://img.shields.io/github/downloads/Mkbewe/valheim-open-waters/total?style=flat-square&label=release%20downloads)](https://github.com/Mkbewe/valheim-open-waters/releases)
 
@@ -42,20 +42,41 @@ Valheim 1.0.x mod for BepInEx that adds more water, increases open ocean and red
 - `Enabled` toggle, island preset slider, starting-island section (`Small island`, `Remove mountains`, `Max biomes`), and the `Preview` toggle at the top-right of the panel.
 - `Generate preview` renders a map with `Land` / `Biomes` views, biome colours, separate swamp-water colour and a marker at the world centre.
 - Preview work is split across frames; land and biome textures are cached in memory.
-- New-world settings are saved as `OpenWaters.worldSettings` next to the world save (local or Steam Cloud). The file stores the preset and tuning snapshot and is matched by the world UID. It is immutable, so later config changes do not affect existing worlds. A settings file that cannot be read, has no matching UID, or uses an incompatible format or generator version blocks the load with a message. Hosted clients receive the settings from the host during the handshake.
+- New-world settings are saved as `OpenWaters.worldSettings` next to the world save (local or Steam Cloud); a dedicated server writes it when creating a new world. The file stores the preset and tuning snapshot and is matched by the world UID. It is immutable, so later config changes do not affect existing worlds. A settings file that cannot be read, has no matching UID, or uses an incompatible format or generator version blocks the load with a message, and on a dedicated server it stops startup. Clients receive the settings from the host or dedicated server during the handshake.
 
-### Hosted worlds
+### Multiplayer
 
-- The host sends its generation settings to each client in the `PeerInfo` handshake; clients generate the same world without copying settings files.
-- Clients without Open Waters are rejected from a world that uses custom settings before they can generate terrain. They see the game's "wrong version" connection error.
+- The host or dedicated server sends its generation settings to each client in the `PeerInfo` handshake; clients generate the same world without copying settings files.
+- A world that uses Open Waters generation requires the same Open Waters version on the host/server and every client. Clients without Open Waters are rejected from such a world before they can enter; they see Valheim's generic "incompatible version" error because an unmodded client has no Open Waters code to show a custom message.
 - Clients with Open Waters get a specific in-game message and are disconnected if the server's settings or generator version are incompatible.
-- A client with the mod joining a vanilla host plays a vanilla world and ignores its local settings file, so local settings cannot corrupt the host's world. `LocalSidecarFallback` can override this for a manually copied settings file.
-- Setting `Enabled = false` keeps that client fully vanilla - it does not advertise the mod and does not apply server settings.
+- A client with the mod joining a vanilla host or a vanilla dedicated world plays a vanilla world and ignores its local settings file, so local settings cannot corrupt the server's world. `LocalSidecarFallback` can override this for a manually copied settings file.
+- Setting `Enabled = false` keeps that client fully vanilla - it does not advertise the mod and does not apply server settings, so it is rejected from a world that uses Open Waters.
+
+### Dedicated servers
+
+- Open Waters loads in `valheim_server.exe` (Windows) and `valheim_server.x86_64` (Linux). The dedicated server has no New World screen or preview. Install BepInEx 5.4.x and the same Open Waters version on the server and on every client.
+- Copy `OpenWaters.dll` to `<SERVER_DIR>/BepInEx/plugins/OpenWaters/`.
+- For a new world, configure generation from the server command line. All four flags are required; preset names and booleans are case-insensitive:
+  - `-owPreset Low|Medium|High|Vanilla`
+  - `-owStartBiomeLimit 0|1|2`
+  - `-owExcludeMountains true|false`
+  - `-owSmallStartIsland true|false`
+- Example Windows launch command:
+
+  ```text
+  valheim_server.exe -nographics -batchmode -name "My Server" -port 2456 -world "MyWorld" -owPreset Medium -owStartBiomeLimit 2 -owExcludeMountains false -owSmallStartIsland false -password "change-me" -public 0 -savedir "C:\valheim-server\ow_save"
+  ```
+
+  On Linux, use `./valheim_server.x86_64` with the same arguments and a Linux save path.
+- `StartIslandSizeScale` and the optional custom tuning overrides still come from `BepInEx/config/valheim.openwaters.cfg` on the server. `UseCustomValues = true` requires `-owPreset` to be `Low`, `Medium` or `High` (not `Vanilla`); empty custom keys inherit the selected preset. Invalid or out-of-range config values, and invalid custom overrides when `UseCustomValues = true`, stop startup.
+- Missing, duplicate, unknown or invalid `-ow*` arguments stop server startup with a clear error in `BepInEx/LogOutput.log`. A failed startup leaves no playable world; correct the command line and start the server again.
+- Clients only need the same Open Waters version; they do not need matching CLI flags or a copy of the settings file. The server sends settings during the handshake.
+- When troubleshooting, check `BepInEx/LogOutput.log` for `dedicatedServer=True`, `Created dedicated server sidecar` and `[Network] Sending world settings`.
 
 ## Constraints
 
 - Open Waters changes world generation substantially. Some locations may fail to place correctly, others may be much rarer than in vanilla, and the game can become considerably harder — for example, the starting island may be small with few nearby resources. Check the `[Loc]` lines in `BepInEx/LogOutput.log` before committing to a world.
-- Hosted worlds synchronize their generation settings to clients during the handshake; every client needs the mod when the world uses custom settings. Steam Cloud worlds keep their settings file in the cloud save folder; local worlds keep it in `worlds_local`.
+- Hosted worlds and dedicated servers synchronize their generation settings to clients during the handshake; every client needs the same mod version when the world uses Open Waters. Steam Cloud worlds keep their settings file in the cloud save folder; local and dedicated worlds keep it in `worlds_local`.
 - Local settings files are matched by the world UID. A file that exists but cannot be read, has no matching UID, or uses an old format blocks the world with a message. Back up old saves and create a new world, or stay on the previous Open Waters version.
 - `LocalSidecarFallback` is off by default; enabling it can change terrain on a vanilla host.
 - Land reduction calibrates the noise power for the stored `LandFraction` in memory when a world is generated; it keeps no calibration cache on disk. Only preview textures are cached.
@@ -72,6 +93,8 @@ Install **Open Waters** from [Thunderstore](https://thunderstore.io/c/valheim/p/
 3. Set the Open Waters options on the New World screen.
 
 For Nexus/Vortex, install from the [Nexus page](https://www.nexusmods.com/valheim/mods/5104) or extract `OpenWaters-<version>-nexus.zip` into `<VALHEIM_DIR>` so `BepInEx/plugins/OpenWaters/OpenWaters.dll` is preserved.
+
+For a dedicated server, install BepInEx and copy the same Open Waters version into the server folder; see [Dedicated servers](#dedicated-servers).
 
 Feedback and discussion: [Nexus posts](https://www.nexusmods.com/valheim/mods/5104?tab=posts) or [GitHub issues](https://github.com/Mkbewe/valheim-open-waters/issues).
 
@@ -157,7 +180,7 @@ Platform docs are generated or validated from the curated sources:
 - The release script only validates both docs; run `docs:nexus` manually and commit the result before releasing.
 - Paste `docs/nexus/CHANGELOG.txt` into the Nexus changelog entry and `docs/nexus/DESCRIPTION.bbcode` into the description source mode when the page changes.
 - Published pages must not track `main`: `build-thunderstore.ps1` rewrites image URLs in the packaged `README.md` from `/main/docs/images/` to `/v<version>/docs/images/`. The curated `docs/thunderstore/README.md` keeps `/main/` so GitHub previews work before the tag exists.
-- `docs/nexus/DESCRIPTION.bbcode` pins image URLs to the current release tag (`/v0.4.0/`). When preparing the next release, update that tag before pasting the description into Nexus. Images stay on GitHub; no gallery upload or API key is needed.
+- `docs/nexus/DESCRIPTION.bbcode` pins image URLs to the current release tag (`/v0.5.0/`). When preparing the next release, update that tag before pasting the description into Nexus. Images stay on GitHub; no gallery upload or API key is needed.
 - Do not keep old image files for backwards compatibility. A short gap with missing images on the previously published page until the new release is live is expected.
 
 ## Configuration

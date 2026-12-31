@@ -25,6 +25,7 @@ namespace OpenWaters
         public static void SetWorld(World world, WorldSettings settings)
         {
             LocationAudit.Reset();
+            OreAudit.Reset();
             SpawnAligner.Reset();
             StartTempleInjector.Reset();
             GenerationSession.Begin(world, settings);

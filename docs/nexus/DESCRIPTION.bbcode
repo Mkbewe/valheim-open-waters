@@ -4,7 +4,7 @@
 
 Looking for [b]more water[/b], more open ocean and fewer islands in Valheim? [b]Open Waters[/b] is an alpha Valheim 1.0.x world-generation mod that creates more open water, more ocean and fewer islands for a more deliberate sailing and exploration experience. Preview a seed before you create the world, then tune the starting island.
 
-[b]Status:[/b] alpha, new worlds only, hosted multiplayer supported. Dedicated servers are not supported yet.
+[b]Status:[/b] alpha, new worlds only, hosted worlds and dedicated servers supported.
 
 [line]
 
@@ -26,6 +26,7 @@ Fewer islands also means fewer detours. Vanilla often builds long, ribbon-like l
 [list]
 [*]Valheim 1.0.x
 [*][url=https://www.nexusmods.com/valheim/mods/3605]BepInExPack Valheim[/url] 5.4.x
+[*]Dedicated servers: BepInExPack Valheim 5.4.x and the same Open Waters version on the server and every client.
 [/list]
 No other mods are required.
 
@@ -56,69 +57,95 @@ No other mods are required.
 
 [line]
 
+[b][size=5]Dedicated servers[/size][/b]
+Open Waters runs on Valheim dedicated servers ([b]valheim_server.exe[/b] on Windows and [b]valheim_server.x86_64[/b] on Linux). The server has no New World screen or preview, so a new world is configured from the server command line. Clients only install the mod; they do not need matching flags or a copy of the settings file.
+[list=1]
+[*]Install [b]BepInExPack Valheim[/b] 5.4.x in the dedicated server folder and confirm that BepInEx loads by checking [b]BepInEx/LogOutput.log[/b].
+[*]Copy [b]OpenWaters.dll[/b] to the server's [b]BepInEx/plugins/OpenWaters/[/b] folder. Install the same Open Waters version on every player's client.
+[*]Add all four required flags to the server launch command when creating a new world:
+[code]-owPreset Low|Medium|High|Vanilla
+-owStartBiomeLimit 0|1|2
+-owExcludeMountains true|false
+-owSmallStartIsland true|false[/code]
+Example Windows command:
+[code]valheim_server.exe -nographics -batchmode -name "My Server" -port 2456 -world "MyWorld" -owPreset Medium -owStartBiomeLimit 2 -owExcludeMountains false -owSmallStartIsland false -password "change-me" -public 0 -savedir "C:\valheim-server\ow_save"[/code]
+On Linux, use [b]./valheim_server.x86_64[/b] with the same arguments and a Linux save path.
+[*]Optional: edit [b]BepInEx/config/valheim.openwaters.cfg[/b] on the server for [b]StartIslandSizeScale[/b] or custom tuning. [b]UseCustomValues = true[/b] requires the Low, Medium or High preset; empty custom keys inherit the selected preset.
+[*]Start the server and check [b]BepInEx/LogOutput.log[/b] for [b]dedicatedServer=True[/b] and [b]Created dedicated server sidecar[/b].
+[/list]
+Missing, duplicate, unknown or invalid [b]-ow*[/b] flags, out-of-range config values and invalid custom overrides (with [b]UseCustomValues = true[/b]) stop startup with a clear error in [b]BepInEx/LogOutput.log[/b]. A failed startup leaves no playable world; fix the command line and start again.
+[b]Clients[/b]
+[list]
+[*]When the world uses Open Waters, every client needs the same Open Waters version. The server sends settings during the connection handshake.
+[*]Clients without Open Waters are rejected before entering a world that uses Open Waters. They see Valheim's generic "incompatible version" error because an unmodded client has no Open Waters code for a custom message.
+[*]Clients with an incompatible Open Waters settings or generator version see a clear message and are disconnected before entering the world.
+[/list]
+
+[line]
+
 [b][size=5]Screenshots[/size][/b]
 Everything is set on the New World screen before the world is created.
 
 [b]New World and preview[/b]
-[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.4.0/docs/images/form.png[/img]
+[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.5.0/docs/images/form.png[/img]
 [i]New World options: Enabled, Amount, Remove mountains, Small island, Max biomes and Preview.[/i]
 
-[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.4.0/docs/images/form-islands.png[/img]
+[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.5.0/docs/images/form-islands.png[/img]
 [i]Land preview: the Preview toggle shows land coverage for this seed.[/i]
 
-[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.4.0/docs/images/form-bioms.png[/img]
+[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.5.0/docs/images/form-bioms.png[/img]
 [i]Biome preview: press Biomes to see biome colours and the island count.[/i]
 
-[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.4.0/docs/images/preview-vanilla-0.4.0.png[/img]
+[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.5.0/docs/images/preview-vanilla-0.4.0.png[/img]
 [i]Vanilla preview with the starting island.[/i]
 
-[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.4.0/docs/images/preview-vanilla-remove-mountains-0.4.0.png[/img]
+[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.5.0/docs/images/preview-vanilla-remove-mountains-0.4.0.png[/img]
 [i]The same seed with high peaks suppressed.[/i]
 
 [b]Generated worlds[/b]
-[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.4.0/docs/images/world-vanilla-0.4.0.png[/img]
+[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.5.0/docs/images/world-vanilla-0.4.0.png[/img]
 [i]Vanilla world generation.[/i]
 
-[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.4.0/docs/images/world-high-0.4.0.png[/img]
+[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.5.0/docs/images/world-high-0.4.0.png[/img]
 [i]High: about 70% of vanilla land.[/i]
 
-[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.4.0/docs/images/world-medium-0.4.0.png[/img]
+[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.5.0/docs/images/world-medium-0.4.0.png[/img]
 [i]Medium: about half the vanilla land.[/i]
 
-[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.4.0/docs/images/world-low-0.4.0.png[/img]
+[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.5.0/docs/images/world-low-0.4.0.png[/img]
 [i]Low: fewer islands and the most open ocean.[/i]
 
-[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.4.0/docs/images/world-low-small-island-0.4.0.png[/img]
+[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.5.0/docs/images/world-low-small-island-0.4.0.png[/img]
 [i]Low with Small island: compact spawn area with open water around it.[/i]
 
-[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.4.0/docs/images/world-low-small-island-zoom-0.4.0.png[/img]
+[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.5.0/docs/images/world-low-small-island-zoom-0.4.0.png[/img]
 [i]Low small island close-up: spawn temple on the generated islets.[/i]
 
-[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.4.0/docs/images/world-vanilla-remove-mountains-0.4.0.png[/img]
+[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.5.0/docs/images/world-vanilla-remove-mountains-0.4.0.png[/img]
 [i]Vanilla with Remove mountains.[/i]
 
-[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.4.0/docs/images/world-vanilla-remove-mountains-zoom-0.4.0.png[/img]
+[img]https://raw.githubusercontent.com/Mkbewe/valheim-open-waters/v0.5.0/docs/images/world-vanilla-remove-mountains-zoom-0.4.0.png[/img]
 [i]Vanilla Remove mountains close-up.[/i]
 
 [line]
 
 [b][size=5]Multiplayer[/size][/b]
-Open Waters works in [b]hosted worlds[/b]. The host's generation settings are sent to every client during the connection handshake, so all players generate the same terrain.
+Open Waters works in [b]hosted worlds[/b] and on [b]dedicated servers[/b]. The host's or server's generation settings are sent to every client during the connection handshake, so all players generate the same terrain.
 
 [list]
-[*]Host and every client need the [b]same Open Waters version[/b].
-[*]Create the world on the host and set the options there.
-[*]Players without Open Waters cannot join a world that uses custom settings.
-[*]Dedicated servers are not supported yet.
+[*]Host/server and every client need the [b]same Open Waters version[/b].
+[*]In hosted worlds, create the world on the host and set the options there. On dedicated servers, configure new worlds with the required [b]-ow*[/b] flags (see Dedicated servers).
+[*]Players without Open Waters cannot join a world that uses Open Waters.
 [/list]
 
-Settings are stored beside the world and matched by the world UID. When moving a world manually, copy [b]OpenWaters.worldSettings[/b] too.
+Settings are stored beside the world and matched by the world UID. When moving a world manually, copy [b]OpenWaters.worldSettings[/b] too. On dedicated servers, copy the whole world folder, including the settings file.
 
 [line]
 
 [b][size=5]Known limitations[/size][/b]
 [list]
 [*][b]New worlds only.[/b] Worlds from older Open Waters versions are blocked with a message; back them up and create a new world, or stay on the previous version.
+[*][b]Missing-mod clients see a generic error.[/b] They are rejected before entering a world that uses Open Waters, but the unmodded client can only show Valheim's "incompatible version" message because it has no Open Waters code for a detailed error.
 [*][b]Resources can be rarer.[/b] Less land means fewer crypts, caves, runestones and other locations. On some seeds a location type can fail to generate.
 [*][b]Boss and location placement is not fully reliable.[/b] Boss altars usually spawn, but 100% reliability cannot be guaranteed. The log reports the result.
 [*][b]Preview can briefly freeze the game.[/b]
@@ -141,7 +168,7 @@ The config file is created at [b]BepInEx/config/valheim.openwaters.cfg[/b]. The 
 [*][b]StartIslandSizeScale[/b] - how much of the seed-shaped start-island outline becomes land (1.0 default).
 [/list]
 
-Custom overrides are empty by default and inherit the selected Low, Medium, High or Vanilla preset. Each key in the generated cfg lists its range and the preset defaults. Old [b][3 Low][/b] and [b][4 Medium][/b] sections are ignored.
+Custom overrides are empty by default and inherit the selected Low, Medium, High or Vanilla preset. Each key in the generated cfg lists its range and the preset defaults. Old [b][3 Low][/b] and [b][4 Medium][/b] sections are ignored. On dedicated servers, config is read when creating a new world; the required CLI flags still control the preset and starting-island options.
 
 [line]
 
@@ -159,10 +186,10 @@ No. Open Waters is designed for new worlds. Worlds created with an older version
 Yes. Enable [b]Preview[/b] on the New World screen to see land coverage and biome colours for the current seed.
 
 [b]Does it work in multiplayer?[/b]
-Yes, in hosted worlds. The host and every client need the same version. Dedicated servers are not supported yet.
+Yes. Hosted worlds and dedicated servers are supported. The host/server and every client need the same version when the world uses Open Waters. On dedicated servers, new worlds are configured with required -ow* flags and clients receive the settings automatically.
 
 [b]Will my friends without the mod see the same world?[/b]
-No. Players without Open Waters cannot join a world that uses custom settings; they see the game's version error.
+No for worlds that use Open Waters. Players without the mod are rejected before entering and see Valheim's "incompatible version" error because the unmodded client has no Open Waters message.
 
 [line]
 

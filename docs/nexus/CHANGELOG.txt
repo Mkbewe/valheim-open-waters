@@ -1,4 +1,11 @@
-Released: 2026-12-11
+Released: 2026-12-31
+
+Breaking - None: existing worlds and settings remain compatible.
+Changed - Dedicated servers: Open Waters now works on Valheim dedicated servers (Windows and Linux) and sends the world settings to every client when connecting. New dedicated worlds require -owPreset, -owStartBiomeLimit, -owExcludeMountains and -owSmallStartIsland; StartIslandSizeScale and custom tuning still come from the config.
+Changed - Startup validation: missing, duplicate, unknown or invalid server flags and config values stop startup with a clear log error instead of creating a mismatched world.
+Fixed - Start-island biome limit validation: unsupported Max biomes values above 2 in a settings file are now rejected.
+
+0.4.0 (2026-12-11)
 
 Breaking - Existing worlds: worlds created before this version are blocked and must be recreated, or stay on the previous Open Waters version. Back up old saves first.
 Breaking - Config file: the old per-preset [3 Low] and [4 Medium] sections are gone. Optional overrides now live in [3 Custom - Generation] and [4 Custom - Locations], and UseCustomValues in [1 General] turns them on. Old keys are ignored. To reset, close the game, delete BepInEx/config/valheim.openwaters.cfg, and launch once; the file is recreated with the new defaults and clears custom overrides.

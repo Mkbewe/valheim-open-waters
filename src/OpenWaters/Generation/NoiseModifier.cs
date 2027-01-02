@@ -24,11 +24,22 @@ namespace OpenWaters
 
         public static void SetWorld(World world, WorldSettings settings)
         {
+            ResetRuntime();
+            GenerationSession.Begin(world, settings);
+        }
+
+        public static void ResetForVanilla(World world)
+        {
+            ResetRuntime();
+            GenerationSession.Begin(world, WorldSettings.Vanilla);
+        }
+
+        private static void ResetRuntime()
+        {
             LocationAudit.Reset();
             OreAudit.Reset();
             SpawnAligner.Reset();
             StartTempleInjector.Reset();
-            GenerationSession.Begin(world, settings);
         }
 
         public static void Cancel()

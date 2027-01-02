@@ -11,7 +11,9 @@
 
 ## Commit messages
 
-- Use Conventional Commits: `<type>(<scope>): <subject>`.
+- Use Conventional Commits: `<type>(<issue>): <subject>`.
+- Use the issue number in parentheses as the scope, e.g. `feat(116): audit all locations`.
+  Use a descriptive scope only when the commit is not tied to an issue (e.g. `chore(release)`).
 - Allowed types: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`.
 - Keep the header at most **72 characters**. Type and scope are lowercase; the subject starts lowercase and has no trailing period. Keep acronyms and product names as-is.
 - Leave one blank line after the header. Write the body as `- ` bullet points, not prose paragraphs.

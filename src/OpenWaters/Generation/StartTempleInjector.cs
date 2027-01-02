@@ -6,16 +6,6 @@ using UnityEngine;
 
 namespace OpenWaters
 {
-    [HarmonyPatch(typeof(ZoneSystem), "ClearNonPlacedLocations")]
-    internal static class ZoneSystemClearNonPlacedLocationsPatch
-    {
-        [HarmonyPostfix]
-        private static void Postfix()
-        {
-            StartTempleInjector.TryInject();
-        }
-    }
-
     internal static class StartTempleInjector
     {
         private const int CandidateCount = 256;

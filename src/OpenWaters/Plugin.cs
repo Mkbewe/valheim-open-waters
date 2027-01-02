@@ -105,6 +105,10 @@ namespace OpenWaters
                     }
                 });
 
+            GeneratorRegistry.Reset();
+            GeneratorRegistry.Register(new VanillaGeneratorProvider());
+            GeneratorRegistry.Register(new OpenWatersGeneratorProvider());
+
             new Harmony(PluginGuid).PatchAll();
             if (OpenWatersSettings.DebugSelfTest)
             {
@@ -123,8 +127,7 @@ namespace OpenWaters
 
         private void Update()
         {
-            LocationAudit.Tick();
-            SpawnAligner.Tick();
+            GeneratorDispatcher.Tick();
         }
 
         private ConfigEntry<float> BindFloat(

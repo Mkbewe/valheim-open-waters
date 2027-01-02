@@ -24,4 +24,13 @@
     <ProjectReference Include="..\..\src\OpenWaters.Core\OpenWaters.Core.csproj" />
   </ItemGroup>
 
+  <!-- Host contract/registry/dispatcher are linked here so their logic is
+       covered without requiring the Valheim assemblies. HostStubs.cs supplies
+       the minimal game type shapes referenced by the contract. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\OpenWaters\Generation\Hosting\GeneratorContract.cs" Link="Hosting\GeneratorContract.cs" />
+    <Compile Include="..\..\src\OpenWaters\Generation\Hosting\GeneratorRegistry.cs" Link="Hosting\GeneratorRegistry.cs" />
+    <Compile Include="..\..\src\OpenWaters\Generation\Hosting\GeneratorDispatcher.cs" Link="Hosting\GeneratorDispatcher.cs" />
+  </ItemGroup>
+
 </Project>

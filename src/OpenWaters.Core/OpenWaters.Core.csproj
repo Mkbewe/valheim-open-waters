@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>OpenWaters.Core</AssemblyName>
+    <RootNamespace>OpenWaters</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="AI_Assisted_Creation" Value="This assembly was partially or fully created with the assistance of Generative AI (OpenCode)." />
+    <AssemblyMetadata Include="AI_Model_Vendor" Value="OpenCode" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="OpenWaters" />
+    <InternalsVisibleTo Include="OpenWaters.Core.Tests" />
+    <InternalsVisibleTo Include="OpenWaters.Worldhalla" />
+    <InternalsVisibleTo Include="OpenWaters.Worldsmith" />
+  </ItemGroup>
+
+</Project>

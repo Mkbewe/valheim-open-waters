@@ -84,6 +84,13 @@ jobs:
             exit 1
           fi
 
+          for archive in "$ZIP" "$NEXUS_ZIP"; do
+            if ! unzip -l "$archive" | grep -q "BepInEx/plugins/OpenWaters/OpenWaters.Core.dll"; then
+              echo "::error::$(basename "$archive") has no BepInEx/plugins/OpenWaters/OpenWaters.Core.dll"
+              exit 1
+            fi
+          done
+
           echo "path=$ZIP" >> "$GITHUB_OUTPUT"
           echo "nexus=$NEXUS_ZIP" >> "$GITHUB_OUTPUT"
 

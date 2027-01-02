@@ -10,6 +10,18 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
+# C# Dev Kit can inject its .NET 10 MSBuild project-data targets into the
+# terminal environment. They cannot load under the .NET 8 SDK used by builds.
+foreach ($name in @(
+    "CustomAfterMicrosoftCommonTargets",
+    "CustomAfterMicrosoftCommonCrossTargetingTargets",
+    "CSDEVKIT_PROJECTDATA_TASKS_ASSEMBLY",
+    "EnableProjectDataOnBuild",
+    "EnableProjectDataInProjectFolder"
+)) {
+    Remove-Item "Env:$name" -ErrorAction SilentlyContinue
+}
+
 $repoRoot = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot "zip-package.ps1")
 $packagePath = Join-Path $repoRoot "package.json"
@@ -76,6 +88,11 @@ if (-not (Test-Path -LiteralPath $builtDll)) {
     throw "Built DLL not found at '$builtDll'."
 }
 
+$builtCoreDll = Join-Path $repoRoot "src\OpenWaters\bin\$Configuration\OpenWaters.Core.dll"
+if (-not (Test-Path -LiteralPath $builtCoreDll)) {
+    throw "Built Core DLL not found at '$builtCoreDll'."
+}
+
 if (Test-Path -LiteralPath $stagingPath) {
     Remove-Item -LiteralPath $stagingPath -Recurse -Force
 }
@@ -89,6 +106,7 @@ $pluginPackageDir = Join-Path $stagingPath "BepInEx\plugins\OpenWaters"
 New-Item -ItemType Directory -Force -Path $pluginPackageDir | Out-Null
 
 Copy-Item -LiteralPath $builtDll -Destination $pluginPackageDir
+Copy-Item -LiteralPath $builtCoreDll -Destination $pluginPackageDir
 Copy-Item -LiteralPath $storeReadmePath -Destination (Join-Path $stagingPath "README.md")
 Copy-Item -LiteralPath $storeChangelogPath -Destination (Join-Path $stagingPath "CHANGELOG.md")
 Copy-Item -LiteralPath $licensePath -Destination $stagingPath
@@ -110,5 +128,5 @@ Write-Host ""
 Write-Host "Nexus package: $zipPath"
 Write-Host "SHA256: $($hash.Hash)"
 Write-Host ""
-Write-Host "Contents: README.md, CHANGELOG.md, LICENSE, THIRD-PARTY-NOTICES.md, BepInEx/plugins/OpenWaters/OpenWaters.dll"
+Write-Host "Contents: README.md, CHANGELOG.md, LICENSE, THIRD-PARTY-NOTICES.md, BepInEx/plugins/OpenWaters/OpenWaters.dll, BepInEx/plugins/OpenWaters/OpenWaters.Core.dll"
 Write-Host "No Thunderstore manifest.json or icon.png is included."

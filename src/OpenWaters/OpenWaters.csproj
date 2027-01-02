@@ -15,6 +15,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\OpenWaters.Core\OpenWaters.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Reference Include="BepInEx">
       <HintPath>$(BepInExDir)\core\BepInEx.dll</HintPath>
       <Private>false</Private>
@@ -72,6 +76,7 @@
   <Target Name="CopyToPlugins" AfterTargets="Build" Condition="'$(SkipPluginCopy)' != 'true'">
     <MakeDir Directories="$(ValheimDir)\BepInEx\plugins\OpenWaters" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ValheimDir)\BepInEx\plugins\OpenWaters" />
+    <Copy SourceFiles="$(TargetDir)OpenWaters.Core.dll" DestinationFolder="$(ValheimDir)\BepInEx\plugins\OpenWaters" />
   </Target>
 
 </Project>
